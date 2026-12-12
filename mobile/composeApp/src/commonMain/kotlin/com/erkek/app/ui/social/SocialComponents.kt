@@ -61,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -106,6 +107,10 @@ import com.erkek.app.resources.post_link_copied
 import com.erkek.app.resources.post_replying_to
 import com.erkek.app.resources.post_reposted_by
 import com.erkek.app.resources.post_you_reposted
+import com.erkek.app.resources.report_body
+import com.erkek.app.resources.report_no_mail_app
+import com.erkek.app.resources.report_post
+import com.erkek.app.resources.report_subject_post
 import com.erkek.app.resources.time_hours
 import com.erkek.app.resources.time_minutes
 import com.erkek.app.resources.time_now
@@ -327,6 +332,8 @@ fun PostMenu(post: Post) {
     val me by container.account.user.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    val report = rememberReporter()
+    val reportSubject = stringResource(Res.string.report_subject_post, post.author.username)
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
             Icon(Icons.Filled.MoreVert, stringResource(Res.string.cd_more), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -346,6 +353,15 @@ fun PostMenu(post: Post) {
                     scope.launch { snackbar.showSnackbar(getString(Res.string.post_link_copied)) }
                 },
             )
+            if (post.author.id != me?.id) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.report_post)) },
+                    onClick = {
+                        open = false
+                        report(reportSubject, postUrl(container, post))
+                    },
+                )
+            }
         }
     }
     if (confirmDelete) {
@@ -369,6 +385,47 @@ fun PostMenu(post: Post) {
 }
 
 fun postUrl(container: AppContainer, post: Post): String = "${container.api.siteUrl}/${post.author.username}/status/${post.id}"
+
+fun profileUrl(container: AppContainer, username: String): String = "${container.api.siteUrl}/$username"
+
+/** Where in-app reports (abuse, spam, child safety) go. Also on erkek.io/child-safety.html. */
+const val REPORT_EMAIL = "zetxc996@gmail.com"
+
+/**
+ * Opens the user's email app with a report addressed to [REPORT_EMAIL]: the given subject and a body
+ * that asks what is wrong and carries [link]. Without an email app, copies the address instead.
+ */
+@Composable
+fun rememberReporter(): (subject: String, link: String) -> Unit {
+    val uriHandler = LocalUriHandler.current
+    val clipboard = LocalClipboardManager.current
+    val snackbar = LocalSnackbar.current
+    val scope = rememberCoroutineScope()
+    return remember(uriHandler, clipboard, snackbar, scope) {
+        { subject, link ->
+            scope.launch {
+                val body = getString(Res.string.report_body, link)
+                val uri = "mailto:$REPORT_EMAIL?subject=${percentEncode(subject)}&body=${percentEncode(body)}"
+                if (runCatching { uriHandler.openUri(uri) }.isFailure) {
+                    clipboard.setText(AnnotatedString(REPORT_EMAIL))
+                    snackbar.showSnackbar(getString(Res.string.report_no_mail_app, REPORT_EMAIL))
+                }
+            }
+        }
+    }
+}
+
+/** RFC 3986 percent-encoding of everything but unreserved characters, for mailto query values. */
+internal fun percentEncode(s: String): String = buildString {
+    for (b in s.encodeToByteArray()) {
+        val c = b.toInt() and 0xFF
+        if (c in 'A'.code..'Z'.code || c in 'a'.code..'z'.code || c in '0'.code..'9'.code || c == '-'.code || c == '.'.code || c == '_'.code || c == '~'.code) {
+            append(c.toChar())
+        } else {
+            append('%').append("0123456789ABCDEF"[c shr 4]).append("0123456789ABCDEF"[c and 0xF])
+        }
+    }
+}
 
 private val LikeColor = Color(0xFFF91880)
 private val RepostColor = Color(0xFF00BA7C)

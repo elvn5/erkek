@@ -3,13 +3,15 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService, Profile, ProfileTab, SocialApi, apiError } from '@erkek/shared';
-import { MessageService } from 'primeng/api';
+import { MenuItem, MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
+import { Menu } from 'primeng/menu';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Textarea } from 'primeng/textarea';
 import { compactNumber, displayName, joined } from '../core/format';
+import { reportUser } from '../core/report';
 import { Avatar } from '../ui/avatar';
 import { FeedList, FeedLoader } from '../ui/feed-list';
 import { FollowButton } from '../ui/follow-button';
@@ -31,6 +33,7 @@ import { RichText } from '../ui/rich-text';
     InputText,
     Textarea,
     ProgressSpinner,
+    Menu,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -47,6 +50,10 @@ import { RichText } from '../ui/rich-text';
           @if (p.isMe) {
             <button type="button" class="pill-btn pill-outline" (click)="openEdit(p)">Edit profile</button>
           } @else {
+            <button type="button" class="icon-btn profile-more" aria-label="More" (click)="menu.toggle($event)">
+              <i class="pi pi-ellipsis-h"></i>
+            </button>
+            <p-menu #menu [model]="menuItems()" [popup]="true" appendTo="body" />
             <app-follow-button [following]="p.following" [busy]="followBusy()" (toggled)="toggleFollow(p)" />
           }
         </div>
@@ -146,6 +153,10 @@ export class ProfilePage {
   protected readonly missing = signal(false);
   protected readonly followBusy = signal(false);
   protected readonly activeTab = computed(() => this.tab());
+  protected readonly menuItems = computed<MenuItem[]>(() => {
+    const username = this.profile()?.username ?? '';
+    return [{ label: `Report @${username}`, icon: 'pi pi-flag', command: () => reportUser(username) }];
+  });
   protected readonly loader = computed<FeedLoader>(() => {
     const username = this.username();
     const tab = this.tab();

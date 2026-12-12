@@ -100,6 +100,12 @@
     <string name="post_link_copied">Ссылка скопирована</string>
     <string name="post_delete_title">Удалить пост?</string>
     <string name="post_delete_text">Это нельзя отменить. Пост пропадёт из вашего профиля, из лент ваших читателей и из результатов поиска.</string>
+    <string name="report_post">Пожаловаться на пост</string>
+    <string name="report_user">Пожаловаться на @%1$s</string>
+    <string name="report_subject_post">Жалоба: пост @%1$s</string>
+    <string name="report_subject_user">Жалоба: пользователь @%1$s</string>
+    <string name="report_body">Что не так? Опишите проблему (спам, травля, вред детям, незаконный контент, другое):\n\n\n\nСсылка: %1$s</string>
+    <string name="report_no_mail_app">Не найдено почтовое приложение. Отправьте жалобу на %1$s (адрес скопирован)</string>
     <string name="post_deleted">Пост удалён</string>
     <string name="post_not_found">Такого поста нет</string>
     <plurals name="post_views">

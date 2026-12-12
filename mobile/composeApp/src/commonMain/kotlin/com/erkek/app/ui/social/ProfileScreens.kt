@@ -24,9 +24,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,6 +62,7 @@ import com.erkek.app.data.ProfilePatch
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.action_cancel
 import com.erkek.app.resources.action_save
+import com.erkek.app.resources.cd_more
 import com.erkek.app.resources.field_bio
 import com.erkek.app.resources.field_location
 import com.erkek.app.resources.field_name
@@ -80,6 +84,8 @@ import com.erkek.app.resources.profile_tab_likes
 import com.erkek.app.resources.profile_tab_posts
 import com.erkek.app.resources.profile_tab_replies
 import com.erkek.app.resources.profile_updated
+import com.erkek.app.resources.report_subject_user
+import com.erkek.app.resources.report_user
 import com.erkek.app.resources.settings_title
 import com.erkek.app.ui.ErrorText
 import com.erkek.app.ui.UiError
@@ -115,6 +121,8 @@ fun ProfileScreen(vm: ProfileViewModel, isTab: Boolean) {
                 actions = {
                     if (p?.isMe == true) {
                         IconButton(onClick = nav::settings) { Icon(Icons.Filled.Settings, stringResource(Res.string.settings_title)) }
+                    } else if (p != null) {
+                        ProfileMenu(p.username)
                     }
                 },
             )
@@ -318,6 +326,24 @@ fun FollowsScreen(vm: FollowsViewModel, username: String, startWithFollowers: Bo
                     EmptyState(stringResource(if (tab == 0) Res.string.follows_empty_followers else Res.string.follows_empty_following, "@$username"))
                 }
             }
+        }
+    }
+}
+
+/** "⋮" on someone else's profile: report the account. */
+@Composable
+private fun ProfileMenu(username: String) {
+    val container = LocalContainer.current
+    val report = rememberReporter()
+    val subject = stringResource(Res.string.report_subject_user, username)
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.cd_more)) }
+        DropdownMenu(open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.report_user, username)) },
+                onClick = { open = false; report(subject, profileUrl(container, username)) },
+            )
         }
     }
 }

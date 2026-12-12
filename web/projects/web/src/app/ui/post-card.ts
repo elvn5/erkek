@@ -6,6 +6,7 @@ import { Menu } from 'primeng/menu';
 import { Tooltip } from 'primeng/tooltip';
 import { ComposeService } from '../core/compose.service';
 import { compactNumber, displayName, fullTime, relativeTime } from '../core/format';
+import { reportPost } from '../core/report';
 import { Avatar } from './avatar';
 import { RichText } from './rich-text';
 
@@ -156,6 +157,8 @@ export class PostCard {
     const items: MenuItem[] = [{ label: 'Copy link', icon: 'pi pi-link', command: () => this.copyLink() }];
     if (this.state().author.id === this.auth.user()?.id) {
       items.unshift({ label: 'Delete', icon: 'pi pi-trash', styleClass: 'menu-danger', command: () => this.remove() });
+    } else {
+      items.push({ label: 'Report post', icon: 'pi pi-flag', command: () => this.report() });
     }
     return items;
   });
@@ -204,8 +207,16 @@ export class PostCard {
     this.copyLink();
   }
 
+  private url(): string {
+    return `${location.origin}/${this.state().author.username}/status/${this.state().id}`;
+  }
+
+  private report(): void {
+    reportPost(this.state().author.username, this.url());
+  }
+
   private copyLink(): void {
-    const url = `${location.origin}/${this.state().author.username}/status/${this.state().id}`;
+    const url = this.url();
     navigator.clipboard?.writeText(url).then(
       () => this.toast.add({ severity: 'info', summary: 'Copied to clipboard', life: 2500 }),
       () => this.toast.add({ severity: 'error', summary: 'Could not copy the link', life: 3000 }),

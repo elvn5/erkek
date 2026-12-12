@@ -100,6 +100,12 @@
     <string name="post_link_copied">Copied to clipboard</string>
     <string name="post_delete_title">Delete post?</string>
     <string name="post_delete_text">This can’t be undone and it will be removed from your profile, the timeline of any accounts that follow you, and from search results.</string>
+    <string name="report_post">Report post</string>
+    <string name="report_user">Report @%1$s</string>
+    <string name="report_subject_post">Report: post by @%1$s</string>
+    <string name="report_subject_user">Report: user @%1$s</string>
+    <string name="report_body">What is wrong? Describe the problem (spam, harassment, harm to children, illegal content, other):\n\n\n\nLink: %1$s</string>
+    <string name="report_no_mail_app">No email app found. Send your report to %1$s (address copied)</string>
     <string name="post_deleted">Your post was deleted</string>
     <string name="post_not_found">This post doesn’t exist</string>
     <plurals name="post_views">
