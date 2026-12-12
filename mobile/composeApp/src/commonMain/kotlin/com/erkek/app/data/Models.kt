@@ -8,13 +8,17 @@ import kotlinx.serialization.Serializable
 data class User(
     val id: String,
     val email: String,
-    val name: String = "",
+    override val name: String = "",
+    override val username: String = "",
+    val bio: String = "",
+    val location: String = "",
+    val website: String = "",
     val role: String = "user",
     val emailVerifiedAt: String? = null,
     val telegramChatId: Long? = null,
     val telegramUsername: String? = null,
     val createdAt: String = "",
-)
+) : Named
 
 @Serializable
 data class AuthResponse(
@@ -28,15 +32,6 @@ data class AuthResponse(
 /** The token pair kept between launches. The refresh token rotates on every use. */
 @Serializable
 data class Tokens(val accessToken: String, val refreshToken: String)
-
-@Serializable
-data class Note(
-    val id: String,
-    val title: String,
-    val body: String = "",
-    val createdAt: String,
-    val updatedAt: String = createdAt,
-)
 
 @Serializable
 data class Session(
@@ -56,6 +51,95 @@ data class TelegramLink(
     val url: String? = null,
 )
 
+// ---- social ----
+
+/** Anything with a display name and a handle (UserRef, UserSummary, Profile, User). */
+interface Named {
+    val name: String
+    val username: String
+}
+
+@Serializable
+data class UserRef(val id: String, override val username: String, override val name: String = "") : Named
+
+@Serializable
+data class UserSummary(
+    val id: String,
+    override val username: String,
+    override val name: String = "",
+    val bio: String = "",
+    val following: Boolean = false,
+    val followsYou: Boolean = false,
+) : Named
+
+@Serializable
+data class Profile(
+    val id: String,
+    override val username: String,
+    override val name: String = "",
+    val bio: String = "",
+    val location: String = "",
+    val website: String = "",
+    val createdAt: String = "",
+    val followersCount: Int = 0,
+    val followingCount: Int = 0,
+    val postsCount: Int = 0,
+    val following: Boolean = false,
+    val followsYou: Boolean = false,
+    val isMe: Boolean = false,
+) : Named
+
+@Serializable
+data class Post(
+    val id: String,
+    val body: String,
+    val author: UserRef,
+    val replyToId: String? = null,
+    val replyToUsername: String? = null,
+    val createdAt: String,
+    val replyCount: Int = 0,
+    val repostCount: Int = 0,
+    val likeCount: Int = 0,
+    val viewCount: Int = 0,
+    val liked: Boolean = false,
+    val reposted: Boolean = false,
+)
+
+@Serializable
+data class PostDetail(val post: Post, val ancestors: List<Post> = emptyList())
+
+@Serializable
+data class FeedItem(val post: Post, val repostedBy: UserRef? = null, val at: String = post.createdAt)
+
+@Serializable
+data class Trend(val tag: String, val posts: Int = 0)
+
+@Serializable
+data class Notification(
+    val id: String,
+    val kind: String,
+    val actor: UserRef,
+    val post: Post? = null,
+    val createdAt: String,
+    val read: Boolean = false,
+)
+
+/** Cursor-paginated list (FeedPage, UserPage, NotificationPage). */
+@Serializable
+data class Page<T>(val items: List<T> = emptyList(), val nextCursor: String? = null)
+
+/** Only non-null fields are changed. */
+@Serializable
+data class ProfilePatch(
+    val name: String? = null,
+    val username: String? = null,
+    val bio: String? = null,
+    val location: String? = null,
+    val website: String? = null,
+)
+
+// ---- requests ----
+
 @Serializable
 internal data class LoginRequest(val email: String, val password: String)
 
@@ -69,13 +153,13 @@ internal data class RefreshRequest(val refreshToken: String)
 internal data class EmailRequest(val email: String)
 
 @Serializable
-internal data class UpdateMeRequest(val name: String)
-
-@Serializable
 internal data class ChangePasswordRequest(val currentPassword: String, val newPassword: String)
 
 @Serializable
-internal data class NoteRequest(val title: String, val body: String)
+internal data class CreatePostRequest(val body: String, val replyToId: String? = null)
+
+@Serializable
+internal data class UnreadCount(val count: Int = 0)
 
 @Serializable
 internal data class ErrorBody(val error: String? = null)

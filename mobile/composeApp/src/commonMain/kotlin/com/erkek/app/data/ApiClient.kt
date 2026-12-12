@@ -11,6 +11,7 @@ import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.put
@@ -49,7 +50,10 @@ class ApiClient(
         explicitNulls = false
     }
 
-    private val apiRoot = baseUrl.trimEnd('/') + "/api/v1/"
+    /** The site the API is served from; post links point here. */
+    val siteUrl: String = baseUrl.trimEnd('/')
+
+    private val apiRoot = siteUrl + "/api/v1/"
     private val refreshMutex = Mutex()
 
     private val configure: HttpClientConfig<*>.() -> Unit = {
@@ -163,11 +167,11 @@ class ApiClient(
 
     suspend fun me(): User = authorized { http.get("me") { bearerAuth(it) } }.bodyOrThrow()
 
-    suspend fun updateName(name: String): User =
+    suspend fun updateMe(patch: ProfilePatch): User =
         authorized {
             http.patch("me") {
                 bearerAuth(it)
-                setBody(UpdateMeRequest(name.trim()))
+                setBody(patch)
             }
         }.bodyOrThrow()
 
@@ -197,27 +201,98 @@ class ApiClient(
         authorized { http.delete("me/telegram") { bearerAuth(it) } }.ensureSuccess()
     }
 
-    // ---- notes ----
+    // ---- posts ----
 
-    suspend fun notes(): List<Note> = authorized { http.get("notes") { bearerAuth(it) } }.bodyOrThrow()
+    suspend fun feed(tab: String, cursor: String?): Page<FeedItem> = getPage("feed", cursor, "tab" to tab)
 
-    suspend fun createNote(title: String, body: String): Note =
+    suspend fun createPost(body: String, replyToId: String?): Post =
         authorized {
-            http.post("notes") {
+            http.post("posts") {
                 bearerAuth(it)
-                setBody(NoteRequest(title.trim(), body))
+                setBody(CreatePostRequest(body, replyToId))
             }
         }.bodyOrThrow()
 
-    suspend fun updateNote(id: String, title: String, body: String): Note =
-        authorized {
-            http.put("notes/${id.encodeURLPathPart()}") {
-                bearerAuth(it)
-                setBody(NoteRequest(title.trim(), body))
-            }
-        }.bodyOrThrow()
+    suspend fun post(id: String): PostDetail = authGet("posts/${id.encodeURLPathPart()}")
 
-    suspend fun deleteNote(id: String) {
-        authorized { http.delete("notes/${id.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
+    suspend fun deletePost(id: String) {
+        authorized { http.delete("posts/${id.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
     }
+
+    suspend fun replies(id: String, cursor: String?): Page<FeedItem> = getPage("posts/${id.encodeURLPathPart()}/replies", cursor)
+
+    suspend fun like(id: String, on: Boolean): Post = toggle("posts/${id.encodeURLPathPart()}/like", on)
+
+    suspend fun repost(id: String, on: Boolean): Post = toggle("posts/${id.encodeURLPathPart()}/repost", on)
+
+    // ---- people ----
+
+    suspend fun profile(username: String): Profile = authGet("users/${username.encodeURLPathPart()}")
+
+    /** [tab]: posts, replies or likes. */
+    suspend fun userPosts(username: String, tab: String, cursor: String?): Page<FeedItem> =
+        getPage("users/${username.encodeURLPathPart()}/posts", cursor, "tab" to tab)
+
+    /** [direction]: followers or following. */
+    suspend fun follows(username: String, direction: String, cursor: String?): Page<UserSummary> =
+        getPage("users/${username.encodeURLPathPart()}/$direction", cursor)
+
+    suspend fun follow(username: String, on: Boolean): Profile = toggle("users/${username.encodeURLPathPart()}/follow", on)
+
+    // ---- explore ----
+
+    suspend fun searchPosts(q: String, cursor: String?): Page<FeedItem> = getPage("search/posts", cursor, "q" to q)
+
+    suspend fun searchUsers(q: String): List<UserSummary> =
+        authorized { http.get("search/users") { bearerAuth(it); parameter("q", q) } }.bodyOrThrow()
+
+    suspend fun trends(): List<Trend> = authGet("explore/trends")
+
+    suspend fun whoToFollow(): List<UserSummary> = authGet("explore/who-to-follow")
+
+    // ---- notifications ----
+
+    /** [filter]: all or mentions. */
+    suspend fun notifications(filter: String, cursor: String?): Page<Notification> =
+        getPage("notifications", cursor, "filter" to filter)
+
+    suspend fun unreadCount(): Int = authGet<UnreadCount>("notifications/unread-count").count
+
+    suspend fun markNotificationsRead() {
+        authorized { http.post("notifications/read") { bearerAuth(it) } }.ensureSuccess()
+    }
+
+    // ---- history ----
+
+    suspend fun history(cursor: String?): Page<FeedItem> = getPage("me/history", cursor)
+
+    suspend fun recordView(postId: String) {
+        authorized { http.put("me/history/${postId.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
+    }
+
+    suspend fun removeFromHistory(postId: String) {
+        authorized { http.delete("me/history/${postId.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
+    }
+
+    suspend fun clearHistory() {
+        authorized { http.delete("me/history") { bearerAuth(it) } }.ensureSuccess()
+    }
+
+    // ---- helpers ----
+
+    private suspend inline fun <reified T> authGet(path: String): T =
+        authorized { http.get(path) { bearerAuth(it) } }.bodyOrThrow()
+
+    private suspend inline fun <reified T> getPage(path: String, cursor: String?, vararg params: Pair<String, String>): Page<T> =
+        authorized {
+            http.get(path) {
+                bearerAuth(it)
+                params.forEach { (k, v) -> parameter(k, v) }
+                if (cursor != null) parameter("cursor", cursor)
+            }
+        }.bodyOrThrow()
+
+    /** PUT turns a like / repost / follow on, DELETE turns it off; both return the updated object. */
+    private suspend inline fun <reified T> toggle(path: String, on: Boolean): T =
+        authorized { if (on) http.put(path) { bearerAuth(it) } else http.delete(path) { bearerAuth(it) } }.bodyOrThrow()
 }

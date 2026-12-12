@@ -1,19 +1,37 @@
 package com.erkek.app
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -24,29 +42,58 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.erkek.app.data.AppContainer
+import com.erkek.app.data.Post
 import com.erkek.app.resources.Res
-import com.erkek.app.resources.tab_notes
+import com.erkek.app.resources.tab_explore
+import com.erkek.app.resources.tab_history
+import com.erkek.app.resources.tab_home
+import com.erkek.app.resources.tab_notifications
 import com.erkek.app.resources.tab_profile
 import com.erkek.app.ui.ErkekTheme
 import com.erkek.app.ui.auth.AuthViewModel
 import com.erkek.app.ui.auth.ForgotPasswordScreen
 import com.erkek.app.ui.auth.LoginScreen
 import com.erkek.app.ui.auth.RegisterScreen
-import com.erkek.app.ui.notes.NoteEditorScreen
-import com.erkek.app.ui.notes.NoteEditorViewModel
-import com.erkek.app.ui.notes.NotesScreen
-import com.erkek.app.ui.notes.NotesViewModel
-import com.erkek.app.ui.profile.ProfileScreen
-import com.erkek.app.ui.profile.ProfileViewModel
+import com.erkek.app.ui.settings.SettingsScreen
+import com.erkek.app.ui.settings.SettingsViewModel
+import com.erkek.app.ui.social.ComposeScreen
+import com.erkek.app.ui.social.ComposeViewModel
+import com.erkek.app.ui.social.ExploreScreen
+import com.erkek.app.ui.social.ExploreViewModel
+import com.erkek.app.ui.social.FollowsScreen
+import com.erkek.app.ui.social.FollowsViewModel
+import com.erkek.app.ui.social.HistoryScreen
+import com.erkek.app.ui.social.HistoryViewModel
+import com.erkek.app.ui.social.HomeScreen
+import com.erkek.app.ui.social.HomeViewModel
+import com.erkek.app.ui.social.LocalContainer
+import com.erkek.app.ui.social.LocalNavigator
+import com.erkek.app.ui.social.LocalSnackbar
+import com.erkek.app.ui.social.Navigator
+import com.erkek.app.ui.social.NotificationsScreen
+import com.erkek.app.ui.social.NotificationsViewModel
+import com.erkek.app.ui.social.PostDetailScreen
+import com.erkek.app.ui.social.PostDetailViewModel
+import com.erkek.app.ui.social.ProfileScreen
+import com.erkek.app.ui.social.ProfileViewModel
+import com.erkek.app.ui.social.SocialIcons
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 
 @Serializable private data object LoginRoute
 @Serializable private data object RegisterRoute
 @Serializable private data class ForgotPasswordRoute(val email: String = "")
-@Serializable private data object NotesRoute
-@Serializable private data class NoteEditorRoute(val id: String? = null)
-@Serializable private data object ProfileRoute
+@Serializable private data object HomeRoute
+@Serializable private data class ExploreRoute(val q: String = "")
+@Serializable private data object NotificationsRoute
+@Serializable private data object HistoryRoute
+@Serializable private data object MyProfileRoute
+@Serializable private data class ProfileRoute(val username: String)
+@Serializable private data class PostRoute(val id: String)
+@Serializable private data class ComposeRoute(val replyToId: String? = null)
+@Serializable private data class FollowsRoute(val username: String, val followers: Boolean)
+@Serializable private data object SettingsRoute
 
 /**
  * Root composable. Signed-out and signed-in users get separate navigation graphs, so signing out
@@ -90,46 +137,124 @@ private fun AuthGraph(container: AppContainer) {
 @Composable
 private fun MainGraph(container: AppContainer, appVersion: String) {
     val nav = rememberNavController()
-    val bottomBar: @Composable () -> Unit = { BottomBar(nav) }
-    NavHost(nav, startDestination = NotesRoute) {
-        composable<NotesRoute> {
-            NotesScreen(
-                viewModel { NotesViewModel(container) },
-                onOpen = { nav.navigate(NoteEditorRoute(it.id)) },
-                onCreate = { nav.navigate(NoteEditorRoute()) },
-                bottomBar = bottomBar,
-            )
+    val snackbar = remember { SnackbarHostState() }
+    val me by container.account.user.collectAsStateWithLifecycle()
+
+    // The account is needed everywhere (own posts, own profile); the badge is polled like on the web.
+    LaunchedEffect(Unit) { runCatching { container.account.refresh() } }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                runCatching { container.notifications.refreshUnread() }
+                delay(60_000)
+            }
         }
-        composable<NoteEditorRoute> { entry ->
-            val id = entry.toRoute<NoteEditorRoute>().id
-            NoteEditorScreen(viewModel { NoteEditorViewModel(id, container.notes) }, onClose = { nav.popBackStack() })
+    }
+
+    val navigator = remember(nav) {
+        object : Navigator {
+            override fun post(post: Post) {
+                container.posts.remember(listOf(post))
+                nav.navigate(PostRoute(post.id))
+            }
+            override fun profile(username: String) {
+                if (username.equals(container.account.user.value?.username, ignoreCase = true)) switchTab(nav, MyProfileRoute)
+                else nav.navigate(ProfileRoute(username))
+            }
+            override fun explore(query: String) = nav.navigate(ExploreRoute(query))
+            override fun compose(replyTo: Post?) {
+                replyTo?.let { container.posts.remember(listOf(it)) }
+                nav.navigate(ComposeRoute(replyTo?.id))
+            }
+            override fun follows(username: String, followers: Boolean) = nav.navigate(FollowsRoute(username, followers))
+            override fun settings() = nav.navigate(SettingsRoute) { launchSingleTop = true }
+            override fun back() {
+                nav.popBackStack()
+            }
         }
-        composable<ProfileRoute> {
-            ProfileScreen(viewModel { ProfileViewModel(container) }, appVersion, bottomBar)
+    }
+
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalContainer provides container, LocalSnackbar provides snackbar) {
+        Scaffold(
+            bottomBar = { BottomBar(nav, container) },
+            snackbarHost = { SnackbarHost(snackbar) },
+            // Each screen's top bar handles the status bar itself.
+            contentWindowInsets = WindowInsets(0),
+        ) { padding ->
+            NavHost(nav, startDestination = HomeRoute, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+                composable<HomeRoute> { HomeScreen(viewModel { HomeViewModel(container) }) }
+                composable<ExploreRoute> { entry ->
+                    val q = entry.toRoute<ExploreRoute>().q
+                    ExploreScreen(viewModel { ExploreViewModel(container, q) })
+                }
+                composable<NotificationsRoute> { NotificationsScreen(viewModel { NotificationsViewModel(container) }) }
+                composable<HistoryRoute> { HistoryScreen(viewModel { HistoryViewModel(container) }) }
+                composable<MyProfileRoute> {
+                    val username = me?.username
+                    if (username == null) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    } else {
+                        ProfileScreen(viewModel(key = "me") { ProfileViewModel(container, username) }, isTab = true)
+                    }
+                }
+                composable<ProfileRoute> { entry ->
+                    val username = entry.toRoute<ProfileRoute>().username
+                    ProfileScreen(viewModel { ProfileViewModel(container, username) }, isTab = false)
+                }
+                composable<PostRoute> { entry ->
+                    val id = entry.toRoute<PostRoute>().id
+                    PostDetailScreen(viewModel { PostDetailViewModel(container, id) })
+                }
+                composable<ComposeRoute> { entry ->
+                    val replyToId = entry.toRoute<ComposeRoute>().replyToId
+                    ComposeScreen(viewModel { ComposeViewModel(container, replyToId) })
+                }
+                composable<FollowsRoute> { entry ->
+                    val route = entry.toRoute<FollowsRoute>()
+                    FollowsScreen(viewModel { FollowsViewModel(container, route.username) }, route.username, route.followers)
+                }
+                composable<SettingsRoute> { SettingsScreen(viewModel { SettingsViewModel(container) }, appVersion) }
+            }
         }
     }
 }
 
+private fun switchTab(nav: NavHostController, route: Any) {
+    nav.navigate(route) {
+        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
 @Composable
-private fun BottomBar(nav: NavHostController) {
+private fun BottomBar(nav: NavHostController, container: AppContainer) {
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
+    // Writing a post is full-screen.
+    if (destination?.hasRoute(ComposeRoute::class) == true) return
+    val unread by container.notifications.unread.collectAsStateWithLifecycle()
     NavigationBar {
         listOf(
-            Triple(NotesRoute, Icons.AutoMirrored.Filled.List, Res.string.tab_notes),
-            Triple(ProfileRoute, Icons.Filled.Person, Res.string.tab_profile),
+            Triple(HomeRoute, Icons.Filled.Home, Res.string.tab_home),
+            Triple(ExploreRoute(), Icons.Filled.Search, Res.string.tab_explore),
+            Triple(NotificationsRoute, Icons.Filled.Notifications, Res.string.tab_notifications),
+            Triple(HistoryRoute, SocialIcons.History, Res.string.tab_history),
+            Triple(MyProfileRoute, Icons.Filled.Person, Res.string.tab_profile),
         ).forEach { (route, icon, label) ->
             NavigationBarItem(
                 selected = destination?.hasRoute(route::class) == true,
-                onClick = {
-                    nav.navigate(route) {
-                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                onClick = { switchTab(nav, route) },
+                icon = {
+                    if (route == NotificationsRoute && unread > 0) {
+                        BadgedBox(badge = { Badge { Text(if (unread > 99) "99+" else unread.toString()) } }) { Icon(icon, null) }
+                    } else {
+                        Icon(icon, null)
                     }
                 },
-                icon = { Icon(icon, contentDescription = null) },
-                label = { Text(stringResource(label)) },
+                label = { Text(stringResource(label), maxLines = 1) },
+                alwaysShowLabel = false,
             )
         }
     }

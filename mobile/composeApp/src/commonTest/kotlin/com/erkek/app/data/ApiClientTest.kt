@@ -24,7 +24,9 @@ class ApiClientTest {
         """{"accessToken":"$access","accessTokenExpiresAt":"2030-01-01T00:00:00Z",""" +
             """"refreshToken":"$refresh","refreshTokenExpiresAt":"2030-02-01T00:00:00Z","user":$userJson}"""
 
-    private val notesJson = """[{"id":"n1","title":"Hello","body":"","createdAt":"2026-01-01T00:00:00Z"}]"""
+    private val feedJson = """{"items":[{"post":{"id":"p1","body":"Hello","author":{"id":"u1","username":"alice","name":"Alice"},""" +
+        """"replyToId":null,"replyToUsername":null,"createdAt":"2026-01-01T00:00:00Z","replyCount":0,"repostCount":0,""" +
+        """"likeCount":2,"viewCount":5,"liked":true,"reposted":false},"repostedBy":null,"at":"2026-01-01T00:00:00Z"}],"nextCursor":"c2"}"""
 
     @Test
     fun loginStoresTheTokenPair() = runTest {
@@ -49,11 +51,15 @@ class ApiClientTest {
     fun authorizedCallsSendBearerToken() = runTest {
         val engine = MockEngine { req ->
             assertEquals("Bearer a1", req.headers[HttpHeaders.Authorization])
-            respond(notesJson, HttpStatusCode.OK, jsonHeaders)
+            assertEquals("https://api.test/api/v1/feed?tab=following&cursor=c1", req.url.toString())
+            respond(feedJson, HttpStatusCode.OK, jsonHeaders)
         }
         val api = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine)
 
-        assertEquals(listOf("Hello"), api.notes().map { it.title })
+        val page = api.feed("following", "c1")
+        assertEquals(listOf("Hello"), page.items.map { it.post.body })
+        assertEquals("c2", page.nextCursor)
+        assertTrue(page.items.single().post.liked)
     }
 
     @Test
@@ -67,15 +73,15 @@ class ApiClientTest {
                     respond(authJson("a2", "r2"), HttpStatusCode.OK, jsonHeaders)
                 }
                 else ->
-                    if (req.headers[HttpHeaders.Authorization] == "Bearer a2") respond(notesJson, HttpStatusCode.OK, jsonHeaders)
+                    if (req.headers[HttpHeaders.Authorization] == "Bearer a2") respond(feedJson, HttpStatusCode.OK, jsonHeaders)
                     else respond("""{"error":"invalid or expired token"}""", HttpStatusCode.Unauthorized, jsonHeaders)
             }
         }
         val store = MemoryTokenStore(Tokens("a1", "r1"))
         val api = ApiClient("https://api.test", store, engine)
 
-        assertEquals(1, api.notes().size)
-        assertEquals(listOf("/api/v1/notes Bearer a1", "/api/v1/auth/refresh null", "/api/v1/notes Bearer a2"), calls)
+        assertEquals(1, api.history(null).items.size)
+        assertEquals(listOf("/api/v1/me/history Bearer a1", "/api/v1/auth/refresh null", "/api/v1/me/history Bearer a2"), calls)
         assertEquals(Tokens("a2", "r2"), store.tokens)
     }
 
@@ -138,5 +144,22 @@ class ApiClientTest {
             calls,
         )
         assertNull(store.tokens)
+    }
+
+    @Test
+    fun likeUsesPutAndUnlikeDelete() = runTest {
+        val methods = mutableListOf<HttpMethod>()
+        val post = """{"id":"p1","body":"x","author":{"id":"u1","username":"a","name":""},"createdAt":"2026-01-01T00:00:00Z"}"""
+        val engine = MockEngine { req ->
+            assertEquals("/api/v1/posts/p1/like", req.url.encodedPath)
+            methods += req.method
+            respond(post, HttpStatusCode.OK, jsonHeaders)
+        }
+        val api = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine)
+
+        api.like("p1", true)
+        api.like("p1", false)
+
+        assertEquals(listOf(HttpMethod.Put, HttpMethod.Delete), methods)
     }
 }

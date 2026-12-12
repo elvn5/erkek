@@ -1,4 +1,4 @@
-package com.erkek.app.ui.profile
+package com.erkek.app.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,7 +50,11 @@ import com.erkek.app.resources.action_cancel
 import com.erkek.app.resources.action_save
 import com.erkek.app.resources.action_sign_out
 import com.erkek.app.resources.field_current_password
-import com.erkek.app.resources.field_name
+import com.erkek.app.resources.field_username
+import com.erkek.app.resources.settings_resend_verification
+import com.erkek.app.resources.settings_title
+import com.erkek.app.resources.settings_username_hint
+import com.erkek.app.ui.social.isValidUsername
 import com.erkek.app.resources.field_new_password
 import com.erkek.app.resources.hint_password_length
 import com.erkek.app.resources.profile_account
@@ -77,7 +81,6 @@ import com.erkek.app.resources.profile_telegram_linked_plain
 import com.erkek.app.resources.profile_telegram_open
 import com.erkek.app.resources.profile_telegram_unlink
 import com.erkek.app.resources.profile_this_device
-import com.erkek.app.resources.profile_title
 import com.erkek.app.resources.profile_unknown_device
 import com.erkek.app.resources.profile_version
 import com.erkek.app.ui.DeviceLabel
@@ -86,13 +89,13 @@ import com.erkek.app.ui.PasswordField
 import com.erkek.app.ui.PrimaryButton
 import com.erkek.app.ui.describeUserAgent
 import com.erkek.app.ui.formatTimestamp
-import com.erkek.app.ui.profile.ProfileViewModel.Action
+import com.erkek.app.ui.settings.SettingsViewModel.Action
 import com.erkek.app.ui.resolve
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen(vm: ProfileViewModel, appVersion: String, bottomBar: @Composable () -> Unit) {
+fun SettingsScreen(vm: SettingsViewModel, appVersion: String) {
     val user by vm.user.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -103,7 +106,8 @@ fun ProfileScreen(vm: ProfileViewModel, appVersion: String, bottomBar: @Composab
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.profile_title)) },
+                title = { Text(stringResource(Res.string.settings_title)) },
+                navigationIcon = { com.erkek.app.ui.social.BackButton() },
                 actions = {
                     IconButton(onClick = { confirmSignOut = true }) {
                         Icon(Icons.AutoMirrored.Filled.ExitToApp, stringResource(Res.string.action_sign_out))
@@ -111,7 +115,6 @@ fun ProfileScreen(vm: ProfileViewModel, appVersion: String, bottomBar: @Composab
                 },
             )
         },
-        bottomBar = bottomBar,
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(
@@ -132,13 +135,21 @@ fun ProfileScreen(vm: ProfileViewModel, appVersion: String, bottomBar: @Composab
                     style = MaterialTheme.typography.bodySmall,
                     color = if (u.emailVerifiedAt != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                 )
-                var name by rememberSaveable(u.name) { mutableStateOf(u.name) }
+                if (u.emailVerifiedAt == null) {
+                    TextButton(onClick = vm::resendVerification, enabled = Action.Verification !in state.busy) {
+                        Text(stringResource(Res.string.settings_resend_verification))
+                    }
+                }
+                var username by rememberSaveable(u.username) { mutableStateOf(u.username) }
+                val valid = username.trim().isValidUsername()
                 OutlinedTextField(
-                    name, { name = it.take(100) }, label = { Text(stringResource(Res.string.field_name)) },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    username, { username = it.take(15) }, label = { Text(stringResource(Res.string.field_username)) },
+                    prefix = { Text("@") }, singleLine = true, isError = !valid,
+                    supportingText = { Text(stringResource(Res.string.settings_username_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                if (name.trim() != u.name) {
-                    PrimaryButton(stringResource(Res.string.action_save), { vm.saveName(name) }, busy = Action.Name in state.busy)
+                if (username.trim() != u.username) {
+                    PrimaryButton(stringResource(Res.string.action_save), { vm.saveUsername(username) }, enabled = valid, busy = Action.Username in state.busy)
                 }
             }
 
@@ -203,7 +214,7 @@ private fun Section(title: String, content: @Composable androidx.compose.foundat
 }
 
 @Composable
-private fun PasswordSection(state: ProfileViewModel.State, onChange: (String, String) -> Unit) {
+private fun PasswordSection(state: SettingsViewModel.State, onChange: (String, String) -> Unit) {
     var open by rememberSaveable(state.passwordChanges) { mutableStateOf(false) }
     var current by rememberSaveable(state.passwordChanges) { mutableStateOf("") }
     var new by rememberSaveable(state.passwordChanges) { mutableStateOf("") }
@@ -270,7 +281,7 @@ private fun DeviceRow(session: Session, busy: Boolean, onRevoke: () -> Unit) {
 @Composable
 private fun TelegramSection(
     linkedAs: String?,
-    state: ProfileViewModel.State,
+    state: SettingsViewModel.State,
     onLink: () -> Unit,
     onLinked: () -> Unit,
     onUnlink: () -> Unit,

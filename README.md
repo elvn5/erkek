@@ -92,6 +92,7 @@ cd mobile
 ./gradlew :composeApp:testStagingDebugUnitTest :composeApp:lintStagingDebug
 ```
 
+- Функционал как на вебе: лента (Для вас / Подписки), посты и ответы, лайки, репосты, профили и подписки, поиск и тренды, уведомления (с бейджем), история просмотров, настройки (имя пользователя, пароль, устройства, Telegram). Заметки в приложении больше не показываются (API остался).
 - Токены хранятся зашифрованными ключом из Android Keystore и не попадают в бэкапы.
 - Язык интерфейса: русский или английский по настройкам телефона (Android 13+: язык приложения отдельно). Строки — `composeApp/src/commonMain/composeResources/values*/strings.xml`.
 - Каждый push в `main` собирает подписанный staging-APK: он в пре-релизе [android-staging](../../releases/tag/android-staging) (скачать на телефон и установить).

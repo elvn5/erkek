@@ -1,15 +1,18 @@
-package com.erkek.app.ui.profile
+package com.erkek.app.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.erkek.app.data.AppContainer
+import com.erkek.app.data.ProfilePatch
 import com.erkek.app.data.Session
 import com.erkek.app.data.TelegramLink
 import com.erkek.app.data.User
 import com.erkek.app.resources.Res
+import com.erkek.app.resources.error_username_taken
 import com.erkek.app.resources.error_wrong_password
 import com.erkek.app.resources.profile_device_signed_out
-import com.erkek.app.resources.profile_name_saved
+import com.erkek.app.resources.settings_username_saved
+import com.erkek.app.resources.settings_verification_sent
 import com.erkek.app.resources.profile_others_signed_out
 import com.erkek.app.resources.profile_password_changed
 import com.erkek.app.ui.UiError
@@ -23,7 +26,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class ProfileViewModel(private val container: AppContainer) : ViewModel() {
+class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     data class State(
         val sessions: List<Session>? = null,
         val telegramLink: TelegramLink? = null,
@@ -33,7 +36,7 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
         val passwordChanges: Int = 0,
     )
 
-    enum class Action { Name, Password, Sessions, Telegram }
+    enum class Action { Username, Verification, Password, Sessions, Telegram }
 
     val user: StateFlow<User?> = container.account.user
 
@@ -51,14 +54,21 @@ class ProfileViewModel(private val container: AppContainer) : ViewModel() {
 
     fun load() {
         task(Action.Sessions) {
-            if (user.value == null) container.account.refresh()
+            container.account.refresh()
             val sessions = container.api.sessions().currentFirst()
             _state.update { it.copy(sessions = sessions) }
         }
     }
 
-    fun saveName(name: String) = task(Action.Name, done = Res.string.profile_name_saved) {
-        container.account.updateName(name)
+    fun saveUsername(username: String) = task(
+        Action.Username, done = Res.string.settings_username_saved,
+        onError = { e -> _messages.trySend(e.toUiError(mapOf(409 to Res.string.error_username_taken))) },
+    ) {
+        container.account.update(ProfilePatch(username = username.trim()))
+    }
+
+    fun resendVerification() = task(Action.Verification, done = Res.string.settings_verification_sent) {
+        container.api.resendVerification()
     }
 
     fun changePassword(current: String, new: String) {
