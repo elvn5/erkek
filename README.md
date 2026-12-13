@@ -174,14 +174,14 @@ cp -r infra/edge /opt/edge && cd /opt/edge && docker compose up -d --build
 
 ### Текущий staging
 
-Staging живёт на общем сервере `131.222.133.200` рядом с другими проектами (каталог и compose-проект там пока со старым именем `samec`):
+Staging живёт на общем сервере `131.222.133.200` рядом с другими проектами:
 
-* каталог `/opt/samec-staging`, compose-проект `samec-staging`, секреты в `/opt/samec-staging/.env` (сгенерированы на сервере);
+* каталог `/opt/erkek-staging`, compose-проект `erkek-staging`, секреты в `/opt/erkek-staging/.env` (сгенерированы на сервере);
 * Caddy стека слушает только `127.0.0.1:8300` (`CADDY_HTTP_BIND`, `CADDY_SITE_SCHEME=http://`);
-* TLS делает общий edge-Caddy в `/opt/edge`: сайт `/opt/edge/sites/samec-staging.caddy`, сертификаты в томе `edge_data`;
+* TLS делает общий edge-Caddy в `/opt/edge`: сайт `/opt/edge/sites/erkek-staging.caddy`, сертификаты в томе `edge_data`;
 * адреса: https://staging.erkek.io и https://admin.staging.erkek.io (DNS — A-записи `staging` и `admin.staging` в Namecheap; старые адреса `*.131.222.133.200.sslip.io` ещё работают: сайт проксируется, админка редиректит);
 
-Пароль админа: `ssh root@131.222.133.200 "grep ^ADMIN_ /opt/samec-staging/.env"`.
+Пароль админа: `ssh root@131.222.133.200 "grep ^ADMIN_ /opt/erkek-staging/.env"`.
 
 ### Текущий production
 
