@@ -35,7 +35,7 @@ func newHarness(t *testing.T) *apiHarness {
 	mailer, _ := mail.New(config.SMTP{}, log) // log-only mailer
 	srv := New(Deps{
 		Config: config.Config{
-			Env: "test", ServiceToken: "svc", PublicURL: "https://example.test",
+			Env: "test", ServiceToken: "svc", PublicURL: "https://example.test", AdminEmail: "admin@example.com",
 			JWTTTL: time.Minute, RefreshTTL: time.Hour,
 		},
 		Store:  st,
@@ -162,6 +162,16 @@ func TestNotesAndAdmin(t *testing.T) {
 	}
 	var admin authResponse
 	h.call("POST", "/api/v1/auth/login", "", map[string]string{"email": "admin@example.com", "password": "adminpass123"}, http.StatusOK, &admin)
+
+	// Password-only admin panel sign-in checks the ADMIN_EMAIL account.
+	h.call("POST", "/api/v1/auth/admin-login", "", map[string]string{}, http.StatusBadRequest, nil)
+	h.call("POST", "/api/v1/auth/admin-login", "", map[string]string{"password": "wrong-password"}, http.StatusUnauthorized, nil)
+	h.call("POST", "/api/v1/auth/admin-login", "", map[string]string{"password": "brandnew123"}, http.StatusUnauthorized, nil)
+	var panel authResponse
+	h.call("POST", "/api/v1/auth/admin-login", "", map[string]string{"password": "adminpass123"}, http.StatusOK, &panel)
+	if panel.User.Role != "admin" || panel.AccessToken == "" {
+		t.Fatalf("admin-login: %+v", panel.User)
+	}
 
 	var page struct {
 		Rows  []map[string]any `json:"rows"`

@@ -172,6 +172,34 @@ func (s *Server) login(c *gin.Context) {
 	s.issue(c, http.StatusOK, u)
 }
 
+type adminLoginReq struct {
+	Password string `json:"password" binding:"required"`
+}
+
+// adminLogin signs in to the admin panel with a password only: it checks the password of the
+// bootstrap admin account (ADMIN_EMAIL).
+func (s *Server) adminLogin(c *gin.Context) {
+	var req adminLoginReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		fail(c, http.StatusBadRequest, "password is required")
+		return
+	}
+	if s.cfg.AdminEmail == "" {
+		fail(c, http.StatusServiceUnavailable, "admin sign-in is not configured")
+		return
+	}
+	u, err := s.store.UserByEmail(c.Request.Context(), s.cfg.AdminEmail)
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		s.storeErr(c, err)
+		return
+	}
+	if err != nil || u.Role != "admin" || !auth.CheckPassword(u.PasswordHash, req.Password) {
+		fail(c, http.StatusUnauthorized, "invalid password")
+		return
+	}
+	s.issue(c, http.StatusOK, u)
+}
+
 type tokenReq struct {
 	Token string `json:"token" binding:"required"`
 }

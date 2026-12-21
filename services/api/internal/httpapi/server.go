@@ -69,6 +69,7 @@ func (s *Server) Router() *gin.Engine {
 	authG := v1.Group("/auth", s.rateLimit())
 	authG.POST("/register", s.register)
 	authG.POST("/login", s.login)
+	authG.POST("/admin-login", s.adminLogin)
 	authG.POST("/refresh", s.refresh)
 	authG.POST("/logout", s.requireAuth(), s.logout)
 	authG.POST("/verify-email", s.verifyEmail)

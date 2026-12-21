@@ -4,13 +4,12 @@ import { Router } from '@angular/router';
 import { AuthService, apiError } from '@erkek/shared';
 import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
-import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Password } from 'primeng/password';
 
 @Component({
   selector: 'adm-login',
-  imports: [ReactiveFormsModule, Card, InputText, Password, Button, Message],
+  imports: [ReactiveFormsModule, Card, Password, Button, Message],
   template: `
     <div class="login-page">
       <p-card styleClass="login-card">
@@ -18,10 +17,6 @@ import { Password } from 'primeng/password';
           <div class="login-title"><i class="pi pi-shield"></i> Admin panel</div>
         </ng-template>
         <form class="stack" [formGroup]="form" (ngSubmit)="submit()">
-          <div class="field">
-            <label for="email">Email</label>
-            <input pInputText id="email" type="email" formControlName="email" autocomplete="username" fluid />
-          </div>
           <div class="field">
             <label for="password">Password</label>
             <p-password
@@ -56,16 +51,15 @@ export class LoginPage {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly form = inject(FormBuilder).nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
 
   submit(): void {
     if (this.form.invalid || this.busy()) return;
-    const { email, password } = this.form.getRawValue();
+    const { password } = this.form.getRawValue();
     this.busy.set(true);
     this.error.set('');
-    this.auth.login(email, password).subscribe({
+    this.auth.adminLogin(password).subscribe({
       next: (r) => {
         if (r.user.role !== 'admin') {
           this.auth.logout();

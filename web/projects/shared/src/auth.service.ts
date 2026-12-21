@@ -44,6 +44,13 @@ export class AuthService {
       .pipe(tap((r) => this.persist(r)));
   }
 
+  /** Admin panel sign-in: password of the bootstrap admin account, no email. */
+  adminLogin(password: string): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>(`${this.base}/auth/admin-login`, { password }, { context: skipAuth() })
+      .pipe(tap((r) => this.persist(r)));
+  }
+
   register(email: string, password: string, name: string): Observable<AuthResponse> {
     return this.http
       .post<AuthResponse>(`${this.base}/auth/register`, { email, password, name }, { context: skipAuth() })

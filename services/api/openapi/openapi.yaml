@@ -103,6 +103,24 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/admin-login:
+    post:
+      tags: [auth]
+      operationId: adminLogin
+      summary: Sign in to the admin panel with a password only
+      description: Checks the password of the bootstrap admin account (ADMIN_EMAIL).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminLoginRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/Auth" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
   /api/v1/auth/refresh:
     post:
       tags: [auth]
@@ -1112,6 +1130,11 @@ components:
       required: [email, password]
       properties:
         email: { type: string }
+        password: { type: string }
+    AdminLoginRequest:
+      type: object
+      required: [password]
+      properties:
         password: { type: string }
     RefreshRequest:
       type: object
