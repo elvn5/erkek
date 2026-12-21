@@ -2,6 +2,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { API_BASE, AUTH_STORAGE_KEY, authInterceptor, provideErkekTheme } from '@erkek/shared';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 
@@ -14,5 +15,7 @@ export const appConfig: ApplicationConfig = {
     { provide: API_BASE, useValue: environment.apiBase },
     { provide: AUTH_STORAGE_KEY, useValue: 'erkek.admin.auth' },
     provideErkekTheme(),
+    MessageService,
+    ConfirmationService,
   ],
 };

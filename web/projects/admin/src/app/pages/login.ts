@@ -2,20 +2,51 @@ import { Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService, apiError } from '@erkek/shared';
+import { Button } from 'primeng/button';
+import { Card } from 'primeng/card';
+import { InputText } from 'primeng/inputtext';
+import { Message } from 'primeng/message';
+import { Password } from 'primeng/password';
 
 @Component({
   selector: 'adm-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Card, InputText, Password, Button, Message],
   template: `
-    <form class="card auth-card stack" [formGroup]="form" (ngSubmit)="submit()">
-      <h2>Admin panel</h2>
-      <label>Email <input type="email" formControlName="email" autocomplete="username" /></label>
-      <label>Password <input type="password" formControlName="password" autocomplete="current-password" /></label>
-      @if (error()) {
-        <p class="error">{{ error() }}</p>
-      }
-      <button type="submit" [disabled]="form.invalid || busy()">Sign in</button>
-    </form>
+    <div class="login-page">
+      <p-card styleClass="login-card">
+        <ng-template #title>
+          <div class="login-title"><i class="pi pi-shield"></i> Admin panel</div>
+        </ng-template>
+        <form class="stack" [formGroup]="form" (ngSubmit)="submit()">
+          <div class="field">
+            <label for="email">Email</label>
+            <input pInputText id="email" type="email" formControlName="email" autocomplete="username" fluid />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <p-password
+              inputId="password"
+              formControlName="password"
+              [feedback]="false"
+              [toggleMask]="true"
+              autocomplete="current-password"
+              [fluid]="true"
+            />
+          </div>
+          @if (error()) {
+            <p-message severity="error" [text]="error()" />
+          }
+          <p-button
+            type="submit"
+            label="Sign in"
+            icon="pi pi-sign-in"
+            [loading]="busy()"
+            [disabled]="form.invalid"
+            [fluid]="true"
+          />
+        </form>
+      </p-card>
+    </div>
   `,
 })
 export class LoginPage {
@@ -30,6 +61,7 @@ export class LoginPage {
   });
 
   submit(): void {
+    if (this.form.invalid || this.busy()) return;
     const { email, password } = this.form.getRawValue();
     this.busy.set(true);
     this.error.set('');
