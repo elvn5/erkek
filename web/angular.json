@@ -29,7 +29,8 @@
               "node_modules/primeicons/primeicons.css",
               "projects/shared/styles/base.css",
               "projects/web/src/styles.css"
-            ]
+            ],
+            "allowedCommonJsDependencies": ["quill-delta", "lodash.clonedeep", "lodash.isequal"]
           },
           "configurations": {
             "production": {

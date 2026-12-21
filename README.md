@@ -20,7 +20,7 @@
 
 | Путь | Что это |
 |---|---|
-| `services/api` | REST API на Go + gin: авторизация (JWT), регистрация, подтверждение email, сброс пароля, заметки, универсальный admin API для таблиц БД, внутренние эндпоинты для бота. Миграции встроены (`internal/db/migrations`). |
+| `services/api` | REST API на Go + gin: авторизация (JWT), регистрация, подтверждение email, сброс пароля, статьи в стиле Medium (HTML чистится на сервере, картинки загружаются в том `uploads`), заметки, универсальный admin API для таблиц БД, внутренние эндпоинты для бота. Миграции встроены (`internal/db/migrations`). |
 | `services/bot` | Telegram-бот на Go без внешних зависимостей: привязка аккаунта (`/start <код>`), `/me`, `/unlink`, `/stats` (для админов). HTTP `POST /notify` — API шлёт через него уведомления. |
 | `web/` | Angular workspace: `projects/web` (сайт: Home, Explore, Notifications, History, Profile, Settings), `projects/admin` (админ-панель на компонентах PrimeNG: таблицы, диалоги, меню, тосты), `projects/shared` (общие модели, API-клиенты, auth-сервис, interceptor, guards, тема). UI-кит — PrimeNG с собственным пресетом (`shared/src/theme.ts`): цвета берутся из CSS-переменных `shared/styles/base.css` (темы Default / Dim / Lights out и шесть акцентных цветов, переключаются в Settings → Display). |
 | `mobile/` | Kotlin Multiplatform + Compose Multiplatform: `composeApp` (общий UI и Ktor-клиент), `iosApp` (оболочка на SwiftUI, проект генерируется XcodeGen). |
@@ -201,7 +201,7 @@ Production живёт на том же сервере `131.222.133.200`, отд�
 
 ## Бэкапы
 
-Сервис `backup` по расписанию `BACKUP_SCHEDULE` (cron, UTC) делает `pg_dump` в `DEPLOY_PATH/backups`, проверяет архив, удаляет файлы старше `BACKUP_RETENTION_DAYS`. Перед каждым production-деплоем делается внеочередной бэкап.
+Сервис `backup` по расписанию `BACKUP_SCHEDULE` (cron, UTC) делает `pg_dump` в `DEPLOY_PATH/backups` и архив картинок статей `uploads_<время>.tar.gz` (том `uploads`), проверяет архивы, удаляет файлы старше `BACKUP_RETENTION_DAYS`. Перед каждым production-деплоем делается внеочередной бэкап.
 
 * Копия вне сервера: задайте `RCLONE_REMOTE` и `RCLONE_CONFIG_<NAME>_*` (пример для S3/R2 в `.env.example`). **Настоятельно рекомендуется**: бэкап на том же диске не спасёт при потере сервера.
 * Мониторинг: `BACKUP_HEALTHCHECK_URL` (например healthchecks.io) получает `/start`, успех и `/fail`.
@@ -209,5 +209,7 @@ Production живёт на том же сервере `131.222.133.200`, отд�
 * Список: `docker compose exec backup restore.sh --list`
 * Восстановление (перед ним автоматически делается страховочный бэкап):
   `docker compose exec backup restore.sh /backups/erkek_20260101T030000Z.dump`, затем `docker compose restart api`.
+* Картинки статей (том `uploads`, файлы только добавляются, поэтому распаковка поверх безопасна):
+  `docker compose run --rm -v ./backups:/backups -v <проект>_uploads:/data/uploads --entrypoint sh backup -c 'tar -xzf /backups/uploads_20260101T030000Z.tar.gz -C /data/uploads && chown -R 65532:65532 /data/uploads'`
 
 Проверяйте восстановление на staging хотя бы раз в месяц.

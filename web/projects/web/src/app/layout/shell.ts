@@ -57,8 +57,8 @@ interface NavItem {
               </a>
             }
           </nav>
-          <button type="button" class="nav-post" (click)="compose.compose()" aria-label="Post">
-            <span class="nav-post-label">Post</span>
+          <button type="button" class="nav-post" (click)="compose.compose()" aria-label="Write a story">
+            <span class="nav-post-label">Write</span>
             <i class="pi pi-pen-to-square nav-post-icon"></i>
           </button>
           <span class="spacer"></span>
@@ -81,7 +81,7 @@ interface NavItem {
       </main>
 
       <!-- phones -->
-      <button type="button" class="fab" (click)="compose.compose()" aria-label="Post">
+      <button type="button" class="fab" (click)="compose.compose()" aria-label="Write a story">
         <i class="pi pi-plus"></i>
       </button>
       <nav class="tabbar" aria-label="Primary">

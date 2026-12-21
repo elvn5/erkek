@@ -35,7 +35,7 @@ func newHarness(t *testing.T) *apiHarness {
 	mailer, _ := mail.New(config.SMTP{}, log) // log-only mailer
 	srv := New(Deps{
 		Config: config.Config{
-			Env: "test", ServiceToken: "svc", PublicURL: "https://example.test", AdminEmail: "admin@example.com",
+			Env: "test", ServiceToken: "svc", PublicURL: "https://example.test", AdminEmail: "admin@example.com", UploadDir: t.TempDir(),
 			JWTTTL: time.Minute, RefreshTTL: time.Hour,
 		},
 		Store:  st,

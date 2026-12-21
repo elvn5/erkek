@@ -11,6 +11,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/uptrace/bun"
+
+	"erkek/api/internal/article"
 )
 
 const MaxPostLength = 280
@@ -51,18 +53,26 @@ type Profile struct {
 }
 
 type Post struct {
-	ID              string    `json:"id"`
-	Body            string    `json:"body"`
-	Author          UserRef   `json:"author"`
-	ReplyToID       *string   `json:"replyToId"`
-	ReplyToUsername *string   `json:"replyToUsername"`
-	CreatedAt       time.Time `json:"createdAt"`
-	ReplyCount      int64     `json:"replyCount"`
-	RepostCount     int64     `json:"repostCount"`
-	LikeCount       int64     `json:"likeCount"`
-	ViewCount       int64     `json:"viewCount"`
-	Liked           bool      `json:"liked"`
-	Reposted        bool      `json:"reposted"`
+	ID   string `json:"id"`
+	Body string `json:"body"`
+	// Article fields. Title is empty for replies and older short posts; ContentHTML is only
+	// sent with a single post (PostDetail), never in lists.
+	Title           string     `json:"title"`
+	Subtitle        string     `json:"subtitle"`
+	CoverURL        string     `json:"coverUrl"`
+	ReadingMinutes  int        `json:"readingMinutes"`
+	UpdatedAt       *time.Time `json:"updatedAt"`
+	ContentHTML     string     `json:"contentHtml,omitempty"`
+	Author          UserRef    `json:"author"`
+	ReplyToID       *string    `json:"replyToId"`
+	ReplyToUsername *string    `json:"replyToUsername"`
+	CreatedAt       time.Time  `json:"createdAt"`
+	ReplyCount      int64      `json:"replyCount"`
+	RepostCount     int64      `json:"repostCount"`
+	LikeCount       int64      `json:"likeCount"`
+	ViewCount       int64      `json:"viewCount"`
+	Liked           bool       `json:"liked"`
+	Reposted        bool       `json:"reposted"`
 }
 
 // FeedItem is a post in a timeline. RepostedBy is set when it appears because someone reposted it;
@@ -145,25 +155,31 @@ var mentionRe = regexp.MustCompile(`(?:^|[^A-Za-z0-9_])@([A-Za-z0-9_]{3,15})`)
 
 // postRow is one hydrated post as selected by postsSQL.
 type postRow struct {
-	ID              string    `bun:"id"`
-	Body            string    `bun:"body"`
-	ReplyToID       *string   `bun:"reply_to_id"`
-	CreatedAt       time.Time `bun:"created_at"`
-	AuthorID        string    `bun:"author_id"`
-	AuthorUsername  string    `bun:"author_username"`
-	AuthorName      string    `bun:"author_name"`
-	ReplyToUsername *string   `bun:"reply_to_username"`
-	ReplyCount      int64     `bun:"reply_count"`
-	RepostCount     int64     `bun:"repost_count"`
-	LikeCount       int64     `bun:"like_count"`
-	ViewCount       int64     `bun:"view_count"`
-	Liked           bool      `bun:"liked"`
-	Reposted        bool      `bun:"reposted"`
+	ID              string     `bun:"id"`
+	Body            string     `bun:"body"`
+	Title           string     `bun:"title"`
+	Subtitle        string     `bun:"subtitle"`
+	CoverURL        string     `bun:"cover_url"`
+	ReadingMinutes  int        `bun:"reading_minutes"`
+	UpdatedAt       *time.Time `bun:"updated_at"`
+	ReplyToID       *string    `bun:"reply_to_id"`
+	CreatedAt       time.Time  `bun:"created_at"`
+	AuthorID        string     `bun:"author_id"`
+	AuthorUsername  string     `bun:"author_username"`
+	AuthorName      string     `bun:"author_name"`
+	ReplyToUsername *string    `bun:"reply_to_username"`
+	ReplyCount      int64      `bun:"reply_count"`
+	RepostCount     int64      `bun:"repost_count"`
+	LikeCount       int64      `bun:"like_count"`
+	ViewCount       int64      `bun:"view_count"`
+	Liked           bool       `bun:"liked"`
+	Reposted        bool       `bun:"reposted"`
 }
 
 func (r postRow) post() Post {
 	return Post{
-		ID: r.ID, Body: r.Body, ReplyToID: r.ReplyToID, ReplyToUsername: r.ReplyToUsername, CreatedAt: r.CreatedAt,
+		ID: r.ID, Body: r.Body, Title: r.Title, Subtitle: r.Subtitle, CoverURL: r.CoverURL,
+		ReadingMinutes: r.ReadingMinutes, UpdatedAt: r.UpdatedAt, ReplyToID: r.ReplyToID, ReplyToUsername: r.ReplyToUsername, CreatedAt: r.CreatedAt,
 		Author:     UserRef{ID: r.AuthorID, Username: r.AuthorUsername, Name: r.AuthorName},
 		ReplyCount: r.ReplyCount, RepostCount: r.RepostCount, LikeCount: r.LikeCount, ViewCount: r.ViewCount,
 		Liked: r.Liked, Reposted: r.Reposted,
@@ -171,7 +187,8 @@ func (r postRow) post() Post {
 }
 
 const postsSQL = `
-SELECT p.id, p.body, p.reply_to_id, p.created_at,
+SELECT p.id, p.body, p.title, p.subtitle, p.cover_url, p.reading_minutes, p.updated_at,
+       p.reply_to_id, p.created_at,
        u.id AS author_id, u.username AS author_username, u.name AS author_name,
        pu.username AS reply_to_username,
        (SELECT count(*) FROM posts c WHERE c.reply_to_id = p.id)  AS reply_count,
@@ -224,7 +241,99 @@ func (s *Store) CreatePost(ctx context.Context, authorID, body string, replyToID
 	if replyToID != nil && *replyToID == "" {
 		replyToID = nil
 	}
-	p := postModel{AuthorID: authorID, Body: body, ReplyToID: replyToID}
+	return s.insertPost(ctx, postModel{AuthorID: authorID, Body: body, ReplyToID: replyToID}, body)
+}
+
+// ArticleInput is a long-form post as written in the editor. ContentHTML is cleaned before storing.
+type ArticleInput struct {
+	Title       string `json:"title"`
+	Subtitle    string `json:"subtitle"`
+	CoverURL    string `json:"coverUrl"`
+	ContentHTML string `json:"contentHtml"`
+}
+
+const (
+	MaxTitleLength    = 150
+	MaxSubtitleLength = 200
+)
+
+// prepare validates the article and fills the stored columns of m.
+func (in ArticleInput) prepare(m *postModel) error {
+	title := strings.TrimSpace(in.Title)
+	subtitle := strings.TrimSpace(in.Subtitle)
+	cover := strings.TrimSpace(in.CoverURL)
+	if n := utf8.RuneCountInString(title); n == 0 || n > MaxTitleLength {
+		return ValidationError{Msg: fmt.Sprintf("title must be 1–%d characters", MaxTitleLength)}
+	}
+	if utf8.RuneCountInString(subtitle) > MaxSubtitleLength {
+		return ValidationError{Msg: fmt.Sprintf("subtitle must be at most %d characters", MaxSubtitleLength)}
+	}
+	if cover != "" && !article.UploadURLRe.MatchString(cover) {
+		return ValidationError{Msg: "cover must be an uploaded image"}
+	}
+	if len(in.ContentHTML) > article.MaxHTMLBytes {
+		return ValidationError{Msg: "the story is too long"}
+	}
+	c := article.Sanitize(in.ContentHTML)
+	if c.Words == 0 {
+		return ValidationError{Msg: "write something in the story"}
+	}
+	m.Title, m.Subtitle, m.CoverURL = title, subtitle, cover
+	m.ContentHTML, m.ContentText, m.ReadingMinutes = c.HTML, c.Text, c.ReadingMinutes
+	// Clients that don't render articles yet show this excerpt.
+	m.Body = article.Excerpt(c.Text, MaxPostLength)
+	return nil
+}
+
+// CreateArticle publishes a long-form post and notifies users mentioned in it.
+func (s *Store) CreateArticle(ctx context.Context, authorID string, in ArticleInput) (Post, error) {
+	m := postModel{AuthorID: authorID}
+	if err := in.prepare(&m); err != nil {
+		return Post{}, err
+	}
+	return s.insertPost(ctx, m, m.ContentText)
+}
+
+// UpdateArticle lets the author edit their article. Older short posts and replies can't be edited.
+func (s *Store) UpdateArticle(ctx context.Context, userID, postID string, in ArticleInput) (Post, error) {
+	var cur postModel
+	if err := s.db.NewSelect().Model(&cur).Column("author_id", "title").Where("id = ?", postID).Scan(ctx); err != nil {
+		return Post{}, mapErr(err)
+	}
+	if cur.AuthorID != userID {
+		return Post{}, ErrForbidden
+	}
+	if cur.Title == "" {
+		return Post{}, ValidationError{Msg: "only stories can be edited"}
+	}
+	var m postModel
+	if err := in.prepare(&m); err != nil {
+		return Post{}, err
+	}
+	now := time.Now()
+	m.UpdatedAt = &now
+	_, err := s.db.NewUpdate().Model(&m).
+		Column("body", "title", "subtitle", "cover_url", "content_html", "content_text", "reading_minutes", "updated_at").
+		Where("id = ?", postID).Exec(ctx)
+	if err != nil {
+		return Post{}, mapErr(err)
+	}
+	return s.articleByID(ctx, userID, postID)
+}
+
+// articleByID is postByID plus the article's HTML.
+func (s *Store) articleByID(ctx context.Context, viewer, id string) (Post, error) {
+	p, err := s.postByID(ctx, viewer, id)
+	if err != nil || p.Title == "" {
+		return p, err
+	}
+	err = s.db.NewSelect().Model((*postModel)(nil)).Column("content_html").Where("id = ?", id).Scan(ctx, &p.ContentHTML)
+	return p, mapErr(err)
+}
+
+// insertPost stores p and notifies the replied-to author and users @mentioned in mentionText.
+func (s *Store) insertPost(ctx context.Context, p postModel, mentionText string) (Post, error) {
+	authorID, replyToID := p.AuthorID, p.ReplyToID
 	err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
 		if _, err := tx.NewInsert().Model(&p).Returning("*").Exec(ctx); err != nil {
 			return mapErr(err)
@@ -241,7 +350,7 @@ func (s *Store) CreatePost(ctx context.Context, authorID, body string, replyToID
 				notes = append(notes, notificationModel{UserID: parentAuthor, ActorID: authorID, Kind: "reply", PostID: &p.ID})
 			}
 		}
-		if handles := mentions(body); len(handles) > 0 {
+		if handles := mentions(mentionText); len(handles) > 0 {
 			var ids []string
 			if err := tx.NewSelect().Model((*User)(nil)).Column("id").Where("lower(username) IN (?)", bun.List(handles)).Scan(ctx, &ids); err != nil {
 				return mapErr(err)
@@ -263,7 +372,7 @@ func (s *Store) CreatePost(ctx context.Context, authorID, body string, replyToID
 	if err != nil {
 		return Post{}, err
 	}
-	return s.postByID(ctx, authorID, p.ID)
+	return s.articleByID(ctx, authorID, p.ID)
 }
 
 func mentions(body string) []string {
@@ -292,7 +401,7 @@ func (s *Store) DeletePost(ctx context.Context, userID, postID string) error {
 
 // PostDetail returns the post and the chain of posts it replies to, oldest first.
 func (s *Store) PostDetail(ctx context.Context, viewer, postID string) (PostDetail, error) {
-	p, err := s.postByID(ctx, viewer, postID)
+	p, err := s.articleByID(ctx, viewer, postID)
 	if err != nil {
 		return PostDetail{}, err
 	}
@@ -480,7 +589,7 @@ func (s *Store) Replies(ctx context.Context, viewer, postID string, cur Cursor, 
 // SearchPosts finds posts containing the text (case-insensitive).
 func (s *Store) SearchPosts(ctx context.Context, viewer, text string, cur Cursor, limit int) (FeedPage, error) {
 	return s.feed(ctx, viewer, cur, limit,
-		`SELECT id AS post_id, created_at AS sort_at, NULL::uuid AS reposter_id FROM posts WHERE body ILIKE ?0`, likePattern(text))
+		`SELECT id AS post_id, created_at AS sort_at, NULL::uuid AS reposter_id FROM posts WHERE body ILIKE ?0 OR title ILIKE ?0 OR content_text ILIKE ?0`, likePattern(text))
 }
 
 func likePattern(text string) string {
@@ -625,7 +734,7 @@ func (s *Store) WhoToFollow(ctx context.Context, viewer string, limit int) ([]Us
 func (s *Store) Trends(ctx context.Context, limit int) ([]Trend, error) {
 	out := []Trend{}
 	err := s.db.NewRaw(`SELECT '#' || lower(m[1]) AS tag, count(DISTINCT p.id) AS posts
-		FROM posts p, regexp_matches(p.body, '#([[:alnum:]_]+)', 'g') AS m
+		FROM posts p, regexp_matches(p.body || ' ' || p.content_text, '#([[:alnum:]_]+)', 'g') AS m
 		WHERE p.created_at > now() - interval '7 days'
 		GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT ?`, limit).Scan(ctx, &out)
 	return out, mapErr(err)

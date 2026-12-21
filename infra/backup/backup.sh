@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Creates a verified pg_dump, prunes old ones, optionally copies off-site and pings a healthcheck.
+# Creates a verified pg_dump and an archive of uploaded images (when /uploads is mounted), prunes
+# old ones, optionally copies off-site and pings a healthcheck.
 set -euo pipefail
 # shellcheck source=/dev/null
 [[ -f /etc/backup.env ]] && source /etc/backup.env
@@ -30,15 +31,31 @@ mv "${tmp}" "${file}"
 size="$(du -h "${file}" | cut -f1)"
 echo "backup: ok (${size})"
 
+# Uploaded article images: one verified tar.gz next to the dump.
+UPLOADS_DIR="${UPLOADS_DIR:-/uploads}"
+uploads_file=""
+if [[ -d "${UPLOADS_DIR}" ]]; then
+  uploads_file="${BACKUP_DIR}/uploads_${ts}.tar.gz"
+  tar -czf "${uploads_file}.partial" -C "${UPLOADS_DIR}" .
+  tar -tzf "${uploads_file}.partial" >/dev/null || fail "uploads archive verification failed"
+  mv "${uploads_file}.partial" "${uploads_file}"
+  echo "backup: uploads ok ($(du -h "${uploads_file}" | cut -f1))"
+fi
+
 # Local retention
 find "${BACKUP_DIR}" -maxdepth 1 -name "${PGDATABASE}_*.dump" -type f -mtime "+${RETENTION}" -print -delete
+find "${BACKUP_DIR}" -maxdepth 1 -name 'uploads_*.tar.gz' -type f -mtime "+${RETENTION}" -print -delete
 find "${BACKUP_DIR}" -maxdepth 1 -name '*.partial' -type f -mmin +120 -delete
 
 # Off-site copy (configure the remote with RCLONE_CONFIG_<NAME>_* env vars)
 if [[ -n "${RCLONE_REMOTE:-}" ]]; then
   echo "backup: uploading to ${RCLONE_REMOTE}"
   rclone copy --no-traverse "${file}" "${RCLONE_REMOTE}" || fail "rclone upload failed"
+  if [[ -n "${uploads_file}" ]]; then
+    rclone copy --no-traverse "${uploads_file}" "${RCLONE_REMOTE}" || fail "rclone upload of images failed"
+  fi
   rclone delete --min-age "${RETENTION}d" --include "${PGDATABASE}_*.dump" "${RCLONE_REMOTE}" || echo "backup: remote prune failed" >&2
+  rclone delete --min-age "${RETENTION}d" --include "uploads_*.tar.gz" "${RCLONE_REMOTE}" || echo "backup: remote prune failed" >&2
 fi
 
 ping_hc ""

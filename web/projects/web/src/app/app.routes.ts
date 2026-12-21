@@ -48,6 +48,20 @@ export const routes: Routes = [
     title: 'Quests · Erkek',
   },
 
+  // The story editor takes the whole screen too: /write is a new story, /write/:id edits one.
+  {
+    path: 'write',
+    loadComponent: () => import('./pages/write').then((m) => m.WritePage),
+    canActivate: [authGuard],
+    title: 'Write a story · Erkek',
+  },
+  {
+    path: 'write/:id',
+    loadComponent: () => import('./pages/write').then((m) => m.WritePage),
+    canActivate: [authGuard],
+    title: 'Edit story · Erkek',
+  },
+
   // The app.
   {
     path: '',

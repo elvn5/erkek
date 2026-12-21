@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { Post, PostDetail, SocialApi, apiError } from '@erkek/shared';
+import { AuthService, Post, PostDetail, SocialApi, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { ComposeService } from '../core/compose.service';
@@ -20,36 +20,76 @@ import { RichText } from '../ui/rich-text';
   imports: [RouterLink, PageHeader, PostCard, Avatar, RichText, Composer, FeedList, ProgressSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [back]="true" title="Post" />
+    <app-page-header [back]="true" [title]="detail()?.post?.title ? 'Story' : 'Post'" />
     @if (detail(); as d) {
       @for (a of d.ancestors; track a.id) {
         <app-post [post]="a" [threadLine]="true" [showReplyingTo]="false" />
       }
-      <article class="post-focus">
-        @let p = d.post;
-        <div class="post-focus-head">
-          <app-avatar [user]="p.author" />
-          <div class="grow">
-            <a class="post-name" [routerLink]="['/', p.author.username]">{{ name(p.author) }}</a>
-            <div>
-              <a class="post-handle" [routerLink]="['/', p.author.username]">&#64;{{ p.author.username }}</a>
+      @let p = d.post;
+      @if (p.title) {
+        <article class="post-focus story">
+          <h1 class="story-title">{{ p.title }}</h1>
+          @if (p.subtitle) {
+            <p class="story-subtitle">{{ p.subtitle }}</p>
+          }
+          <div class="story-byline">
+            <app-avatar [user]="p.author" />
+            <div class="grow">
+              <a class="post-name" [routerLink]="['/', p.author.username]">{{ name(p.author) }}</a>
+              <div class="muted">
+                {{ p.readingMinutes }} min read · {{ date(p.createdAt) }}
+                @if (p.updatedAt) {
+                  · Edited
+                }
+              </div>
+            </div>
+            @if (p.author.id === me()) {
+              <a
+                class="p-button p-button-sm p-button-outlined p-button-secondary story-edit"
+                [routerLink]="['/write', p.id]"
+              >
+                <i class="pi pi-pencil"></i> Edit
+              </a>
+            }
+          </div>
+          @if (p.coverUrl) {
+            <img class="story-cover" [src]="p.coverUrl" alt="" />
+          }
+          <div class="story-content" [innerHTML]="p.contentHtml ?? ''"></div>
+          <div class="post-focus-time muted">
+            {{ time(p.createdAt) }} · <b class="text">{{ count(p.viewCount) }}</b>
+            {{ p.viewCount === 1 ? 'View' : 'Views' }}
+          </div>
+          <div class="post-focus-actions">
+            <app-post [post]="p" class="actions-only" (deleted)="gone()" />
+          </div>
+        </article>
+      } @else {
+        <article class="post-focus">
+          <div class="post-focus-head">
+            <app-avatar [user]="p.author" />
+            <div class="grow">
+              <a class="post-name" [routerLink]="['/', p.author.username]">{{ name(p.author) }}</a>
+              <div>
+                <a class="post-handle" [routerLink]="['/', p.author.username]">&#64;{{ p.author.username }}</a>
+              </div>
             </div>
           </div>
-        </div>
-        @if (p.replyToUsername && !d.ancestors.length) {
-          <div class="post-replying">
-            Replying to <a [routerLink]="['/', p.replyToUsername]">&#64;{{ p.replyToUsername }}</a>
+          @if (p.replyToUsername && !d.ancestors.length) {
+            <div class="post-replying">
+              Replying to <a [routerLink]="['/', p.replyToUsername]">&#64;{{ p.replyToUsername }}</a>
+            </div>
+          }
+          <div class="post-focus-text"><app-rich-text [text]="p.body" /></div>
+          <div class="post-focus-time muted">
+            {{ time(p.createdAt) }} · <b class="text">{{ count(p.viewCount) }}</b>
+            {{ p.viewCount === 1 ? 'View' : 'Views' }}
           </div>
-        }
-        <div class="post-focus-text"><app-rich-text [text]="p.body" /></div>
-        <div class="post-focus-time muted">
-          {{ time(p.createdAt) }} · <b class="text">{{ count(p.viewCount) }}</b>
-          {{ p.viewCount === 1 ? 'View' : 'Views' }}
-        </div>
-        <div class="post-focus-actions">
-          <app-post [post]="p" class="actions-only" (deleted)="gone()" />
-        </div>
-      </article>
+          <div class="post-focus-actions">
+            <app-post [post]="p" class="actions-only" (deleted)="gone()" />
+          </div>
+        </article>
+      }
       <div class="inline-composer reply-composer">
         <app-composer [replyTo]="d.post" [compact]="true" />
       </div>
@@ -82,6 +122,11 @@ export class PostDetailPage {
   protected name = displayName;
   protected time = fullTime;
   protected count = compactNumber;
+  private readonly auth = inject(AuthService);
+  protected readonly me = computed(() => this.auth.user()?.id);
+  protected date(iso: string): string {
+    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
 
   constructor() {
     effect(() => {

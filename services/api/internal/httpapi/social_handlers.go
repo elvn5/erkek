@@ -52,18 +52,35 @@ func (s *Server) homeFeed(c *gin.Context) {
 	}
 }
 
+// createPostReq is a story (title + contentHtml) or a short reply (body + replyToId).
 type createPostReq struct {
+	store.ArticleInput
 	Body      string  `json:"body"`
 	ReplyToID *string `json:"replyToId"`
 }
 
 func (s *Server) createPost(c *gin.Context) {
 	var req createPostReq
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 512<<10)
 	if err := c.ShouldBindJSON(&req); err != nil {
 		fail(c, http.StatusBadRequest, "invalid body")
 		return
 	}
-	p, err := s.store.CreatePost(c.Request.Context(), c.GetString(ctxUserID), req.Body, req.ReplyToID)
+	ctx, userID := c.Request.Context(), c.GetString(ctxUserID)
+	if req.Title != "" || req.ContentHTML != "" {
+		if req.ReplyToID != nil && *req.ReplyToID != "" {
+			fail(c, http.StatusBadRequest, "a reply can't be a story")
+			return
+		}
+		p, err := s.store.CreateArticle(ctx, userID, req.ArticleInput)
+		if err != nil {
+			s.storeErr(c, err)
+			return
+		}
+		c.JSON(http.StatusCreated, p)
+		return
+	}
+	p, err := s.store.CreatePost(ctx, userID, req.Body, req.ReplyToID)
 	if err != nil {
 		s.storeErr(c, err)
 		return
@@ -74,6 +91,18 @@ func (s *Server) createPost(c *gin.Context) {
 func (s *Server) getPost(c *gin.Context) {
 	d, err := s.store.PostDetail(c.Request.Context(), c.GetString(ctxUserID), c.Param("id"))
 	s.respond(c, d, err)
+}
+
+// updatePost edits the author's own story.
+func (s *Server) updatePost(c *gin.Context) {
+	var req store.ArticleInput
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 512<<10)
+	if err := c.ShouldBindJSON(&req); err != nil {
+		fail(c, http.StatusBadRequest, "invalid body")
+		return
+	}
+	p, err := s.store.UpdateArticle(c.Request.Context(), c.GetString(ctxUserID), c.Param("id"), req)
+	s.respond(c, p, err)
 }
 
 func (s *Server) deletePost(c *gin.Context) {

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE } from './config';
 import {
+  ArticleInput,
   FeedPage,
   NotificationPage,
   Post,
@@ -31,6 +32,20 @@ export class SocialApi {
   }
   createPost(body: string, replyToId?: string | null): Observable<Post> {
     return this.http.post<Post>(`${this.base}/posts`, { body, replyToId: replyToId ?? null });
+  }
+  /** Publishes a story (Medium-style article). */
+  createArticle(input: ArticleInput): Observable<Post> {
+    return this.http.post<Post>(`${this.base}/posts`, input);
+  }
+  /** Edits the signed-in user's story. */
+  updateArticle(id: string, input: ArticleInput): Observable<Post> {
+    return this.http.patch<Post>(`${this.base}/posts/${enc(id)}`, input);
+  }
+  /** Uploads an image for a story; returns the path to use as coverUrl or <img src>. */
+  uploadImage(file: Blob): Observable<{ url: string }> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<{ url: string }>(`${this.base}/uploads`, form);
   }
   post(id: string): Observable<PostDetail> {
     return this.http.get<PostDetail>(`${this.base}/posts/${enc(id)}`);

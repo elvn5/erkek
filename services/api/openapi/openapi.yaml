@@ -388,7 +388,12 @@ paths:
     post:
       tags: [posts]
       operationId: createPost
-      summary: Publish a post or a reply
+      summary: Publish a story or a reply
+      description: |
+        A story (Medium-style article) sends title and contentHtml; the HTML is cleaned on the
+        server (headings h2/h3, bold, italic, links, quotes, lists, code, and images from
+        /api/v1/uploads only). A reply sends body and replyToId. Short top-level posts (body only)
+        are still accepted for older clients.
       requestBody:
         required: true
         content:
@@ -417,6 +422,25 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/PostDetail" }
         "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [posts]
+      operationId: updatePost
+      summary: Edit your own story
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArticleInput" }
+      responses:
+        "200":
+          description: Updated story
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Post" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
     delete:
       tags: [posts]
@@ -498,6 +522,53 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Post" }
         "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/uploads:
+    post:
+      tags: [posts]
+      operationId: uploadImage
+      summary: Upload an image for a story (cover or inline)
+      description: JPEG, PNG, GIF or WebP up to 5 MB, detected from the file's bytes.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: { type: string, description: "Path to use in coverUrl or an <img src>" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+  /api/v1/uploads/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [posts]
+      operationId: getUpload
+      summary: An uploaded image (public, cached for a year)
+      security: []
+      responses:
+        "200":
+          description: Image
+          content:
+            image/*:
+              schema: { type: string, format: binary }
         "404": { $ref: "#/components/responses/Error" }
   /api/v1/users/{username}:
     parameters:
@@ -1253,10 +1324,16 @@ components:
         isMe: { type: boolean }
     Post:
       type: object
-      required: [id, body, author, replyToId, replyToUsername, createdAt, replyCount, repostCount, likeCount, viewCount, liked, reposted]
+      required: [id, body, title, subtitle, coverUrl, readingMinutes, updatedAt, author, replyToId, replyToUsername, createdAt, replyCount, repostCount, likeCount, viewCount, liked, reposted]
       properties:
         id: { type: string, format: uuid }
-        body: { type: string, maxLength: 280 }
+        body: { type: string, maxLength: 280, description: "Text of a reply or short post; for a story, a plain-text excerpt" }
+        title: { type: string, description: "Story title; empty for replies and older short posts" }
+        subtitle: { type: string }
+        coverUrl: { type: string, description: "Cover image path, or empty" }
+        readingMinutes: { type: integer, description: "Estimated reading time of a story; 0 otherwise" }
+        updatedAt: { type: [string, "null"], format: date-time, description: "Set once a story is edited" }
+        contentHtml: { type: string, description: "Cleaned story HTML; only in getPost, createPost and updatePost" }
         author: { $ref: "#/components/schemas/UserRef" }
         replyToId: { type: [string, "null"], format: uuid }
         replyToUsername: { type: [string, "null"] }
@@ -1269,10 +1346,22 @@ components:
         reposted: { type: boolean }
     CreatePostRequest:
       type: object
-      required: [body]
+      description: A story (title, contentHtml, optional subtitle and coverUrl) or a reply (body, replyToId).
       properties:
-        body: { type: string, minLength: 1, maxLength: 280 }
+        title: { type: string, maxLength: 150 }
+        subtitle: { type: string, maxLength: 200 }
+        coverUrl: { type: string }
+        contentHtml: { type: string }
+        body: { type: string, maxLength: 280 }
         replyToId: { type: [string, "null"], format: uuid }
+    ArticleInput:
+      type: object
+      required: [title, contentHtml]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 150 }
+        subtitle: { type: string, maxLength: 200 }
+        coverUrl: { type: string, description: "A path returned by uploadImage, or empty" }
+        contentHtml: { type: string }
     PostDetail:
       type: object
       required: [post, ancestors]

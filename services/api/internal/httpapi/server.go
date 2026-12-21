@@ -93,10 +93,15 @@ func (s *Server) Router() *gin.Engine {
 	me.GET("/quests", s.questPath)
 	me.POST("/quests/progress", s.advanceQuest)
 
+	// Article images: public so <img> tags load without a token; names are random.
+	v1.GET("/uploads/:name", s.serveUpload)
+
 	social := v1.Group("", s.requireAuth())
 	social.GET("/feed", s.homeFeed)
 	social.POST("/posts", s.createPost)
 	social.GET("/posts/:id", s.getPost)
+	social.PATCH("/posts/:id", s.updatePost)
+	social.POST("/uploads", s.uploadImage)
 	social.DELETE("/posts/:id", s.deletePost)
 	social.GET("/posts/:id/replies", s.postReplies)
 	social.PUT("/posts/:id/like", s.setLike(true))

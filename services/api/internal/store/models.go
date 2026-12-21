@@ -83,6 +83,15 @@ type postModel struct {
 	Body      string    `bun:"body"`
 	ReplyToID *string   `bun:"reply_to_id,type:uuid"`
 	CreatedAt time.Time `bun:"created_at,nullzero"`
+
+	// Article fields; empty for replies and older short posts.
+	Title          string     `bun:"title"`
+	Subtitle       string     `bun:"subtitle"`
+	CoverURL       string     `bun:"cover_url"`
+	ContentHTML    string     `bun:"content_html"`
+	ContentText    string     `bun:"content_text"`
+	ReadingMinutes int        `bun:"reading_minutes"`
+	UpdatedAt      *time.Time `bun:"updated_at"`
 }
 
 type likeModel struct {

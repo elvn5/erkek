@@ -21,6 +21,7 @@ export type UserPage = Schemas['UserPage'];
 export type Profile = Schemas['Profile'];
 export type Post = Schemas['Post'];
 export type PostDetail = Schemas['PostDetail'];
+export type ArticleInput = Schemas['ArticleInput'];
 export type FeedItem = Schemas['FeedItem'];
 export type FeedPage = Schemas['FeedPage'];
 export type Trend = Schemas['Trend'];

@@ -88,7 +88,7 @@ var (
 		"home": true, "explore": true, "notifications": true, "history": true, "settings": true, "login": true,
 		"logout": true, "register": true, "signup": true, "signin": true, "admin": true, "api": true, "search": true,
 		"status": true, "compose": true, "about": true, "help": true, "support": true, "root": true, "system": true,
-		"erkek": true, "verify_email": true, "i": true, "quests": true,
+		"erkek": true, "verify_email": true, "i": true, "quests": true, "write": true,
 	}
 )
 

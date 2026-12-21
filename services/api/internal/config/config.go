@@ -32,6 +32,7 @@ type Config struct {
 	TelegramBotUsername string
 	AdminEmail          string
 	AdminPassword       string
+	UploadDir           string // where uploaded article images are stored
 	SMTP                SMTP
 }
 
@@ -65,6 +66,7 @@ func Load() (Config, error) {
 		TelegramBotUsername: strings.TrimPrefix(env("TELEGRAM_BOT_USERNAME", ""), "@"),
 		AdminEmail:          env("ADMIN_EMAIL", ""),
 		AdminPassword:       env("ADMIN_PASSWORD", ""),
+		UploadDir:           env("UPLOAD_DIR", "data/uploads"),
 		SMTP: SMTP{
 			Host:     env("SMTP_HOST", ""),
 			Port:     port,

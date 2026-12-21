@@ -48,12 +48,15 @@ services:
       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      UPLOAD_DIR: /data/uploads
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-465}
       SMTP_TLS: ${SMTP_TLS:-implicit}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - uploads:/data/uploads
     healthcheck:
       test: ["CMD", "/app/api", "-healthcheck"]
       interval: 10s
@@ -107,6 +110,7 @@ services:
         required: false
     volumes:
       - ./backups:/backups
+      - uploads:/uploads:ro
 
   caddy:
     image: caddy:2-alpine
@@ -131,5 +135,6 @@ services:
 
 volumes:
   pgdata:
+  uploads:
   caddy_data:
   caddy_config:

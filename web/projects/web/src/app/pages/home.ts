@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { HomeTab, SocialApi } from '@erkek/shared';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService, HomeTab, SocialApi } from '@erkek/shared';
 import { ComposeService } from '../core/compose.service';
-import { Composer } from '../ui/composer';
+import { Avatar } from '../ui/avatar';
 import { FeedList, FeedLoader } from '../ui/feed-list';
 import { PageHeader } from '../ui/page-header';
 
@@ -12,7 +12,7 @@ const TAB_KEY = 'erkek.homeTab';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, PageHeader, Composer, FeedList],
+  imports: [FormsModule, RouterLink, PageHeader, Avatar, FeedList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header class="home-header">
@@ -36,14 +36,22 @@ const TAB_KEY = 'erkek.homeTab';
         </button>
       </nav>
     </app-page-header>
-    <div class="inline-composer"><app-composer /></div>
+    <div class="inline-composer">
+      <a class="write-prompt" routerLink="/write">
+        @if (auth.user(); as me) {
+          <app-avatar [user]="me" [link]="false" />
+        }
+        <span class="write-prompt-text">Write a story…</span>
+        <span class="write-prompt-btn"><i class="pi pi-pen-to-square"></i> Write</span>
+      </a>
+    </div>
     <app-feed
       [loader]="loader()"
       [emptyTitle]="tab() === 'following' ? 'Welcome to your timeline' : 'No posts yet'"
       [emptyText]="
         tab() === 'following'
           ? 'Posts from you and the accounts you follow show up here. Find people in Explore.'
-          : 'Be the first: write something above.'
+          : 'Be the first: write a story.'
       "
     />
   `,
@@ -51,6 +59,7 @@ const TAB_KEY = 'erkek.homeTab';
 export class HomePage {
   private readonly api = inject(SocialApi);
   private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
   /** Search box text; submitting opens Explore with the results. */
   protected query = '';
   protected readonly tab = signal<HomeTab>(

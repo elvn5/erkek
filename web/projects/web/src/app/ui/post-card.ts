@@ -10,7 +10,7 @@ import { reportPost } from '../core/report';
 import { Avatar } from './avatar';
 import { RichText } from './rich-text';
 
-/** One post in a timeline: header, text and the reply / repost / like / views / share row. */
+/** One post in a timeline: header, text (or a story's title card) and the reply / repost / like / views / share row. */
 @Component({
   selector: 'app-post',
   imports: [RouterLink, Avatar, RichText, Menu, Tooltip],
@@ -74,7 +74,20 @@ import { RichText } from './rich-text';
               >
             </div>
           }
-          <div class="post-text"><app-rich-text [text]="p.body" /></div>
+          @if (p.title) {
+            <a class="story-card" [routerLink]="permalink()" (click)="$event.stopPropagation()">
+              <div class="story-card-text">
+                <h3 class="story-card-title">{{ p.title }}</h3>
+                <p class="story-card-sub">{{ p.subtitle || p.body }}</p>
+                <span class="story-card-meta muted">{{ p.readingMinutes }} min read</span>
+              </div>
+              @if (p.coverUrl) {
+                <img class="story-card-cover" [src]="p.coverUrl" alt="" loading="lazy" />
+              }
+            </a>
+          } @else {
+            <div class="post-text"><app-rich-text [text]="p.body" /></div>
+          }
           <div class="post-actions" role="group">
             <button
               type="button"
@@ -157,6 +170,13 @@ export class PostCard {
     const items: MenuItem[] = [{ label: 'Copy link', icon: 'pi pi-link', command: () => this.copyLink() }];
     if (this.state().author.id === this.auth.user()?.id) {
       items.unshift({ label: 'Delete', icon: 'pi pi-trash', styleClass: 'menu-danger', command: () => this.remove() });
+      if (this.state().title) {
+        items.unshift({
+          label: 'Edit story',
+          icon: 'pi pi-pencil',
+          command: () => this.router.navigate(['/write', this.state().id]),
+        });
+      }
     } else {
       items.push({ label: 'Report post', icon: 'pi pi-flag', command: () => this.report() });
     }
@@ -225,7 +245,7 @@ export class PostCard {
 
   private remove(): void {
     this.confirm.confirm({
-      header: 'Delete post?',
+      header: this.state().title ? 'Delete story?' : 'Delete post?',
       message:
         'This can’t be undone and it will be removed from your profile, the timeline of any accounts that follow you, and from search results.',
       acceptLabel: 'Delete',

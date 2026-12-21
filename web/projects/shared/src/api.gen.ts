@@ -424,7 +424,13 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Publish a post or a reply */
+        /**
+         * Publish a story or a reply
+         * @description A story (Medium-style article) sends title and contentHtml; the HTML is cleaned on the
+         *     server (headings h2/h3, bold, italic, links, quotes, lists, code, and images from
+         *     /api/v1/uploads only). A reply sends body and replyToId. Short top-level posts (body only)
+         *     are still accepted for older clients.
+         */
         post: operations["createPost"];
         delete?: never;
         options?: never;
@@ -449,7 +455,8 @@ export interface paths {
         delete: operations["deletePost"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Edit your own story */
+        patch: operations["updatePost"];
         trace?: never;
     };
     "/api/v1/posts/{id}/replies": {
@@ -506,6 +513,45 @@ export interface paths {
         post?: never;
         /** Undo repost */
         delete: operations["unrepostPost"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload an image for a story (cover or inline)
+         * @description JPEG, PNG, GIF or WebP up to 5 MB, detected from the file's bytes.
+         */
+        post: operations["uploadImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        /** An uploaded image (public, cached for a year) */
+        get: operations["getUpload"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1108,7 +1154,22 @@ export interface components {
         Post: {
             /** Format: uuid */
             id: string;
+            /** @description Text of a reply or short post; for a story, a plain-text excerpt */
             body: string;
+            /** @description Story title; empty for replies and older short posts */
+            title: string;
+            subtitle: string;
+            /** @description Cover image path, or empty */
+            coverUrl: string;
+            /** @description Estimated reading time of a story; 0 otherwise */
+            readingMinutes: number;
+            /**
+             * Format: date-time
+             * @description Set once a story is edited
+             */
+            updatedAt: string | null;
+            /** @description Cleaned story HTML; only in getPost, createPost and updatePost */
+            contentHtml?: string;
             author: components["schemas"]["UserRef"];
             /** Format: uuid */
             replyToId: string | null;
@@ -1123,10 +1184,22 @@ export interface components {
             liked: boolean;
             reposted: boolean;
         };
+        /** @description A story (title, contentHtml, optional subtitle and coverUrl) or a reply (body, replyToId). */
         CreatePostRequest: {
-            body: string;
+            title?: string;
+            subtitle?: string;
+            coverUrl?: string;
+            contentHtml?: string;
+            body?: string;
             /** Format: uuid */
             replyToId?: string | null;
+        };
+        ArticleInput: {
+            title: string;
+            subtitle?: string;
+            /** @description A path returned by uploadImage, or empty */
+            coverUrl?: string;
+            contentHtml: string;
         };
         PostDetail: {
             post: components["schemas"]["Post"];
@@ -1889,6 +1962,36 @@ export interface operations {
             404: components["responses"]["Error"];
         };
     };
+    updatePost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArticleInput"];
+            };
+        };
+        responses: {
+            /** @description Updated story */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
     listReplies: {
         parameters: {
             query?: {
@@ -2010,6 +2113,63 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    uploadImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Path to use in coverUrl or an <img src> */
+                        url: string;
+                    };
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            415: components["responses"]["Error"];
+        };
+    };
+    getUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
             404: components["responses"]["Error"];
         };
     };
