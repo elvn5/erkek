@@ -11,7 +11,6 @@ import { displayName } from '../core/format';
 import { UnreadService } from '../core/unread.service';
 import { Avatar } from '../ui/avatar';
 import { ComposeDialog } from '../ui/compose-dialog';
-import { RightRail } from './right-rail';
 
 interface NavItem {
   label: string;
@@ -20,10 +19,10 @@ interface NavItem {
   exact?: boolean;
 }
 
-/** Three-column app frame: navigation, the page, and the "What's happening" rail. */
+/** App frame: navigation and the page column. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, Menu, Tooltip, ComposeDialog, RightRail],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, Menu, Tooltip, ComposeDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shell" [class.shell-wide]="wide()">
@@ -80,10 +79,6 @@ interface NavItem {
       <main class="column">
         <router-outlet />
       </main>
-
-      @if (!wide()) {
-        <app-right-rail class="rail" />
-      }
 
       <!-- phones -->
       <button type="button" class="fab" (click)="compose.compose()" aria-label="Post">
