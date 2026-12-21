@@ -126,6 +126,7 @@ export class Shell {
     { label: 'Home', icon: 'pi pi-home', link: '/home' },
     { label: 'Explore', icon: 'pi pi-search', link: '/explore' },
     { label: 'Notifications', icon: 'pi pi-bell', link: '/notifications' },
+    { label: 'Quests', icon: 'pi pi-map', link: '/quests' },
     { label: 'History', icon: 'pi pi-history', link: '/history' },
     { label: 'Profile', icon: 'pi pi-user', link: '/' + (this.auth.user()?.username ?? ''), exact: false },
     { label: 'Settings', icon: 'pi pi-cog', link: '/settings' },

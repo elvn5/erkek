@@ -1,0 +1,86 @@
+package store
+
+import (
+	"context"
+	"time"
+)
+
+// CompletedQuest is a quest the user has already finished. Its description is left out:
+// the path only needs a title for the milestone.
+type CompletedQuest struct {
+	Position    int       `bun:"position" json:"position"`
+	Title       string    `bun:"title" json:"title"`
+	Target      int       `bun:"target" json:"target"`
+	CompletedAt time.Time `bun:"completed_at" json:"completedAt"`
+}
+
+// CurrentQuest is the one quest the user is working on now.
+type CurrentQuest struct {
+	ID          string     `bun:"id" json:"-"`
+	Position    int        `bun:"position" json:"position"`
+	Title       string     `bun:"title" json:"title"`
+	Description string     `bun:"description" json:"description"`
+	Target      int        `bun:"target" json:"target"`
+	Progress    int        `bun:"progress" json:"progress"`
+	StartedAt   *time.Time `bun:"started_at" json:"startedAt"`
+}
+
+// QuestPath is what a user may see of the path: what they finished and the current quest.
+// Quests after the current one are never returned, not even how many there are.
+type QuestPath struct {
+	Completed []CompletedQuest `json:"completed"`
+	// Nil when every quest available so far is done.
+	Current *CurrentQuest `json:"current"`
+}
+
+const currentQuestSQL = `
+SELECT q.id, q.position, q.title, q.description, q.target,
+       coalesce(p.progress, 0) AS progress, p.started_at
+FROM quests q
+LEFT JOIN quest_progress p ON p.quest_id = q.id AND p.user_id = ?0
+WHERE p.completed_at IS NULL
+ORDER BY q.position
+LIMIT 1`
+
+func (s *Store) QuestPath(ctx context.Context, userID string) (QuestPath, error) {
+	path := QuestPath{Completed: []CompletedQuest{}}
+	err := s.db.NewRaw(`
+		SELECT q.position, q.title, q.target, p.completed_at
+		FROM quest_progress p JOIN quests q ON q.id = p.quest_id
+		WHERE p.user_id = ?0 AND p.completed_at IS NOT NULL
+		ORDER BY q.position`, userID).Scan(ctx, &path.Completed)
+	if err != nil {
+		return path, mapErr(err)
+	}
+
+	var cur []CurrentQuest
+	if err := s.db.NewRaw(currentQuestSQL, userID).Scan(ctx, &cur); err != nil {
+		return path, mapErr(err)
+	}
+	if len(cur) > 0 {
+		path.Current = &cur[0]
+	}
+	return path, nil
+}
+
+// AdvanceQuest records one more completed action on the current quest and finishes the
+// quest when it reaches its target; the next quest then becomes current.
+// It returns ValidationError when there is no current quest.
+func (s *Store) AdvanceQuest(ctx context.Context, userID string) (QuestPath, error) {
+	res, err := s.db.NewRaw(`
+		INSERT INTO quest_progress AS p (user_id, quest_id, progress, completed_at)
+		SELECT ?0, c.id, 1, CASE WHEN c.target <= 1 THEN now() END
+		FROM (`+currentQuestSQL+`) c
+		ON CONFLICT (user_id, quest_id) DO UPDATE
+		SET progress     = p.progress + 1,
+		    completed_at = CASE WHEN p.progress + 1 >= (SELECT target FROM quests WHERE id = p.quest_id)
+		                        THEN now() END
+		WHERE p.completed_at IS NULL`, userID).Exec(ctx)
+	if err != nil {
+		return QuestPath{}, mapErr(err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return QuestPath{}, ValidationError{Msg: "there is no active quest"}
+	}
+	return s.QuestPath(ctx, userID)
+}

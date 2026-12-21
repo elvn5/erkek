@@ -89,6 +89,8 @@ func (s *Server) Router() *gin.Engine {
 	me.DELETE("/history", s.clearHistory)
 	me.PUT("/history/:postId", s.recordView)
 	me.DELETE("/history/:postId", s.deleteView)
+	me.GET("/quests", s.questPath)
+	me.POST("/quests/progress", s.advanceQuest)
 
 	social := v1.Group("", s.requireAuth())
 	social.GET("/feed", s.homeFeed)

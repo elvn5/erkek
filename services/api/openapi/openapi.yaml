@@ -21,6 +21,7 @@ tags:
   - name: explore
   - name: notifications
   - name: history
+  - name: quests
   - name: admin
   - name: internal
     description: Bot → API. Not exposed by Caddy. Requires `X-Service-Token`.
@@ -300,6 +301,31 @@ paths:
       summary: Clear the whole history
       responses:
         "204": { description: Done }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/me/quests:
+    get:
+      tags: [quests]
+      operationId: getQuestPath
+      summary: The user's quest path — finished quests and the current one; later quests stay hidden
+      responses:
+        "200":
+          description: The visible part of the path
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QuestPath" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/me/quests/progress:
+    post:
+      tags: [quests]
+      operationId: advanceQuest
+      summary: Count one more action on the current quest; at its target the next quest opens
+      responses:
+        "200":
+          description: The path after the step
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QuestPath" }
+        "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
   /api/v1/me/history/{postId}:
     parameters:
@@ -1004,6 +1030,36 @@ components:
           schema: { $ref: "#/components/schemas/AuthResponse" }
 
   schemas:
+    QuestPath:
+      type: object
+      required: [completed, current]
+      properties:
+        completed:
+          type: array
+          items: { $ref: "#/components/schemas/CompletedQuest" }
+        current:
+          description: Null when every quest available so far is done
+          oneOf:
+            - $ref: "#/components/schemas/CurrentQuest"
+            - type: "null"
+    CompletedQuest:
+      type: object
+      required: [position, title, target, completedAt]
+      properties:
+        position: { type: integer }
+        title: { type: string }
+        target: { type: integer }
+        completedAt: { type: string, format: date-time }
+    CurrentQuest:
+      type: object
+      required: [position, title, description, target, progress, startedAt]
+      properties:
+        position: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        target: { type: integer, description: "How many times the action must be done" }
+        progress: { type: integer }
+        startedAt: { type: [string, "null"], format: date-time }
     Error:
       type: object
       required: [error]

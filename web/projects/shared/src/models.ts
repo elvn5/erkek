@@ -27,5 +27,8 @@ export type Trend = Schemas['Trend'];
 export type Notification = Schemas['Notification'];
 export type NotificationPage = Schemas['NotificationPage'];
 export type UpdateMeRequest = Schemas['UpdateMeRequest'];
+export type QuestPath = Schemas['QuestPath'];
+export type CompletedQuest = Schemas['CompletedQuest'];
+export type CurrentQuest = Schemas['CurrentQuest'];
 
 export type { components, paths } from './api.gen';

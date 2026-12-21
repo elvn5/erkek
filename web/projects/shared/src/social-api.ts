@@ -8,6 +8,7 @@ import {
   Post,
   PostDetail,
   Profile,
+  QuestPath,
   Trend,
   UpdateMeRequest,
   User,
@@ -90,6 +91,16 @@ export class SocialApi {
   }
   markNotificationsRead(): Observable<void> {
     return this.http.post<void>(`${this.base}/notifications/read`, null);
+  }
+
+  // ---- quests ----
+  /** Finished quests and the current one; later quests are never sent. */
+  quests(): Observable<QuestPath> {
+    return this.http.get<QuestPath>(`${this.base}/me/quests`);
+  }
+  /** Counts one more action on the current quest. */
+  advanceQuest(): Observable<QuestPath> {
+    return this.http.post<QuestPath>(`${this.base}/me/quests/progress`, null);
   }
 
   // ---- history ----

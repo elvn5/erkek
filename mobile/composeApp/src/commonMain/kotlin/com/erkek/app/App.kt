@@ -49,11 +49,14 @@ import com.erkek.app.resources.tab_history
 import com.erkek.app.resources.tab_home
 import com.erkek.app.resources.tab_notifications
 import com.erkek.app.resources.tab_profile
+import com.erkek.app.resources.tab_quests
 import com.erkek.app.ui.ErkekTheme
 import com.erkek.app.ui.auth.AuthViewModel
 import com.erkek.app.ui.auth.ForgotPasswordScreen
 import com.erkek.app.ui.auth.LoginScreen
 import com.erkek.app.ui.auth.RegisterScreen
+import com.erkek.app.ui.quests.QuestsScreen
+import com.erkek.app.ui.quests.QuestsViewModel
 import com.erkek.app.ui.settings.SettingsScreen
 import com.erkek.app.ui.settings.SettingsViewModel
 import com.erkek.app.ui.social.ComposeScreen
@@ -88,6 +91,7 @@ import org.jetbrains.compose.resources.stringResource
 @Serializable private data class ExploreRoute(val q: String = "")
 @Serializable private data object NotificationsRoute
 @Serializable private data object HistoryRoute
+@Serializable private data object QuestsRoute
 @Serializable private data object MyProfileRoute
 @Serializable private data class ProfileRoute(val username: String)
 @Serializable private data class PostRoute(val id: String)
@@ -189,6 +193,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                     ExploreScreen(viewModel { ExploreViewModel(container, q) })
                 }
                 composable<NotificationsRoute> { NotificationsScreen(viewModel { NotificationsViewModel(container) }) }
+                composable<QuestsRoute> { QuestsScreen(viewModel { QuestsViewModel(container) }) }
                 composable<HistoryRoute> { HistoryScreen(viewModel { HistoryViewModel(container) }) }
                 composable<MyProfileRoute> {
                     val username = me?.username
@@ -240,6 +245,7 @@ private fun BottomBar(nav: NavHostController, container: AppContainer) {
             Triple(HomeRoute, Icons.Filled.Home, Res.string.tab_home),
             Triple(ExploreRoute(), Icons.Filled.Search, Res.string.tab_explore),
             Triple(NotificationsRoute, Icons.Filled.Notifications, Res.string.tab_notifications),
+            Triple(QuestsRoute, SocialIcons.Map, Res.string.tab_quests),
             Triple(HistoryRoute, SocialIcons.History, Res.string.tab_history),
             Triple(MyProfileRoute, Icons.Filled.Person, Res.string.tab_profile),
         ).forEach { (route, icon, label) ->

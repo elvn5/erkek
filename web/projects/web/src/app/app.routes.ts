@@ -58,6 +58,11 @@ export const routes: Routes = [
         title: 'Notifications · Erkek',
       },
       {
+        path: 'quests',
+        loadComponent: () => import('./pages/quests').then((m) => m.QuestsPage),
+        title: 'Quests · Erkek',
+      },
+      {
         path: 'history',
         loadComponent: () => import('./pages/history').then((m) => m.HistoryPage),
         title: 'History · Erkek',

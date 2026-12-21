@@ -262,6 +262,13 @@ class ApiClient(
         authorized { http.post("notifications/read") { bearerAuth(it) } }.ensureSuccess()
     }
 
+    // ---- quests ----
+
+    suspend fun quests(): QuestPath = authGet("me/quests")
+
+    /** Counts one more action on the current quest; at its target the next quest opens. */
+    suspend fun advanceQuest(): QuestPath = authorized { http.post("me/quests/progress") { bearerAuth(it) } }.bodyOrThrow()
+
     // ---- history ----
 
     suspend fun history(cursor: String?): Page<FeedItem> = getPage("me/history", cursor)

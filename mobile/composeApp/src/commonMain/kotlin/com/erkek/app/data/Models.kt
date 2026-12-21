@@ -138,6 +138,34 @@ data class ProfilePatch(
     val website: String? = null,
 )
 
+// ---- quests ----
+
+/** What the user may see of the quest path: finished quests and the current one, never what lies ahead. */
+@Serializable
+data class QuestPath(
+    val completed: List<CompletedQuest> = emptyList(),
+    /** Null when every quest available so far is done. */
+    val current: CurrentQuest? = null,
+)
+
+@Serializable
+data class CompletedQuest(
+    val position: Int,
+    val title: String,
+    val target: Int = 1,
+    val completedAt: String = "",
+)
+
+@Serializable
+data class CurrentQuest(
+    val position: Int,
+    val title: String,
+    val description: String = "",
+    val target: Int = 1,
+    val progress: Int = 0,
+    val startedAt: String? = null,
+)
+
 // ---- requests ----
 
 @Serializable

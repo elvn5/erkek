@@ -324,6 +324,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The user's quest path — finished quests and the current one; later quests stay hidden */
+        get: operations["getQuestPath"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/quests/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count one more action on the current quest; at its target the next quest opens */
+        post: operations["advanceQuest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/history/{postId}": {
         parameters: {
             query?: never;
@@ -878,6 +912,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        QuestPath: {
+            completed: components["schemas"]["CompletedQuest"][];
+            /** @description Null when every quest available so far is done */
+            current: components["schemas"]["CurrentQuest"] | null;
+        };
+        CompletedQuest: {
+            position: number;
+            title: string;
+            target: number;
+            /** Format: date-time */
+            completedAt: string;
+        };
+        CurrentQuest: {
+            position: number;
+            title: string;
+            description: string;
+            /** @description How many times the action must be done */
+            target: number;
+            progress: number;
+            /** Format: date-time */
+            startedAt: string | null;
+        };
         Error: {
             error: string;
         };
@@ -1598,6 +1654,49 @@ export interface operations {
                 };
                 content?: never;
             };
+            401: components["responses"]["Error"];
+        };
+    };
+    getQuestPath: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The visible part of the path */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestPath"];
+                };
+            };
+            401: components["responses"]["Error"];
+        };
+    };
+    advanceQuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The path after the step */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestPath"];
+                };
+            };
+            400: components["responses"]["Error"];
             401: components["responses"]["Error"];
         };
     };

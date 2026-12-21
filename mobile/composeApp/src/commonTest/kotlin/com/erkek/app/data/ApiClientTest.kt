@@ -162,4 +162,24 @@ class ApiClientTest {
 
         assertEquals(listOf(HttpMethod.Put, HttpMethod.Delete), methods)
     }
+
+    @Test
+    fun advanceQuestPostsAndParsesThePath() = runTest {
+        val engine = MockEngine { req ->
+            assertEquals("https://api.test/api/v1/me/quests/progress", req.url.toString())
+            assertEquals(HttpMethod.Post, req.method)
+            respond(
+                """{"completed":[{"position":1,"title":"First","target":10,"completedAt":"2026-01-01T00:00:00Z"}],""" +
+                    """"current":{"position":2,"title":"Second","description":"d","target":3,"progress":0,"startedAt":null}}""",
+                HttpStatusCode.OK,
+                jsonHeaders,
+            )
+        }
+        val api = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine)
+
+        val path = api.advanceQuest()
+        assertEquals(listOf("First"), path.completed.map { it.title })
+        assertEquals(2, path.current?.position)
+        assertEquals(3, path.current?.target)
+    }
 }

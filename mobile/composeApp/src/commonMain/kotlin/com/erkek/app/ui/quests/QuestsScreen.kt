@@ -1,0 +1,263 @@
+package com.erkek.app.ui.quests
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.erkek.app.data.AppContainer
+import com.erkek.app.data.CurrentQuest
+import com.erkek.app.data.QuestPath
+import com.erkek.app.resources.Res
+import com.erkek.app.resources.action_retry
+import com.erkek.app.resources.quest_complete
+import com.erkek.app.resources.quest_complete_next
+import com.erkek.app.resources.quest_kicker
+import com.erkek.app.resources.quest_step
+import com.erkek.app.resources.quests_done_text
+import com.erkek.app.resources.quests_done_title
+import com.erkek.app.resources.quests_subtitle
+import com.erkek.app.resources.quests_title
+import com.erkek.app.ui.CenteredMessage
+import com.erkek.app.ui.UiError
+import com.erkek.app.ui.resolve
+import com.erkek.app.ui.text
+import com.erkek.app.ui.toUiError
+import com.erkek.app.ui.social.LocalSnackbar
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+
+class QuestsViewModel(private val container: AppContainer) : ViewModel() {
+    var path by mutableStateOf<QuestPath?>(null)
+        private set
+    var error by mutableStateOf<UiError?>(null)
+        private set
+    var busy by mutableStateOf(false)
+        private set
+
+    init {
+        load()
+    }
+
+    fun load() {
+        error = null
+        viewModelScope.launch {
+            runCatching { container.api.quests() }
+                .onSuccess { path = it }
+                .onFailure { error = it.toUiError() }
+        }
+    }
+
+    /** Counts one action; [onCompleted] runs when that finished the quest. */
+    fun step(onCompleted: (QuestPath) -> Unit, onError: (UiError) -> Unit) {
+        if (busy) return
+        val before = path?.completed?.size ?: 0
+        busy = true
+        viewModelScope.launch {
+            runCatching { container.api.advanceQuest() }
+                .onSuccess {
+                    path = it
+                    if (it.completed.size > before) onCompleted(it)
+                }
+                .onFailure { onError(it.toUiError()) }
+            busy = false
+        }
+    }
+}
+
+/** The quest path: the current quest's card on top, the map below with the road ahead in fog. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun QuestsScreen(vm: QuestsViewModel) {
+    val snackbar = LocalSnackbar.current
+    val scope = rememberCoroutineScope()
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(stringResource(Res.string.quests_title), fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(Res.string.quests_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            )
+        },
+        contentWindowInsets = WindowInsets(0),
+    ) { padding ->
+        val path = vm.path
+        val error = vm.error
+        when {
+            path != null -> QuestsContent(
+                path,
+                busy = vm.busy,
+                modifier = Modifier.padding(padding),
+                onStep = {
+                    vm.step(
+                        onCompleted = { p ->
+                            scope.launch {
+                                snackbar.showSnackbar(getString(if (p.current != null) Res.string.quest_complete_next else Res.string.quest_complete))
+                            }
+                        },
+                        onError = { e -> scope.launch { snackbar.showSnackbar(e.resolve()) } },
+                    )
+                },
+            )
+            error != null -> Box(Modifier.padding(padding)) {
+                CenteredMessage(error.text()) { TextButton(onClick = vm::load) { Text(stringResource(Res.string.action_retry)) } }
+            }
+            else -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        }
+    }
+}
+
+@Composable
+private fun QuestsContent(path: QuestPath, busy: Boolean, modifier: Modifier, onStep: () -> Unit) {
+    val scroll = rememberScrollState()
+    val density = LocalDensity.current
+    var viewport by remember { mutableIntStateOf(0) }
+    var mapTop by remember { mutableFloatStateOf(0f) }
+    var stopY by remember { mutableFloatStateOf(0f) }
+    var scrolled by remember { mutableStateOf(false) }
+
+    // On first show, scroll no further than needed to bring the current stop into view,
+    // so the card with the button stays on screen when it can.
+    LaunchedEffect(stopY, mapTop, viewport) {
+        if (scrolled || stopY <= 0f || mapTop <= 0f || viewport <= 0) return@LaunchedEffect
+        scrolled = true
+        val overflow = mapTop + stopY + with(density) { 140.dp.toPx() } - viewport
+        if (overflow > 0) scroll.scrollTo(overflow.toInt())
+    }
+
+    Column(modifier.fillMaxSize().onSizeChanged { viewport = it.height }.verticalScroll(scroll)) {
+        val current = path.current
+        if (current != null) QuestCard(current, busy, onStep) else DoneCard()
+        QuestMap(
+            path,
+            Modifier.onGloballyPositioned { mapTop = it.positionInParent().y },
+            onCurrentStop = { stopY = it },
+        )
+    }
+}
+
+@Composable
+private fun CardFrame(content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .padding(16.dp),
+    ) { content() }
+}
+
+@Composable
+private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = CardFrame {
+    Text(
+        stringResource(Res.string.quest_kicker, quest.position).uppercase(),
+        color = MaterialTheme.colorScheme.primary,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.5.sp,
+    )
+    Text(quest.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp))
+    if (quest.description.isNotBlank()) {
+        Text(
+            quest.description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+    Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        LinearProgressIndicator(
+            progress = { (quest.progress.toFloat() / quest.target).coerceIn(0f, 1f) },
+            modifier = Modifier.weight(1f).height(10.dp),
+            color = Color(0xFFF5B301),
+            trackColor = MaterialTheme.colorScheme.outline,
+            strokeCap = StrokeCap.Round,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
+        Spacer(Modifier.width(12.dp))
+        Text("${quest.progress} / ${quest.target}", fontWeight = FontWeight.Bold)
+    }
+    Button(
+        onClick = onStep,
+        enabled = !busy,
+        modifier = Modifier.padding(top = 14.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.onSurface,
+            contentColor = MaterialTheme.colorScheme.surface,
+        ),
+    ) {
+        Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(Res.string.quest_step), fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun DoneCard() = CardFrame {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.quests_done_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+        Text(
+            stringResource(Res.string.quests_done_text),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
