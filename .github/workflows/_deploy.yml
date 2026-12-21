@@ -57,12 +57,15 @@ jobs:
       - name: Roll out
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Environment secret; when set, deploy.sh writes it into the server's .env.
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
           registry="ghcr.io/${GITHUB_REPOSITORY,,}"
-          # The registry token goes through stdin so it never appears in the remote process list.
-          printf '%s' "$GHCR_TOKEN" | ssh "$SSH_TARGET" \
-            "cd '$DEPLOY_PATH' && chmod +x deploy.sh && GHCR_TOKEN=\$(cat) GHCR_USER='${{ github.actor }}' \
-             IMAGE_TAG='${{ inputs.image_tag }}' REGISTRY='$registry' PRE_BACKUP='${{ inputs.pre_backup && '1' || '0' }}' ./deploy.sh"
+          # Secrets go through stdin (one per line) so they never appear in the remote process list.
+          printf '%s\n%s\n' "$GHCR_TOKEN" "$ADMIN_PASSWORD" | ssh "$SSH_TARGET" \
+            "cd '$DEPLOY_PATH' && chmod +x deploy.sh && IFS= read -r GHCR_TOKEN && IFS= read -r ADMIN_PASSWORD && \
+             export GHCR_TOKEN ADMIN_PASSWORD GHCR_USER='${{ github.actor }}' \
+             IMAGE_TAG='${{ inputs.image_tag }}' REGISTRY='$registry' PRE_BACKUP='${{ inputs.pre_backup && '1' || '0' }}' && ./deploy.sh"
 
       - name: Smoke test
         if: vars.APP_URL != ''

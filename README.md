@@ -153,6 +153,7 @@ Access-токен (JWT, `JWT_TTL`, по умолчанию 15 минут) при
 |---|---|---|
 | secret | `SSH_PRIVATE_KEY` | приватный ключ деплой-пользователя |
 | secret | `SSH_KNOWN_HOSTS` | вывод `ssh-keyscan <host>` |
+| secret | `ADMIN_PASSWORD` | пароль входа в админ-панель (опц.): при деплое записывается в `.env` сервера, API при старте ставит его аккаунту `ADMIN_EMAIL` и завершает его старые сессии. Без одинарной кавычки `'` |
 | var | `SSH_HOST`, `SSH_USER` | адрес сервера и пользователь |
 | var | `DEPLOY_PATH` | например `/opt/erkek` |
 | var | `APP_URL` | `https://staging.example.com` / `https://example.com` (smoke test и URL API для APK) |

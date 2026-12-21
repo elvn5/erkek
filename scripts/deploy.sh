@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs ON THE SERVER (called by GitHub Actions over SSH).
-# Usage: IMAGE_TAG=v1.2.3 REGISTRY=ghcr.io/org/repo [GHCR_USER=.. GHCR_TOKEN=..] [PRE_BACKUP=1] ./deploy.sh
+# Usage: IMAGE_TAG=v1.2.3 REGISTRY=ghcr.io/org/repo [GHCR_USER=.. GHCR_TOKEN=..] [ADMIN_PASSWORD=..] [PRE_BACKUP=1] ./deploy.sh
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -11,6 +11,18 @@ cd "$(dirname "$0")"
 if [[ ! -f .env ]]; then
   echo "ERROR: $(pwd)/.env is missing. Create it from .env.example first." >&2
   exit 1
+fi
+
+# ADMIN_PASSWORD (the ADMIN_PASSWORD environment secret in GitHub) replaces the one in .env; the API
+# applies it to the admin account on start. Rewritten in place so .env keeps its owner and mode.
+if [[ -n "${ADMIN_PASSWORD:-}" ]]; then
+  if [[ "$ADMIN_PASSWORD" == *"'"* ]]; then
+    echo "ERROR: ADMIN_PASSWORD must not contain a single quote (')." >&2
+    exit 1
+  fi
+  updated="$(grep -v '^ADMIN_PASSWORD=' .env || true)"
+  printf "%s\nADMIN_PASSWORD='%s'\n" "$updated" "$ADMIN_PASSWORD" > .env
+  echo "==> ADMIN_PASSWORD updated in .env"
 fi
 
 # The release file pins image versions; .env keeps secrets. Later --env-file wins.

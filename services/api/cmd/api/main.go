@@ -66,6 +66,8 @@ func run(log *slog.Logger) error {
 		}
 		if created {
 			log.Info("bootstrap admin created", "email", cfg.AdminEmail)
+		} else if err := syncAdminPassword(ctx, log, st, cfg.AdminEmail, cfg.AdminPassword, hash); err != nil {
+			return err
 		}
 	}
 
@@ -154,4 +156,24 @@ func probe() int {
 		return 1
 	}
 	return 0
+}
+
+// syncAdminPassword makes ADMIN_PASSWORD the admin panel password: when the existing bootstrap admin
+// has another password, it is replaced and the account's old sessions are signed out.
+func syncAdminPassword(ctx context.Context, log *slog.Logger, st *store.Store, email, password, hash string) error {
+	u, err := st.UserByEmail(ctx, email)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil
+	}
+	if err != nil || u.Role != "admin" || auth.CheckPassword(u.PasswordHash, password) {
+		return err
+	}
+	if err := st.SetPassword(ctx, u.ID, hash); err != nil {
+		return err
+	}
+	if _, err := st.RevokeUserSessions(ctx, u.ID, ""); err != nil {
+		return err
+	}
+	log.Info("admin password updated from ADMIN_PASSWORD", "email", email)
+	return nil
 }
