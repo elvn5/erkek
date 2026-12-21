@@ -34,13 +34,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -56,11 +58,12 @@ import com.erkek.app.resources.Res
 import com.erkek.app.resources.cd_quest_map
 import com.erkek.app.resources.quest_kicker
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.pow
 import kotlin.random.Random
 
 enum class StopKind { Done, Current, Fog }
@@ -109,7 +112,12 @@ fun List<MapStop>.anchor(): MapStop? = firstOrNull { it.kind == StopKind.Current
 private val Gold = Color(0xFFF5B301)
 private val GoldLight = Color(0xFFFFD75E)
 private val GoldDark = Color(0xFFC98A00)
-private val ConfettiColors = listOf(Gold, Color(0xFFF91880), Color(0xFF00BA7C), Color.White)
+private val Rage = Color(0xFFF4212E)
+/** Seconds the gorilla stays on screen. */
+private const val GORILLA_SECONDS = 2.4f
+/** It roars above the stop, in the open fog, clear of the quest window beside the stop. */
+private val GorillaLift = 165.dp
+private val GorillaMargin = 110.dp
 
 private val Top = 40.dp
 private val Spacing = 150.dp
@@ -131,7 +139,11 @@ private class Palette(
     val onAccent: Color,
 )
 
-private class Burst(val origin: Offset, val start: Float)
+/** The furious gorilla that shows up where a quest was just finished. */
+private class Gorilla(val origin: Offset, val start: Float)
+
+/** Text drawn for the gorilla, measured once. */
+private class GorillaText(val gorilla: TextLayoutResult, val anger: TextLayoutResult, val roar: TextLayoutResult)
 
 /**
  * The quest path drawn on a Canvas like a game map, climbing from the bottom: finished quests are gold medals,
@@ -161,6 +173,16 @@ fun QuestMap(
     }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    val gorillaText = remember(measurer, palette) {
+        GorillaText(
+            gorilla = measurer.measure("\uD83E\uDD8D", TextStyle(fontSize = 100.sp)),
+            anger = measurer.measure("\uD83D\uDCA2", TextStyle(fontSize = 26.sp)),
+            roar = measurer.measure(
+                "RAAAH!",
+                TextStyle(color = Rage, fontSize = 26.sp, fontWeight = FontWeight.Black, shadow = Shadow(palette.bg, blurRadius = 12f)),
+            ),
+        )
+    }
 
     // Seconds since the map appeared, ticking every frame.
     val time by produceState(0f) {
@@ -192,12 +214,18 @@ fun QuestMap(
             }
         }
 
-        // Celebrate a finished quest where it now stands: the stop right after the previously finished ones.
+        // A finished quest makes the gorilla roar just above the stop the screen now scrolls to (the new quest,
+        // or the fog), so it is in view and clear of the quest window.
         var seenCompleted by remember { mutableIntStateOf(-1) }
-        var burst by remember { mutableStateOf<Burst?>(null) }
+        var gorilla by remember { mutableStateOf<Gorilla?>(null) }
         LaunchedEffect(path.completed.size) {
             if (seenCompleted >= 0 && path.completed.size > seenCompleted) {
-                stops.getOrNull(seenCompleted)?.let { burst = Burst(Offset(it.x, it.y), time) }
+                stops.anchor()?.let {
+                    // Keep the whole gorilla on screen when the road runs along the edge.
+                    val margin = with(density) { GorillaMargin.toPx() }
+                    val x = it.x.coerceIn(margin, max(margin, width - margin))
+                    gorilla = Gorilla(Offset(x, it.y - with(density) { GorillaLift.toPx() }), time)
+                }
             }
             seenCompleted = path.completed.size
         }
@@ -228,7 +256,7 @@ fun QuestMap(
             }
             drawFog(stops, palette, time)
             stops.filter { it.kind == StopKind.Fog }.forEachIndexed { i, s -> drawUnknown(s, palette, measurer, i) }
-            burst?.let { drawConfetti(it, time, palette.accent) }
+            gorilla?.let { drawGorilla(it, time, gorillaText) }
         }
 
         // The quest window beside its stop, on the side with room, with a small pointer towards the stop.
@@ -436,26 +464,51 @@ private fun DrawScope.caption(
     drawText(t, topLeft = Offset(if (right) x else x - t.size.width, s.y + 1.dp.toPx()))
 }
 
-/** Confetti computed from the burst's age, so nothing needs to be stored per frame. */
-private fun DrawScope.drawConfetti(burst: Burst, time: Float, accent: Color) {
-    val frames = (time - burst.start) * 60f
-    val life = 1f - frames * 0.012f
-    if (life <= 0f) return
-    val rnd = Random(42)
-    val colors = ConfettiColors + accent
-    repeat(90) { i ->
-        val angle = rnd.nextFloat() * 2 * PI.toFloat()
-        val speed = (2f + rnd.nextFloat() * 6f) * density / 1.5f
-        val spin = (rnd.nextFloat() - 0.5f) * 0.3f
-        val x = burst.origin.x + cos(angle) * speed * frames
-        val y = burst.origin.y + (sin(angle) * speed - 3f * density / 1.5f) * frames + 0.075f * density / 1.5f * frames * frames
-        rotate(degrees = (rnd.nextFloat() * 180f + spin * frames * 57.3f), pivot = Offset(x, y)) {
-            drawRect(
-                colors[i % colors.size],
-                Offset(x - 4.dp.toPx(), y - 2.dp.toPx()),
-                Size(8.dp.toPx(), 4.dp.toPx()),
-                alpha = life.coerceIn(0f, 1f),
-            )
-        }
+/** Pops up, shakes with rage, roars out red shock waves and anger marks, then fades. Computed from its age. */
+private fun DrawScope.drawGorilla(g: Gorilla, time: Float, text: GorillaText) {
+    val t = time - g.start
+    if (t < 0f || t > GORILLA_SECONDS) return
+    val fade = ((GORILLA_SECONDS - t) / 0.4f).coerceIn(0f, 1f)
+    // Pop in with an overshoot, then settle.
+    val pop = if (t < 0.3f) easeOutBack(t / 0.3f) * 1.15f else 1.15f - min((t - 0.3f) / 0.3f, 1f) * 0.15f
+    // Rage: hard shaking while it roars.
+    val rage = if (t > 0.2f && t < GORILLA_SECONDS - 0.5f) 1f else 0f
+    val shake = Offset(rage * sin(t * 55f) * 6.dp.toPx(), rage * cos(t * 47f) * 3.dp.toPx())
+    val tilt = rage * sin(t * 38f) * 7f
+
+    // Red glow behind it.
+    val glowR = 140.dp.toPx()
+    drawCircle(Brush.radialGradient(listOf(Rage.copy(alpha = 0.45f), Color.Transparent), g.origin, glowR), glowR, g.origin, alpha = fade)
+
+    // Roar shock waves.
+    for (delay in listOf(0.2f, 0.55f, 0.9f)) {
+        val k = (t - delay) / 0.8f
+        if (k <= 0f || k >= 1f) continue
+        drawCircle(Rage, (50f + k * 110f).dp.toPx(), g.origin, alpha = fade * (1 - k), style = Stroke((5f * (1 - k) + 1f).dp.toPx()))
     }
+
+    val center = g.origin + shake
+    withTransform({
+        rotate(tilt, center)
+        scale(pop, pop, center)
+    }) {
+        fun drawCentered(layout: TextLayoutResult, at: Offset, alpha: Float = fade) =
+            drawText(layout, topLeft = at - Offset(layout.size.width / 2f, layout.size.height / 2f), alpha = alpha)
+
+        drawCentered(text.gorilla, center)
+        // Anger marks popping around its head.
+        listOf(Triple(-56f, -46f, 0f), Triple(58f, -52f, 0.25f), Triple(50f, 30f, 0.5f)).forEach { (dx, dy, phase) ->
+            val beat = 0.8f + 0.35f * abs(sin((t + phase) * 9f))
+            val at = center + Offset(dx.dp.toPx(), dy.dp.toPx())
+            withTransform({ scale(beat, beat, at) }) { drawCentered(text.anger, at) }
+        }
+        val roarAt = center - Offset(0f, 88.dp.toPx())
+        drawCentered(text.roar, roarAt)
+    }
+}
+
+private fun easeOutBack(x: Float): Float {
+    val c1 = 1.70158f
+    val c3 = c1 + 1f
+    return 1f + c3 * (x - 1f).pow(3) + c1 * (x - 1f).pow(2)
 }

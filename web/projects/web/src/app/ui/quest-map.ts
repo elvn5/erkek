@@ -34,15 +34,12 @@ interface Palette {
   font: string;
 }
 
-interface Particle {
+/** The furious gorilla that roars when a quest is finished, at the stop the screen scrolls to. */
+interface Gorilla {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  rot: number;
-  vr: number;
-  life: number;
-  color: string;
+  /** performance.now() when it appeared. */
+  start: number;
 }
 
 /** Where the quest window sits: beside the current stop, on the side with room. */
@@ -140,7 +137,7 @@ export class QuestMap {
   private frame = 0;
   private start = performance.now();
   private shownProgress = 0;
-  private particles: Particle[] = [];
+  private gorilla: Gorilla | null = null;
   private stars: { x: number; y: number; r: number; phase: number }[] = [];
   private lastCompleted = -1;
   private scrolled = false;
@@ -174,17 +171,20 @@ export class QuestMap {
 
     effect(() => {
       const path = this.path();
-      const finished = this.lastCompleted;
-      const advanced = finished >= 0 && path.completed.length > finished;
+      const advanced = this.lastCompleted >= 0 && path.completed.length > this.lastCompleted;
       if (advanced) this.shownProgress = 0;
       this.lastCompleted = path.completed.length;
       if (this.ctx) {
-        // The map grows when a stop is added, so lay it out first, then celebrate where the finished quest
-        // now stands: it is the stop right after the ones finished before.
+        // The map grows when a stop is added, so lay it out first. The gorilla roars just above the stop the
+        // screen now scrolls to (the new quest, or the fog), so it is in view and clear of the quest window.
         this.layout();
         if (advanced) {
-          const node = this.nodes[finished];
-          if (node) this.burst(node.x, node.y);
+          const node = this.anchor();
+          if (node) {
+            // Keep the whole gorilla on screen when the road runs along the edge.
+            const x = Math.min(Math.max(node.x, GORILLA_MARGIN), Math.max(GORILLA_MARGIN, this.width - GORILLA_MARGIN));
+            this.summonGorilla(x, node.y - GORILLA_LIFT);
+          }
           this.scrollToAnchor('smooth');
         }
       }
@@ -326,7 +326,7 @@ export class QuestMap {
     this.drawFog(ctx, t);
     // Fog stops sit on top of the fog so a faint outline still shows through.
     this.nodes.filter((n) => n.kind === 'fog').forEach((n, i) => this.drawUnknown(ctx, n, i));
-    this.drawParticles(ctx);
+    this.drawGorilla(ctx, now);
   }
 
   private drawBackdrop(ctx: CanvasRenderingContext2D, t: number): void {
@@ -603,46 +603,111 @@ export class QuestMap {
     ctx.fillText(fit(ctx, title, room), x, n.y + 15);
   }
 
-  // ---- confetti ----
+  // ---- gorilla ----
 
-  private burst(x: number, y: number): void {
-    if (this.reducedMotion) return;
-    const colors = [GOLD, this.palette.accent, '#f91880', '#00ba7c', '#ffffff'];
-    for (let i = 0; i < 90; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const speed = 2 + Math.random() * 6;
-      this.particles.push({
-        x,
-        y,
-        vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed - 3,
-        rot: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 0.3,
-        life: 1,
-        color: colors[i % colors.length],
-      });
+  private summonGorilla(x: number, y: number): void {
+    this.gorilla = { x, y, start: performance.now() };
+    // Without the animation loop, show it still and clear it afterwards.
+    if (this.reducedMotion) {
+      this.draw(performance.now());
+      setTimeout(() => {
+        this.gorilla = null;
+        this.draw(performance.now());
+      }, GORILLA_SECONDS * 1000);
     }
   }
 
-  private drawParticles(ctx: CanvasRenderingContext2D): void {
-    if (!this.particles.length) return;
-    for (const q of this.particles) {
-      q.vy += 0.15;
-      q.vx *= 0.99;
-      q.x += q.vx;
-      q.y += q.vy;
-      q.rot += q.vr;
-      q.life -= 0.012;
+  /** Pops up, shakes with rage, roars out red shock waves and anger marks, then fades. */
+  private drawGorilla(ctx: CanvasRenderingContext2D, now: number): void {
+    const g = this.gorilla;
+    if (!g) return;
+    const t = (now - g.start) / 1000;
+    if (t > GORILLA_SECONDS) {
+      this.gorilla = null;
+      return;
+    }
+    const still = this.reducedMotion;
+    const fade = still ? 1 : Math.min(1, (GORILLA_SECONDS - t) / 0.4);
+    // Pop in with an overshoot, then settle.
+    const pop = still ? 1 : t < 0.3 ? easeOutBack(t / 0.3) * 1.15 : 1.15 - Math.min((t - 0.3) / 0.3, 1) * 0.15;
+    // Rage: hard shaking while it roars.
+    const rage = still ? 0 : t > 0.2 && t < GORILLA_SECONDS - 0.5 ? 1 : 0;
+    const shakeX = rage * Math.sin(t * 55) * 6;
+    const shakeY = rage * Math.cos(t * 47) * 3;
+    const tilt = rage * Math.sin(t * 38) * 0.12;
+    const p = this.palette;
+
+    ctx.save();
+    ctx.globalAlpha = fade;
+
+    // Red glow behind it.
+    const glow = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, 140);
+    glow.addColorStop(0, 'rgba(244, 33, 46, 0.45)');
+    glow.addColorStop(1, 'rgba(244, 33, 46, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(g.x - 140, g.y - 140, 280, 280);
+
+    // Roar shock waves.
+    if (!still) {
+      for (const delay of [0.2, 0.55, 0.9]) {
+        const k = (t - delay) / 0.8;
+        if (k <= 0 || k >= 1) continue;
+        ctx.globalAlpha = fade * (1 - k);
+        ctx.strokeStyle = '#f4212e';
+        ctx.lineWidth = 5 * (1 - k) + 1;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, 50 + k * 110, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = fade;
+    }
+
+    // The gorilla.
+    ctx.translate(g.x + shakeX, g.y + shakeY);
+    ctx.rotate(tilt);
+    ctx.scale(pop, pop);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `120px ${EMOJI_FONT}`;
+    ctx.fillText('🦍', 0, 0);
+
+    // Anger marks popping around its head.
+    ctx.font = `30px ${EMOJI_FONT}`;
+    [
+      [-62, -52, 0],
+      [64, -58, 0.25],
+      [56, 34, 0.5],
+    ].forEach(([dx, dy, phase]) => {
+      const beat = still ? 1 : 0.8 + 0.35 * Math.abs(Math.sin((t + phase) * 9));
       ctx.save();
-      ctx.globalAlpha = Math.max(q.life, 0);
-      ctx.translate(q.x, q.y);
-      ctx.rotate(q.rot);
-      ctx.fillStyle = q.color;
-      ctx.fillRect(-4, -2, 8, 4);
+      ctx.translate(dx, dy);
+      ctx.scale(beat, beat);
+      ctx.fillText('💢', 0, 0);
       ctx.restore();
-    }
-    this.particles = this.particles.filter((q) => q.life > 0);
+    });
+
+    // The roar.
+    ctx.font = `900 26px ${p.font}`;
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = p.bg;
+    ctx.fillStyle = '#f4212e';
+    ctx.strokeText('RAAAH!', 0, -96);
+    ctx.fillText('RAAAH!', 0, -96);
+    ctx.restore();
   }
+}
+
+/** Seconds the gorilla stays on screen. */
+const GORILLA_SECONDS = 2.4;
+/** It roars above the stop, in the open fog, clear of the quest window beside the stop. */
+const GORILLA_LIFT = 150;
+const GORILLA_MARGIN = 120;
+const EMOJI_FONT = "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+
+function easeOutBack(x: number): number {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 }
 
 /** Shortens text with an ellipsis to fit the given width. */
