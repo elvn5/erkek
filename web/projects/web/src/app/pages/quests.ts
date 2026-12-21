@@ -1,60 +1,92 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { QuestPath, SocialApi, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
-import { PageHeader } from '../ui/page-header';
 import { QuestMap } from '../ui/quest-map';
 
-/** The user's quest path: one quest at a time, the rest hidden in fog. */
+/** The quest path on its own full screen: the road climbs from the bottom, one quest at a time. */
 @Component({
   selector: 'app-quests',
-  imports: [PageHeader, QuestMap],
+  imports: [QuestMap, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Quests" subtitle="One quest at a time" />
+    <header class="quests-bar">
+      <a routerLink="/home" class="icon-btn" aria-label="Back to home"><i class="pi pi-arrow-left"></i></a>
+      <div>
+        <h1>Quests</h1>
+        <div class="quests-sub">One quest at a time</div>
+      </div>
+    </header>
 
     @if (path(); as p) {
-      @if (p.current; as q) {
-        <section class="quest-card" aria-live="polite">
-          <div class="quest-kicker">Quest {{ q.position }}</div>
-          <h3 class="quest-title">{{ q.title }}</h3>
-          @if (q.description) {
-            <p class="quest-text">{{ q.description }}</p>
-          }
-          <div class="quest-progress">
-            <div
-              class="quest-bar"
-              role="progressbar"
-              [attr.aria-valuenow]="q.progress"
-              aria-valuemin="0"
-              [attr.aria-valuemax]="q.target"
-            >
-              <div class="quest-bar-fill" [style.width.%]="(q.progress / q.target) * 100"></div>
+      <app-quest-map [path]="p">
+        <section class="quest-window" aria-live="polite">
+          @if (p.current; as q) {
+            <div class="quest-kicker">Quest {{ q.position }}</div>
+            <h2 class="quest-title">{{ q.title }}</h2>
+            @if (q.description) {
+              <p class="quest-text">{{ q.description }}</p>
+            }
+            <div class="quest-progress">
+              <div
+                class="quest-bar"
+                role="progressbar"
+                [attr.aria-valuenow]="q.progress"
+                aria-valuemin="0"
+                [attr.aria-valuemax]="q.target"
+              >
+                <div class="quest-bar-fill" [style.width.%]="(q.progress / q.target) * 100"></div>
+              </div>
+              <span class="quest-count">{{ q.progress }} / {{ q.target }}</span>
             </div>
-            <span class="quest-count">{{ q.progress }} / {{ q.target }}</span>
-          </div>
-          <button type="button" class="pill-btn pill-inverse quest-step" [disabled]="busy()" (click)="step()">
-            <i class="pi pi-plus"></i>
-            Mark one done
-          </button>
+            <button type="button" class="pill-btn pill-inverse quest-step" [disabled]="busy()" (click)="step()">
+              <i class="pi pi-plus"></i>
+              Mark one done
+            </button>
+          } @else {
+            <h2 class="quest-title">All quests done for now</h2>
+            <p class="quest-text">You’ve walked the whole road that’s open. New quests will appear here.</p>
+          }
         </section>
-      } @else {
-        <section class="quest-card">
-          <h3 class="quest-title">All quests done for now</h3>
-          <p class="quest-text">You’ve walked the whole road that’s open. New quests will appear here.</p>
-        </section>
-      }
-      <app-quest-map [path]="p" />
+      </app-quest-map>
     } @else if (error()) {
-      <p class="quest-text quest-error">{{ error() }}</p>
+      <p class="quest-error">{{ error() }}</p>
     }
   `,
   styles: `
-    .quest-card {
-      margin: 12px 16px;
+    :host {
+      display: block;
+      min-height: 100vh;
+      background: var(--x-bg);
+      color: var(--x-text);
+    }
+    .quests-bar {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--x-bg-translucent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--x-border);
+    }
+    .quests-bar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .quests-sub {
+      color: var(--x-muted);
+      font-size: 13px;
+    }
+    .quest-window {
       padding: 16px;
-      border: 1px solid var(--x-border);
+      border: 1px solid var(--x-border-strong);
       border-radius: var(--x-radius-card);
       background: var(--x-surface);
+      box-shadow: var(--x-shadow);
     }
     .quest-kicker {
       color: var(--x-accent);
@@ -65,26 +97,28 @@ import { QuestMap } from '../ui/quest-map';
     }
     .quest-title {
       margin: 4px 0 0;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
     }
     .quest-text {
       margin: 8px 0 0;
       color: var(--x-muted);
+      font-size: 14px;
       line-height: 1.45;
     }
     .quest-error {
-      padding: 16px;
+      padding: 120px 24px 24px;
+      color: var(--x-muted);
     }
     .quest-progress {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-top: 14px;
+      gap: 10px;
+      margin-top: 12px;
     }
     .quest-bar {
       flex: 1;
-      height: 10px;
+      height: 8px;
       border-radius: 9999px;
       background: var(--x-border-strong);
       overflow: hidden;
@@ -96,12 +130,13 @@ import { QuestMap } from '../ui/quest-map';
       transition: width 0.4s ease;
     }
     .quest-count {
+      font-size: 14px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
     .quest-step {
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
       min-height: 36px;
       font-weight: 700;
     }

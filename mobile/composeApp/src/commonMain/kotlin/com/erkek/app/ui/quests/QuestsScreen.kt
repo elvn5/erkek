@@ -1,6 +1,13 @@
 package com.erkek.app.ui.quests
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.IconButton
+import com.erkek.app.resources.action_back
+import kotlin.math.roundToInt
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,9 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,9 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -116,12 +119,15 @@ class QuestsViewModel(private val container: AppContainer) : ViewModel() {
 /** The quest path: the current quest's card on top, the map below with the road ahead in fog. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QuestsScreen(vm: QuestsViewModel) {
+fun QuestsScreen(vm: QuestsViewModel, onBack: () -> Unit) {
     val snackbar = LocalSnackbar.current
     val scope = rememberCoroutineScope()
     Scaffold(
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.action_back)) }
+                },
                 title = {
                     Column {
                         Text(stringResource(Res.string.quests_title), fontWeight = FontWeight.Bold)
@@ -165,29 +171,35 @@ fun QuestsScreen(vm: QuestsViewModel) {
 @Composable
 private fun QuestsContent(path: QuestPath, busy: Boolean, modifier: Modifier, onStep: () -> Unit) {
     val scroll = rememberScrollState()
-    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
     var viewport by remember { mutableIntStateOf(0) }
-    var mapTop by remember { mutableFloatStateOf(0f) }
-    var stopY by remember { mutableFloatStateOf(0f) }
-    var scrolled by remember { mutableStateOf(false) }
+    var firstAnchor by remember { mutableStateOf(true) }
+    val density = LocalDensity.current
 
-    // On first show, scroll no further than needed to bring the current stop into view,
-    // so the card with the button stays on screen when it can.
-    LaunchedEffect(stopY, mapTop, viewport) {
-        if (scrolled || stopY <= 0f || mapTop <= 0f || viewport <= 0) return@LaunchedEffect
-        scrolled = true
-        val overflow = mapTop + stopY + with(density) { 140.dp.toPx() } - viewport
-        if (overflow > 0) scroll.scrollTo(overflow.toInt())
-    }
-
-    Column(modifier.fillMaxSize().onSizeChanged { viewport = it.height }.verticalScroll(scroll)) {
-        val current = path.current
-        if (current != null) QuestCard(current, busy, onStep) else DoneCard()
-        QuestMap(
-            path,
-            Modifier.onGloballyPositioned { mapTop = it.positionInParent().y },
-            onCurrentStop = { stopY = it },
-        )
+    BoxWithConstraints(modifier.fillMaxSize().onSizeChanged { viewport = it.height }) {
+        val minHeight = maxHeight
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            QuestMap(
+                path,
+                minHeight = minHeight,
+                // Keep the current stop in the middle of the screen: at once on open, smoothly after a step.
+                onAnchor = { y ->
+                    val target = (y - viewport / 2f).roundToInt().coerceAtLeast(0)
+                    scope.launch {
+                        if (firstAnchor) {
+                            firstAnchor = false
+                            scroll.scrollTo(target)
+                        } else {
+                            scroll.animateScrollTo(target)
+                        }
+                    }
+                },
+            ) {
+                val current = path.current
+                if (current != null) QuestCard(current, busy, onStep) else DoneCard()
+            }
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
     }
 }
 
@@ -196,10 +208,9 @@ private fun CardFrame(content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Column(
         Modifier
-            .padding(horizontal = 16.dp, vertical = 12.dp)
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(16.dp),
     ) { content() }
 }
@@ -213,11 +224,11 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = 
         fontWeight = FontWeight.Bold,
         letterSpacing = 0.5.sp,
     )
-    Text(quest.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp))
+    Text(quest.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp))
     if (quest.description.isNotBlank()) {
         Text(
             quest.description,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
         )
@@ -253,7 +264,7 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = 
 @Composable
 private fun DoneCard() = CardFrame {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(Res.string.quests_done_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(Res.string.quests_done_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
         Text(
             stringResource(Res.string.quests_done_text),
             style = MaterialTheme.typography.bodyMedium,

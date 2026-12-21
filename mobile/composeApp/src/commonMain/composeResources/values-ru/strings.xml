@@ -198,12 +198,10 @@
     <string name="quests_title">Квесты</string>
     <string name="quests_subtitle">Один квест за раз</string>
     <string name="quest_kicker">Квест %1$d</string>
-    <string name="quest_kicker_progress">Квест %1$d · %2$d/%3$d</string>
     <string name="quest_step">Отметить выполнение</string>
     <string name="quest_complete">Квест пройден!</string>
     <string name="quest_complete_next">Квест пройден! Открыт новый квест.</string>
     <string name="quests_done_title">Все квесты пока пройдены</string>
     <string name="quests_done_text">Ты прошёл всю открытую дорогу. Новые квесты появятся здесь.</string>
-    <string name="quests_road_continues">Дорога скоро продолжится…</string>
     <string name="cd_quest_map">Карта квестов: пройдено %1$d</string>
 </resources>

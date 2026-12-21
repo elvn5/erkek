@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  signal,
   viewChild,
 } from '@angular/core';
 import { QuestPath } from '@erkek/shared';
@@ -44,33 +45,89 @@ interface Particle {
   color: string;
 }
 
+/** Where the quest window sits: beside the current stop, on the side with room. */
+interface Popover {
+  left: number;
+  top: number;
+  width: number;
+  side: 'left' | 'right';
+}
+
 const GOLD = '#f5b301';
 const GOLD_DARK = '#c98a00';
-const SPACING = 140;
-const TOP = 90;
+const SPACING = 170;
+/** Room above the topmost stop, under the page header. */
+const TOP = 150;
+/** Room below the first stop. */
+const BOTTOM = 110;
+/** Below this width the road keeps to the left and the window always sits on its right. */
+const NARROW = 640;
+const POPOVER_GAP = 56;
 /** Unknown stops drawn in the fog after the current quest. They are decoration, not real quests. */
 const FOG_NODES = 2;
 
 /**
- * The quest path drawn on a canvas like a game map: finished quests as gold medals, the current
- * quest as a glowing stop with its progress ring, and the road ahead lost in fog.
+ * The quest path drawn on a canvas like a game map, from the bottom up: finished quests as gold medals,
+ * the current quest as a glowing stop with its progress ring, and the road ahead lost in fog at the top.
+ * The projected content (the quest window) is placed beside the current stop.
  */
 @Component({
   selector: 'app-quest-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<canvas #canvas class="quest-map-canvas" role="img" [attr.aria-label]="label()"></canvas>`,
+  template: `
+    <canvas #canvas class="quest-map-canvas" role="img" [attr.aria-label]="label()"></canvas>
+    @if (popover(); as p) {
+      <div
+        class="quest-popover"
+        [class.quest-popover-left]="p.side === 'left'"
+        [style.left.px]="p.left"
+        [style.top.px]="p.top"
+        [style.width.px]="p.width"
+      >
+        <ng-content />
+      </div>
+    }
+  `,
   styles: `
     :host {
+      position: relative;
       display: block;
     }
     .quest-map-canvas {
       display: block;
       width: 100%;
     }
+    .quest-popover {
+      position: absolute;
+      transform: translateY(-50%);
+      transition:
+        top 0.6s ease,
+        left 0.6s ease;
+    }
+    /* A small pointer towards the stop. */
+    .quest-popover::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -7px;
+      width: 14px;
+      height: 14px;
+      border-left: 1px solid var(--x-border-strong);
+      border-bottom: 1px solid var(--x-border-strong);
+      background: var(--x-surface);
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .quest-popover-left::before {
+      left: auto;
+      right: -7px;
+      transform: translateY(-50%) rotate(-135deg);
+    }
   `,
 })
 export class QuestMap {
   readonly path = input.required<QuestPath>();
+
+  protected readonly popover = signal<Popover | null>(null);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -101,6 +158,9 @@ export class QuestMap {
       // Theme and accent are attributes on <html>; redraw in the new colours.
       const theme = new MutationObserver(() => this.readPalette());
       theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
+      // The map is at least one screen tall.
+      const onWindowResize = () => this.layout();
+      window.addEventListener('resize', onWindowResize);
 
       this.layout();
       this.loop();
@@ -108,19 +168,26 @@ export class QuestMap {
         cancelAnimationFrame(this.frame);
         resize.disconnect();
         theme.disconnect();
+        window.removeEventListener('resize', onWindowResize);
       });
     });
 
     effect(() => {
       const path = this.path();
-      if (this.lastCompleted >= 0 && path.completed.length > this.lastCompleted) {
-        // A quest was just finished: celebrate where it stood, then let the ring refill.
-        const node = this.nodes.find((n) => n.kind === 'current');
-        if (node) this.burst(node.x, node.y);
-        this.shownProgress = 0;
-      }
+      const finished = this.lastCompleted;
+      const advanced = finished >= 0 && path.completed.length > finished;
+      if (advanced) this.shownProgress = 0;
       this.lastCompleted = path.completed.length;
-      if (this.ctx) this.layout();
+      if (this.ctx) {
+        // The map grows when a stop is added, so lay it out first, then celebrate where the finished quest
+        // now stands: it is the stop right after the ones finished before.
+        this.layout();
+        if (advanced) {
+          const node = this.nodes[finished];
+          if (node) this.burst(node.x, node.y);
+          this.scrollToAnchor('smooth');
+        }
+      }
     });
   }
 
@@ -140,16 +207,19 @@ export class QuestMap {
 
     const nodes: MapNode[] = completed.map((q) => ({ x: 0, y: 0, kind: 'done', position: q.position, title: q.title }));
     if (current) nodes.push({ x: 0, y: 0, kind: 'current', position: current.position, title: current.title });
-    const next = (current?.position ?? (completed.at(-1)?.position ?? 0) + 1) + (current ? 1 : 0);
+    const next = (nodes.at(-1)?.position ?? 0) + 1;
     for (let i = 0; i < FOG_NODES; i++) nodes.push({ x: 0, y: 0, kind: 'fog', position: next + i, title: '' });
 
-    const amplitude = Math.min(width * 0.26, 150);
+    // Stop 0 is at the bottom; the road climbs towards the fog.
+    const narrow = width < NARROW;
+    const centerX = narrow ? 64 : width / 2;
+    const amplitude = narrow ? 26 : Math.min(width * 0.2, 170);
+    const height = Math.max(window.innerHeight, TOP + BOTTOM + (nodes.length - 1) * SPACING);
     nodes.forEach((n, i) => {
-      n.x = width / 2 + Math.sin(i * 1.15 + 0.4) * amplitude;
-      n.y = TOP + i * SPACING;
+      n.x = centerX + Math.sin(i * 1.15 + 0.4) * amplitude;
+      n.y = height - BOTTOM - i * SPACING;
     });
 
-    const height = TOP + (nodes.length - 1) * SPACING + 80;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -159,24 +229,43 @@ export class QuestMap {
     this.height = height;
     this.nodes = nodes;
     this.seedStars();
+    this.placePopover(narrow);
 
     if (this.reducedMotion) {
       this.shownProgress = current?.progress ?? 0;
       this.draw(performance.now());
     }
-    this.scrollToCurrent();
+    if (!this.scrolled) {
+      this.scrolled = true;
+      this.scrollToAnchor('instant');
+    }
   }
 
-  /** On first load, bring the current quest into the middle of the screen. */
-  private scrollToCurrent(): void {
-    if (this.scrolled) return;
-    const node = this.nodes.find((n) => n.kind === 'current') ?? this.nodes.find((n) => n.kind === 'fog');
-    if (!node) return;
-    this.scrolled = true;
-    const top = this.canvas().nativeElement.getBoundingClientRect().top + window.scrollY + node.y;
-    // Scroll no further than needed, so the quest card above the map stays in view when it can.
-    const overflow = top + 200 - window.innerHeight;
-    if (overflow > 0) window.scrollTo({ top: overflow });
+  /** The stop the quest window belongs to: the current quest, or the fog when all quests are done. */
+  private anchor(): MapNode | undefined {
+    return this.nodes.find((n) => n.kind === 'current') ?? this.nodes.find((n) => n.kind === 'fog');
+  }
+
+  private placePopover(narrow: boolean): void {
+    const a = this.anchor();
+    if (!a) return this.popover.set(null);
+    const right = narrow || a.x < this.width / 2;
+    const room = right ? this.width - a.x - POPOVER_GAP - 16 : a.x - POPOVER_GAP - 16;
+    const width = Math.max(200, Math.min(340, room));
+    this.popover.set({
+      side: right ? 'right' : 'left',
+      left: right ? a.x + POPOVER_GAP : a.x - POPOVER_GAP - width,
+      top: a.y,
+      width,
+    });
+  }
+
+  /** Puts the current stop in the middle of the screen. */
+  private scrollToAnchor(behavior: ScrollBehavior): void {
+    const a = this.anchor();
+    if (!a) return;
+    const top = this.canvas().nativeElement.getBoundingClientRect().top + window.scrollY + a.y;
+    window.scrollTo({ top: Math.max(top - window.innerHeight / 2, 0), behavior });
   }
 
   private seedStars(): void {
@@ -226,7 +315,6 @@ export class QuestMap {
     const ctx = this.ctx;
     if (!ctx || !this.nodes.length) return;
     const t = (now - this.start) / 1000;
-    const p = this.palette;
 
     ctx.clearRect(0, 0, this.width, this.height);
     this.drawBackdrop(ctx, t);
@@ -239,24 +327,6 @@ export class QuestMap {
     // Fog stops sit on top of the fog so a faint outline still shows through.
     this.nodes.filter((n) => n.kind === 'fog').forEach((n, i) => this.drawUnknown(ctx, n, i));
     this.drawParticles(ctx);
-
-    if (!this.path().current) {
-      const last = this.nodes.find((n) => n.kind === 'fog');
-      if (last) {
-        const text = 'The road continues soon…';
-        const y = last.y - SPACING / 2;
-        ctx.font = `600 14px ${p.font}`;
-        const w = ctx.measureText(text).width + 24;
-        ctx.fillStyle = p.surface;
-        ctx.beginPath();
-        ctx.roundRect(this.width / 2 - w / 2, y - 15, w, 30, 15);
-        ctx.fill();
-        ctx.fillStyle = p.muted;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, this.width / 2, y);
-      }
-    }
   }
 
   private drawBackdrop(ctx: CanvasRenderingContext2D, t: number): void {
@@ -303,6 +373,18 @@ export class QuestMap {
     const last = this.nodes.length - 1;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+
+    // A short lead-in from the bottom edge to the first stop.
+    const first = this.nodes[0];
+    ctx.beginPath();
+    ctx.moveTo(first.x, this.height + 20);
+    ctx.lineTo(first.x, first.y);
+    ctx.strokeStyle = p.border;
+    ctx.lineWidth = 26;
+    ctx.stroke();
+    ctx.strokeStyle = p.input;
+    ctx.lineWidth = 20;
+    ctx.stroke();
 
     // Road bed: a wide border-coloured band with a lighter surface on top.
     this.tracePath(ctx, 0, last);
@@ -434,8 +516,6 @@ export class QuestMap {
     ctx.lineTo(fx, fy - 4);
     ctx.closePath();
     ctx.fill();
-
-    this.caption(ctx, n, ringR + 16, `Quest ${n.position} · ${cur.progress}/${cur.target}`, n.title, p.accent, p.text);
   }
 
   private drawUnknown(ctx: CanvasRenderingContext2D, n: MapNode, i: number): void {
@@ -450,15 +530,15 @@ export class QuestMap {
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = p.muted;
-    ctx.font = `700 20px ${p.font}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(i === 0 ? '?' : '', n.x, n.y + 1);
-    // A padlock under the first unknown stop.
     if (i === 0) {
+      ctx.fillStyle = p.muted;
+      ctx.font = `700 20px ${p.font}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', n.x, n.y + 1);
+      // A padlock badge on the first unknown stop's lower edge, clear of the quest window beside it.
       const lx = n.x;
-      const ly = n.y + 38;
+      const ly = n.y + 30;
       ctx.strokeStyle = p.muted;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -469,25 +549,25 @@ export class QuestMap {
     ctx.globalAlpha = 1;
   }
 
-  /** Fog thickens from just past the current quest to the bottom, with slow drifting puffs. */
+  /** Fog thickens from just past the current quest up to the top edge, with slow drifting puffs. */
   private drawFog(ctx: CanvasRenderingContext2D, t: number): void {
     const first = this.nodes.find((n) => n.kind === 'fog');
     if (!first) return;
     const p = this.palette;
-    const top = first.y - SPACING * 0.55;
+    const bottom = first.y + SPACING * 0.55;
 
-    const g = ctx.createLinearGradient(0, top, 0, this.height);
+    const g = ctx.createLinearGradient(0, bottom, 0, 0);
     g.addColorStop(0, 'transparent');
     g.addColorStop(0.35, p.bg);
     g.addColorStop(1, p.bg);
     ctx.globalAlpha = 0.85;
     ctx.fillStyle = g;
-    ctx.fillRect(0, top, this.width, this.height - top);
+    ctx.fillRect(0, 0, this.width, bottom);
 
     for (let i = 0; i < 7; i++) {
       const drift = this.reducedMotion ? 0 : t * (8 + i * 2);
       const x = ((i * 173 + drift) % (this.width + 240)) - 120;
-      const y = top + 50 + ((i * 97) % Math.max(this.height - top - 40, 1));
+      const y = bottom - 60 - ((i * 97) % Math.max(bottom - 40, 1));
       const r = 90 + (i % 3) * 30;
       const puff = ctx.createRadialGradient(x, y, 0, x, y, r);
       puff.addColorStop(0, p.surface);

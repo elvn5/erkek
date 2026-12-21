@@ -3,6 +3,16 @@ package com.erkek.app.ui.quests
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,8 +55,6 @@ import com.erkek.app.data.QuestPath
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.cd_quest_map
 import com.erkek.app.resources.quest_kicker
-import com.erkek.app.resources.quest_kicker_progress
-import com.erkek.app.resources.quests_road_continues
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
@@ -63,27 +71,54 @@ data class MapStop(val x: Float, val y: Float, val kind: StopKind, val position:
 /** Unknown stops drawn in the fog after the current quest. Decoration only: they say nothing about real quests. */
 const val FOG_STOPS = 2
 
+/** Stops in pixels, and the height of the map that holds them. */
+data class QuestMapLayout(val stops: List<MapStop>, val height: Float)
+
 /**
- * Places the stops along a winding road: finished quests, the current one, then [FOG_STOPS] stops in the fog.
- * Stop i is always at the same place for a given width, so a stop keeps its spot as the user advances.
+ * Places the stops along a winding road climbing from the bottom: finished quests, the current one, then
+ * [FOG_STOPS] stops in the fog at the top. The map is at least [minHeight] tall. On a [narrow] screen the road
+ * keeps to the left so the quest window fits on its right.
  */
-fun layoutQuestMap(path: QuestPath, width: Float, top: Float, spacing: Float): List<MapStop> {
+fun layoutQuestMap(
+    path: QuestPath,
+    width: Float,
+    minHeight: Float,
+    top: Float,
+    bottom: Float,
+    spacing: Float,
+    narrow: Boolean,
+    narrowCenter: Float,
+    narrowAmplitude: Float,
+): QuestMapLayout {
     val stops = path.completed.map { MapStop(0f, 0f, StopKind.Done, it.position, it.title) }.toMutableList()
     path.current?.let { stops += MapStop(0f, 0f, StopKind.Current, it.position, it.title) }
     val next = (stops.lastOrNull()?.position ?: 0) + 1
     repeat(FOG_STOPS) { stops += MapStop(0f, 0f, StopKind.Fog, next + it, "") }
-    val amplitude = min(width * 0.26f, spacing * 1.07f)
-    return stops.mapIndexed { i, s -> s.copy(x = width / 2 + sin(i * 1.15f + 0.4f) * amplitude, y = top + i * spacing) }
+    val center = if (narrow) narrowCenter else width / 2
+    val amplitude = if (narrow) narrowAmplitude else min(width * 0.2f, spacing)
+    val height = max(minHeight, top + bottom + (stops.size - 1) * spacing)
+    return QuestMapLayout(
+        stops.mapIndexed { i, s -> s.copy(x = center + sin(i * 1.15f + 0.4f) * amplitude, y = height - bottom - i * spacing) },
+        height,
+    )
 }
+
+/** The stop the quest window belongs to: the current quest, or the fog when every quest is done. */
+fun List<MapStop>.anchor(): MapStop? = firstOrNull { it.kind == StopKind.Current } ?: firstOrNull { it.kind == StopKind.Fog }
 
 private val Gold = Color(0xFFF5B301)
 private val GoldLight = Color(0xFFFFD75E)
 private val GoldDark = Color(0xFFC98A00)
 private val ConfettiColors = listOf(Gold, Color(0xFFF91880), Color(0xFF00BA7C), Color.White)
 
-private val Top = 70.dp
-private val Spacing = 120.dp
-private val Bottom = 70.dp
+private val Top = 40.dp
+private val Spacing = 150.dp
+private val Bottom = 90.dp
+/** Below this width the road keeps to the left and the window always sits on its right. */
+private val Narrow = 600.dp
+private val NarrowCenter = 66.dp
+private val NarrowAmplitude = 16.dp
+private val PopoverGap = 50.dp
 
 private class Palette(
     val bg: Color,
@@ -99,11 +134,18 @@ private class Palette(
 private class Burst(val origin: Offset, val start: Float)
 
 /**
- * The quest path drawn on a Canvas like a game map: finished quests are gold medals, the current quest glows
- * with a progress ring, and the road ahead fades into fog. [onCurrentStop] gets the current stop's y in pixels.
+ * The quest path drawn on a Canvas like a game map, climbing from the bottom: finished quests are gold medals,
+ * the current quest glows with a progress ring, and the road ahead fades into fog at the top. [window] is the
+ * quest window, placed beside the current stop. [onAnchor] gets that stop's y in pixels whenever it moves.
  */
 @Composable
-fun QuestMap(path: QuestPath, modifier: Modifier = Modifier, onCurrentStop: (Float) -> Unit = {}) {
+fun QuestMap(
+    path: QuestPath,
+    minHeight: Dp,
+    modifier: Modifier = Modifier,
+    onAnchor: (Float) -> Unit = {},
+    window: @Composable () -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     val palette = remember(scheme) {
         Palette(
@@ -127,27 +169,30 @@ fun QuestMap(path: QuestPath, modifier: Modifier = Modifier, onCurrentStop: (Flo
     }
     val current = path.current
     val progress by animateFloatAsState(current?.progress?.toFloat() ?: 0f, tween(600), label = "questProgress")
-
-    val kicker = current?.let { stringResource(Res.string.quest_kicker_progress, it.position, it.progress, it.target) }
     val doneKickers = path.completed.map { stringResource(Res.string.quest_kicker, it.position) }
-    val roadContinues = stringResource(Res.string.quests_road_continues)
     val description = stringResource(Res.string.cd_quest_map, path.completed.size)
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
+        val narrow = maxWidth < Narrow
         val width = with(density) { maxWidth.toPx() }
-        val stops = remember(path, width) {
-            with(density) { layoutQuestMap(path, width, Top.toPx(), Spacing.toPx()) }
+        val layout = remember(path, width, minHeight) {
+            with(density) {
+                layoutQuestMap(
+                    path, width, minHeight.toPx(), Top.toPx(), Bottom.toPx(), Spacing.toPx(),
+                    narrow, NarrowCenter.toPx(), NarrowAmplitude.toPx(),
+                )
+            }
         }
-        val height: Dp = Top + Spacing * (stops.size - 1) + Bottom
-        val stars = remember(width, stops.size) {
+        val stops = layout.stops
+        val height = with(density) { layout.height.toDp() }
+        val stars = remember(width, layout.height) {
             val rnd = Random(7)
-            val h = with(density) { height.toPx() }
-            List(((width * h) / with(density) { 90.dp.toPx() * 90.dp.toPx() }).toInt()) {
-                Triple(Offset(rnd.nextFloat() * width, rnd.nextFloat() * h), 0.6f + rnd.nextFloat() * 1.4f, rnd.nextFloat() * 6.28f)
+            List(((width * layout.height) / with(density) { 90.dp.toPx() * 90.dp.toPx() }).toInt()) {
+                Triple(Offset(rnd.nextFloat() * width, rnd.nextFloat() * layout.height), 0.6f + rnd.nextFloat() * 1.4f, rnd.nextFloat() * 6.28f)
             }
         }
 
-        // Celebrate a finished quest where it stood: that is the stop right after the previously finished ones.
+        // Celebrate a finished quest where it now stands: the stop right after the previously finished ones.
         var seenCompleted by remember { mutableIntStateOf(-1) }
         var burst by remember { mutableStateOf<Burst?>(null) }
         LaunchedEffect(path.completed.size) {
@@ -156,7 +201,8 @@ fun QuestMap(path: QuestPath, modifier: Modifier = Modifier, onCurrentStop: (Flo
             }
             seenCompleted = path.completed.size
         }
-        LaunchedEffect(stops) { stops.firstOrNull { it.kind == StopKind.Current }?.let { onCurrentStop(it.y) } }
+        val anchor = stops.anchor()
+        LaunchedEffect(anchor?.y) { anchor?.let { onAnchor(it.y) } }
 
         Canvas(Modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
             drawRect(palette.bg)
@@ -176,27 +222,39 @@ fun QuestMap(path: QuestPath, modifier: Modifier = Modifier, onCurrentStop: (Flo
             stops.forEach { s ->
                 when (s.kind) {
                     StopKind.Done -> drawDone(s, palette, measurer, doneKickers.getOrElse(done++) { "" })
-                    StopKind.Current -> drawCurrent(s, palette, measurer, kicker.orEmpty(), progress / (current?.target ?: 1), time)
+                    StopKind.Current -> drawCurrent(s, palette, measurer, progress / (current?.target ?: 1), time)
                     StopKind.Fog -> Unit
                 }
             }
             drawFog(stops, palette, time)
             stops.filter { it.kind == StopKind.Fog }.forEachIndexed { i, s -> drawUnknown(s, palette, measurer, i) }
-            if (current == null) {
-                stops.firstOrNull { it.kind == StopKind.Fog }?.let { s ->
-                    val layout = measurer.measure(roadContinues, TextStyle(color = palette.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
-                    val topLeft = Offset((size.width - layout.size.width) / 2, s.y - Spacing.toPx() / 2 - layout.size.height / 2)
-                    val pad = Offset(12.dp.toPx(), 6.dp.toPx())
-                    drawRoundRect(
-                        palette.surface,
-                        topLeft - pad,
-                        Size(layout.size.width + pad.x * 2, layout.size.height + pad.y * 2),
-                        CornerRadius(999f),
-                    )
-                    drawText(layout, topLeft = topLeft)
-                }
-            }
             burst?.let { drawConfetti(it, time, palette.accent) }
+        }
+
+        // The quest window beside its stop, on the side with room, with a small pointer towards the stop.
+        if (anchor != null) {
+            val right = narrow || anchor.x < width / 2
+            val gap = with(density) { PopoverGap.toPx() }
+            val room = with(density) { (if (right) width - anchor.x - gap else anchor.x - gap).toDp() - 16.dp }
+            val windowWidth = room.coerceIn(200.dp, 340.dp)
+            var windowHeight by remember { mutableIntStateOf(0) }
+            val left = if (right) anchor.x + gap else anchor.x - gap - with(density) { windowWidth.toPx() }
+            Box(
+                Modifier
+                    .offset { IntOffset(left.roundToInt(), (anchor.y - windowHeight / 2f).roundToInt()) }
+                    .width(windowWidth)
+                    .onSizeChanged { windowHeight = it.height },
+            ) {
+                Box(
+                    Modifier
+                        .align(if (right) Alignment.CenterStart else Alignment.CenterEnd)
+                        .offset(x = if (right) (-7).dp else 7.dp)
+                        .size(14.dp)
+                        .rotate(45f)
+                        .background(MaterialTheme.colorScheme.outline),
+                )
+                window()
+            }
         }
     }
 }
@@ -215,6 +273,13 @@ private fun roadPath(stops: List<MapStop>, from: Int, to: Int): Path = Path().ap
 
 private fun DrawScope.drawRoad(stops: List<MapStop>, p: Palette, time: Float) {
     val last = stops.lastIndex
+    // A short lead-in from the bottom edge to the first stop.
+    val leadIn = Path().apply {
+        moveTo(stops[0].x, size.height + 20.dp.toPx())
+        lineTo(stops[0].x, stops[0].y)
+    }
+    drawPath(leadIn, p.border, style = Stroke(26.dp.toPx()))
+    drawPath(leadIn, p.road, style = Stroke(20.dp.toPx()))
     val whole = roadPath(stops, 0, last)
     drawPath(whole, p.border, style = Stroke(26.dp.toPx(), cap = StrokeCap.Round))
     drawPath(whole, p.road, style = Stroke(20.dp.toPx(), cap = StrokeCap.Round))
@@ -253,7 +318,7 @@ private fun DrawScope.drawDone(s: MapStop, p: Palette, measurer: TextMeasurer, k
     caption(s, r + 12.dp.toPx(), kicker, s.title, p.muted, p.muted, measurer)
 }
 
-private fun DrawScope.drawCurrent(s: MapStop, p: Palette, measurer: TextMeasurer, kicker: String, share: Float, time: Float) {
+private fun DrawScope.drawCurrent(s: MapStop, p: Palette, measurer: TextMeasurer, share: Float, time: Float) {
     val r = 30.dp.toPx()
     val c = Offset(s.x, s.y)
     val pulse = (time * 0.8f) % 1f
@@ -285,7 +350,6 @@ private fun DrawScope.drawCurrent(s: MapStop, p: Palette, measurer: TextMeasurer
         },
         Gold,
     )
-    caption(s, ringR + 14.dp.toPx(), kicker, s.title, p.accent, p.text, measurer)
 }
 
 private fun DrawScope.drawUnknown(s: MapStop, p: Palette, measurer: TextMeasurer, index: Int) {
@@ -303,8 +367,8 @@ private fun DrawScope.drawUnknown(s: MapStop, p: Palette, measurer: TextMeasurer
     if (index != 0) return
     val q = measurer.measure("?", TextStyle(color = p.muted.copy(alpha = alpha), fontSize = 18.sp, fontWeight = FontWeight.Bold))
     drawText(q, topLeft = c - Offset(q.size.width / 2f, q.size.height / 2f))
-    // A padlock under the first unknown stop.
-    val ly = s.y + 34.dp.toPx()
+    // A padlock badge under the first unknown stop, clear of the quest window beside it.
+    val ly = s.y + 32.dp.toPx()
     val shackle = 5.dp.toPx()
     drawArc(
         p.muted,
@@ -319,21 +383,21 @@ private fun DrawScope.drawUnknown(s: MapStop, p: Palette, measurer: TextMeasurer
     drawRect(p.muted, Offset(s.x - 7.dp.toPx(), ly - 4.dp.toPx()), Size(14.dp.toPx(), 10.dp.toPx()), alpha = alpha)
 }
 
-/** Fog thickens from just past the current quest to the bottom, with slow drifting puffs. */
+/** Fog thickens from just past the current quest up to the top edge, with slow drifting puffs. */
 private fun DrawScope.drawFog(stops: List<MapStop>, p: Palette, time: Float) {
     val first = stops.firstOrNull { it.kind == StopKind.Fog } ?: return
-    val top = first.y - Spacing.toPx() * 0.55f
+    val bottom = first.y + Spacing.toPx() * 0.55f
     drawRect(
-        Brush.verticalGradient(0f to Color.Transparent, 0.35f to p.bg, 1f to p.bg, startY = top, endY = size.height),
-        Offset(0f, top),
-        Size(size.width, size.height - top),
+        Brush.verticalGradient(0f to p.bg, 0.65f to p.bg, 1f to Color.Transparent, startY = 0f, endY = bottom),
+        Offset.Zero,
+        Size(size.width, bottom),
         alpha = 0.85f,
     )
     val span = size.width + 240.dp.toPx()
     for (i in 0 until 6) {
         val drift = time * (8 + i * 2) * density
         val x = ((i * 173 * density + drift) % span) - 120.dp.toPx()
-        val y = top + 40.dp.toPx() + (i * 97 * density) % max(size.height - top - 40.dp.toPx(), 1f)
+        val y = bottom - 50.dp.toPx() - (i * 97 * density) % max(bottom - 40.dp.toPx(), 1f)
         val r = (80 + (i % 3) * 26).dp.toPx()
         drawCircle(Brush.radialGradient(listOf(p.surface, Color.Transparent), Offset(x, y), r), r, Offset(x, y), alpha = 0.6f)
     }

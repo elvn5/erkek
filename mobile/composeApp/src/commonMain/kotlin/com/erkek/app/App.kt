@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -33,6 +34,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -182,7 +184,11 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
     CompositionLocalProvider(LocalNavigator provides navigator, LocalContainer provides container, LocalSnackbar provides snackbar) {
         Scaffold(
             bottomBar = { BottomBar(nav, container) },
-            snackbarHost = { SnackbarHost(snackbar) },
+            snackbarHost = {
+                // Without the bottom bar, keep snackbars above the system navigation bar.
+                val entry by nav.currentBackStackEntryAsState()
+                SnackbarHost(snackbar, if (entry?.destination.isFullScreen()) Modifier.navigationBarsPadding() else Modifier)
+            },
             // Each screen's top bar handles the status bar itself.
             contentWindowInsets = WindowInsets(0),
         ) { padding ->
@@ -193,7 +199,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                     ExploreScreen(viewModel { ExploreViewModel(container, q) })
                 }
                 composable<NotificationsRoute> { NotificationsScreen(viewModel { NotificationsViewModel(container) }) }
-                composable<QuestsRoute> { QuestsScreen(viewModel { QuestsViewModel(container) }) }
+                composable<QuestsRoute> { QuestsScreen(viewModel { QuestsViewModel(container) }, onBack = { nav.popBackStack() }) }
                 composable<HistoryRoute> { HistoryScreen(viewModel { HistoryViewModel(container) }) }
                 composable<MyProfileRoute> {
                     val username = me?.username
@@ -225,6 +231,10 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
     }
 }
 
+/** Writing a post and the quest path take the whole screen, without the bottom bar. */
+private fun NavDestination?.isFullScreen(): Boolean =
+    this?.hasRoute(ComposeRoute::class) == true || this?.hasRoute(QuestsRoute::class) == true
+
 private fun switchTab(nav: NavHostController, route: Any) {
     nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -237,8 +247,7 @@ private fun switchTab(nav: NavHostController, route: Any) {
 private fun BottomBar(nav: NavHostController, container: AppContainer) {
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
-    // Writing a post is full-screen.
-    if (destination?.hasRoute(ComposeRoute::class) == true) return
+    if (destination.isFullScreen()) return
     val unread by container.notifications.unread.collectAsStateWithLifecycle()
     NavigationBar {
         listOf(

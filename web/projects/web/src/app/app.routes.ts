@@ -40,6 +40,14 @@ export const routes: Routes = [
     ],
   },
 
+  // The quest path takes the whole screen, without the app's columns.
+  {
+    path: 'quests',
+    loadComponent: () => import('./pages/quests').then((m) => m.QuestsPage),
+    canActivate: [authGuard],
+    title: 'Quests · Erkek',
+  },
+
   // The app.
   {
     path: '',
@@ -56,11 +64,6 @@ export const routes: Routes = [
         path: 'notifications',
         loadComponent: () => import('./pages/notifications').then((m) => m.NotificationsPage),
         title: 'Notifications · Erkek',
-      },
-      {
-        path: 'quests',
-        loadComponent: () => import('./pages/quests').then((m) => m.QuestsPage),
-        title: 'Quests · Erkek',
       },
       {
         path: 'history',

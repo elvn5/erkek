@@ -190,12 +190,10 @@
     <string name="quests_title">Quests</string>
     <string name="quests_subtitle">One quest at a time</string>
     <string name="quest_kicker">Quest %1$d</string>
-    <string name="quest_kicker_progress">Quest %1$d · %2$d/%3$d</string>
     <string name="quest_step">Mark one done</string>
     <string name="quest_complete">Quest complete!</string>
     <string name="quest_complete_next">Quest complete! A new quest is open.</string>
     <string name="quests_done_title">All quests done for now</string>
     <string name="quests_done_text">You’ve walked the whole road that’s open. New quests will appear here.</string>
-    <string name="quests_road_continues">The road continues soon…</string>
     <string name="cd_quest_map">Quest map: %1$d quests completed</string>
 </resources>
