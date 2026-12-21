@@ -2,6 +2,8 @@
 
 /* ---------- frame ---------- */
 .shell {
+  /* Gap between the browser's top edge and the columns; sticky parts keep it while scrolling. */
+  --shell-top: 12px;
   display: flex;
   justify-content: center;
   min-height: 100vh;
@@ -17,7 +19,7 @@
   top: 0;
   height: 100vh;
   width: 259px;
-  padding: 0 8px;
+  padding: var(--shell-top) 8px 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -172,6 +174,7 @@
 .rail-inner {
   position: sticky;
   top: 0;
+  padding-top: var(--shell-top);
   padding-bottom: 64px;
 }
 
@@ -185,6 +188,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  padding-top: var(--shell-top, 0);
   background: var(--x-bg-translucent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -746,10 +750,13 @@
 }
 .rail .search {
   position: sticky;
-  top: 0;
+  top: var(--shell-top);
   z-index: 5;
   margin-top: 0;
-  box-shadow: 0 0 0 6px var(--x-bg);
+  /* Second shadow covers the gap above, so rail cards don't show through it when scrolled. */
+  box-shadow:
+    0 0 0 6px var(--x-bg),
+    0 calc(-1 * var(--shell-top)) 0 6px var(--x-bg);
 }
 .search:focus-within {
   border-color: var(--x-accent);
@@ -1302,6 +1309,9 @@
   }
 }
 @media (max-width: 500px) {
+  .shell {
+    --shell-top: 0px;
+  }
   .nav {
     display: none;
   }
