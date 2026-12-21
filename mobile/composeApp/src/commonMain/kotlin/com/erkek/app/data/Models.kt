@@ -92,8 +92,19 @@ data class Profile(
 @Serializable
 data class Post(
     val id: String,
+    /** A reply or short post's text; for a story, a plain-text excerpt (280 characters). */
     val body: String,
     val author: UserRef,
+    /** Non-empty for a story (Medium-style article); replies and older short posts have none. */
+    val title: String = "",
+    val subtitle: String = "",
+    /** Cover image path relative to the API base (`/api/v1/uploads/...`), or empty. */
+    val coverUrl: String = "",
+    val readingMinutes: Int = 0,
+    /** Set once a story has been edited. */
+    val updatedAt: String? = null,
+    /** The story's cleaned HTML; only the single-post endpoint (and create / update) return it. */
+    val contentHtml: String? = null,
     val replyToId: String? = null,
     val replyToUsername: String? = null,
     val createdAt: String,
@@ -103,7 +114,9 @@ data class Post(
     val viewCount: Int = 0,
     val liked: Boolean = false,
     val reposted: Boolean = false,
-)
+) {
+    val isStory: Boolean get() = title.isNotEmpty()
+}
 
 @Serializable
 data class PostDetail(val post: Post, val ancestors: List<Post> = emptyList())
@@ -185,6 +198,23 @@ internal data class ChangePasswordRequest(val currentPassword: String, val newPa
 
 @Serializable
 internal data class CreatePostRequest(val body: String, val replyToId: String? = null)
+
+/** A story to publish (POST /posts) or the new version of one (PATCH /posts/{id}). */
+@Serializable
+data class ArticleInput(
+    val title: String,
+    val subtitle: String = "",
+    val coverUrl: String = "",
+    val contentHtml: String,
+)
+
+/** A story not published yet; [markdown] is the editor's text. */
+data class StoryDraft(val title: String, val subtitle: String, val coverUrl: String, val markdown: String) {
+    val isEmpty: Boolean get() = title.isBlank() && subtitle.isBlank() && coverUrl.isEmpty() && markdown.isBlank()
+}
+
+@Serializable
+internal data class UploadResponse(val url: String)
 
 @Serializable
 internal data class UnreadCount(val count: Int = 0)

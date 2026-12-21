@@ -115,8 +115,11 @@ import com.erkek.app.resources.time_hours
 import com.erkek.app.resources.time_minutes
 import com.erkek.app.resources.time_now
 import com.erkek.app.resources.time_seconds
+import com.erkek.app.resources.story_delete_title
+import com.erkek.app.resources.story_edit
 import com.erkek.app.resources.unfollow
 import com.erkek.app.ui.resolve
+import com.erkek.app.ui.story.StoryCard
 import com.erkek.app.ui.text
 import com.erkek.app.ui.toUiError
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -134,6 +137,8 @@ interface Navigator {
     fun profile(username: String)
     fun explore(query: String)
     fun compose(replyTo: Post? = null)
+    /** The story editor: a new story, or [story] (one of your own) to edit. */
+    fun write(story: Post? = null)
     fun follows(username: String, followers: Boolean)
     fun settings()
     fun back()
@@ -273,7 +278,7 @@ fun PostCard(
                 if (showReplyingTo && post.replyToUsername != null) {
                     ReplyingTo(post.replyToUsername)
                 }
-                RichText(post.body, MaterialTheme.typography.bodyLarge)
+                if (post.isStory) StoryCard(post) else RichText(post.body, MaterialTheme.typography.bodyLarge)
                 PostActions(post)
             }
         }
@@ -326,6 +331,7 @@ fun ReplyingTo(username: String) {
 @Composable
 fun PostMenu(post: Post) {
     val container = LocalContainer.current
+    val nav = LocalNavigator.current
     val snackbar = LocalSnackbar.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
@@ -339,6 +345,12 @@ fun PostMenu(post: Post) {
             Icon(Icons.Filled.MoreVert, stringResource(Res.string.cd_more), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DropdownMenu(open, onDismissRequest = { open = false }) {
+            if (post.author.id == me?.id && post.isStory) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.story_edit)) },
+                    onClick = { open = false; nav.write(post) },
+                )
+            }
             if (post.author.id == me?.id) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.action_delete), color = MaterialTheme.colorScheme.error) },
@@ -367,7 +379,7 @@ fun PostMenu(post: Post) {
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(Res.string.post_delete_title)) },
+            title = { Text(stringResource(if (post.isStory) Res.string.story_delete_title else Res.string.post_delete_title)) },
             text = { Text(stringResource(Res.string.post_delete_text)) },
             confirmButton = {
                 TextButton(onClick = {

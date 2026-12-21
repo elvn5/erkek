@@ -1,5 +1,15 @@
 package com.erkek.app.ui.social
 
+import androidx.compose.ui.draw.clip
+import com.erkek.app.resources.story_edited
+import com.erkek.app.resources.story_title
+import com.erkek.app.resources.write_new
+import com.erkek.app.ui.story.CoverMaxHeight
+import com.erkek.app.ui.story.RemoteImage
+import com.erkek.app.ui.story.StoryColumnWidth
+import androidx.compose.foundation.layout.widthIn
+import com.erkek.app.ui.story.StoryBody
+import com.erkek.app.ui.story.readTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -161,8 +171,8 @@ fun HomeScreen(vm: HomeViewModel) {
 @Composable
 fun ComposeFab() {
     val nav = LocalNavigator.current
-    FloatingActionButton(onClick = { nav.compose() }, containerColor = MaterialTheme.colorScheme.primary) {
-        Icon(Icons.Filled.Add, stringResource(Res.string.compose_post), tint = MaterialTheme.colorScheme.onPrimary)
+    FloatingActionButton(onClick = { nav.write() }, containerColor = MaterialTheme.colorScheme.primary) {
+        Icon(Icons.Filled.Add, stringResource(Res.string.write_new), tint = MaterialTheme.colorScheme.onPrimary)
     }
 }
 
@@ -215,6 +225,7 @@ fun ComposeScreen(vm: ComposeViewModel) {
                             "${parent.author.displayName()}  @${parent.author.username} · ${relativeTime(parent.createdAt)}",
                             fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
+                        if (parent.isStory) Text(parent.title, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         Text(parent.body, maxLines = 6, overflow = TextOverflow.Ellipsis)
                         ReplyingTo(parent.author.username)
                     }
@@ -280,7 +291,12 @@ fun PostDetailScreen(vm: PostDetailViewModel) {
     LaunchedEffect(d?.post?.id in deleted) { if (d != null && d.post.id in deleted) nav.back() }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(Res.string.post_title)) }, navigationIcon = { BackButton() }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(if (detail?.post?.isStory == true) Res.string.story_title else Res.string.post_title)) },
+                navigationIcon = { BackButton() },
+            )
+        },
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
     ) { padding ->
         if (d == null) {
@@ -295,7 +311,10 @@ fun PostDetailScreen(vm: PostDetailViewModel) {
         PullToRefreshBox(isRefreshing = repliesState.refreshing, onRefresh = vm::load, modifier = Modifier.padding(padding).fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), state = listState) {
                 items(d.ancestors.filterNot { it.id in deleted }, key = { "a" + it.id }) { PostCard(it, threadLine = true, showReplyingTo = false) }
-                item(key = "main") { MainPost(post) }
+                item(key = "main") {
+                    // Like / repost results carry no contentHtml: keep the loaded body.
+                    if (post.isStory) StoryPost(post, post.contentHtml ?: d.post.contentHtml) else MainPost(post)
+                }
                 item(key = "reply") {
                     Row(
                         Modifier.fillMaxWidth().clickable { nav.compose(post) }.padding(16.dp),
@@ -338,6 +357,60 @@ private fun MainPost(post: com.erkek.app.data.Post) {
         )
         HorizontalDivider(Modifier.padding(top = 10.dp), color = MaterialTheme.colorScheme.outlineVariant)
         PostActions(post)
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+/** A story: title, subtitle, byline with reading time, cover, then the body. */
+@Composable
+private fun StoryPost(post: com.erkek.app.data.Post, html: String?) {
+    val nav = LocalNavigator.current
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+    Column(Modifier.widthIn(max = StoryColumnWidth).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(post.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+        if (post.subtitle.isNotBlank()) {
+            Text(
+                post.subtitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+        Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Avatar(post.author) { nav.profile(post.author.username) }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f).clickable { nav.profile(post.author.username) }) {
+                Text(post.author.displayName(), fontWeight = FontWeight.Bold)
+                Text(
+                    buildString {
+                        append(readTime(post)).append(" · ").append(dayHeading(post.createdAt))
+                        if (post.updatedAt != null) append(" · ").append(stringResource(Res.string.story_edited))
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            PostMenu(post)
+        }
+        if (post.coverUrl.isNotEmpty()) {
+            RemoteImage(
+                post.coverUrl, Modifier.padding(top = 16.dp).clip(RoundedCornerShape(4.dp)),
+                androidx.compose.ui.layout.ContentScale.Crop, fitWidth = true, maxHeight = CoverMaxHeight,
+            )
+        }
+        if (html != null) {
+            StoryBody(html, Modifier.padding(top = 18.dp))
+        } else {
+            Text(post.body, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 18.dp))
+            Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            }
+        }
+        Text(
+            fullTime(post.createdAt) + " · " + pluralStringResource(Res.plurals.post_views, post.viewCount, compactNumber(post.viewCount)),
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = 18.dp),
+        )
+        HorizontalDivider(Modifier.padding(top = 10.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        PostActions(post)
+    }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
@@ -516,7 +589,7 @@ private fun NotificationRow(n: Notification) {
                 style = MaterialTheme.typography.bodyLarge,
             )
             if (post != null) {
-                Text(post.body, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                Text(post.title.ifEmpty { post.body }, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
             }
         }
     }

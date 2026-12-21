@@ -182,4 +182,59 @@ class ApiClientTest {
         assertEquals(2, path.current?.position)
         assertEquals(3, path.current?.target)
     }
+
+    @Test
+    fun storiesDecodeAndPublish() = runTest {
+        val story = """{"id":"s1","body":"Excerpt","title":"T","subtitle":"","coverUrl":"/api/v1/uploads/a.jpg","readingMinutes":3,""" +
+            """"updatedAt":null,"contentHtml":"<p>Hi</p>","author":{"id":"u1","username":"alice"},"replyToId":null,""" +
+            """"replyToUsername":null,"createdAt":"2026-01-01T00:00:00Z","replyCount":0,"repostCount":0,"likeCount":0,""" +
+            """"viewCount":0,"liked":false,"reposted":false}"""
+        val engine = MockEngine { req ->
+            when (req.method) {
+                HttpMethod.Post -> {
+                    assertEquals("https://api.test/api/v1/posts", req.url.toString())
+                    val sent = req.body.toByteArray().decodeToString()
+                    assertTrue(sent.contains("\"title\":\"T\"") && sent.contains("\"contentHtml\":\"<p>Hi</p>\""), sent)
+                }
+                HttpMethod.Patch -> assertEquals("https://api.test/api/v1/posts/s1", req.url.toString())
+                else -> error("unexpected ${req.method}")
+            }
+            respond(story, HttpStatusCode.OK, jsonHeaders)
+        }
+        val api = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine)
+        val input = ArticleInput(title = "T", coverUrl = "/api/v1/uploads/a.jpg", contentHtml = "<p>Hi</p>")
+
+        val created = api.createArticle(input)
+        assertTrue(created.isStory)
+        assertEquals(3, created.readingMinutes)
+        assertEquals("<p>Hi</p>", created.contentHtml)
+        assertEquals("s1", api.updateArticle("s1", input).id)
+    }
+
+    @Test
+    fun shortPostsAreNotStories() = runTest {
+        val engine = MockEngine { respond(feedJson, HttpStatusCode.OK, jsonHeaders) }
+        val api = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine)
+        val post = api.feed("for_you", null).items.single().post
+        assertFalse(post.isStory)
+        assertNull(post.contentHtml)
+    }
+
+    @Test
+    fun uploadsImagesAsMultipart() = runTest {
+        val engine = MockEngine { req ->
+            assertEquals("https://api.test/api/v1/uploads", req.url.toString())
+            assertEquals("Bearer a1", req.headers[HttpHeaders.Authorization])
+            val type = req.body.contentType.toString()
+            assertTrue(type.startsWith("multipart/form-data"), type)
+            val sent = req.body.toByteArray().decodeToString()
+            assertTrue(sent.contains("name=file") || sent.contains("name=\"file\""), sent)
+            assertTrue(sent.contains("Content-Type: image/png"), sent)
+            respond("""{"url":"/api/v1/uploads/abc.png"}""", HttpStatusCode.Created, jsonHeaders)
+        }
+        val api = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine)
+        assertEquals("/api/v1/uploads/abc.png", api.uploadImage(byteArrayOf(1, 2, 3), "image/png"))
+        assertEquals("https://api.test/api/v1/uploads/abc.png", api.resolveUrl("/api/v1/uploads/abc.png"))
+        assertEquals("https://cdn.x/y.png", api.resolveUrl("https://cdn.x/y.png"))
+    }
 }

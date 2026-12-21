@@ -9,6 +9,8 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.delete
+import io.ktor.client.request.forms.MultiPartFormDataContent
+import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -17,7 +19,9 @@ import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
+import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
@@ -212,6 +216,56 @@ class ApiClient(
                 setBody(CreatePostRequest(body, replyToId))
             }
         }.bodyOrThrow()
+
+    suspend fun createArticle(input: ArticleInput): Post =
+        authorized {
+            http.post("posts") {
+                bearerAuth(it)
+                setBody(input)
+            }
+        }.bodyOrThrow()
+
+    /** Edits your own story. */
+    suspend fun updateArticle(id: String, input: ArticleInput): Post =
+        authorized {
+            http.patch("posts/${id.encodeURLPathPart()}") {
+                bearerAuth(it)
+                setBody(input)
+            }
+        }.bodyOrThrow()
+
+    /**
+     * Stores an image for a story (JPEG, PNG, GIF or WebP up to 5 MB) and returns its path,
+     * `/api/v1/uploads/<name>`, for coverUrl or an `<img src>`.
+     */
+    suspend fun uploadImage(bytes: ByteArray, mimeType: String): String {
+        val ext = mimeType.substringAfter('/').replace("jpeg", "jpg")
+        return authorized { token ->
+            http.post("uploads") {
+                bearerAuth(token)
+                setBody(
+                    MultiPartFormDataContent(
+                        formData {
+                            append("file", bytes, Headers.build {
+                                append(HttpHeaders.ContentType, mimeType)
+                                append(HttpHeaders.ContentDisposition, "filename=\"image.$ext\"")
+                            })
+                        },
+                    ),
+                )
+            }
+        }.bodyOrThrow<UploadResponse>().url
+    }
+
+    /** An absolute URL for a path the API returned (`/api/v1/uploads/...`); absolute URLs stay as they are. */
+    fun resolveUrl(path: String): String = when {
+        path.startsWith("http://") || path.startsWith("https://") -> path
+        path.startsWith("/") -> siteUrl + path
+        else -> "$siteUrl/$path"
+    }
+
+    /** The bytes of a public file such as an uploaded image. */
+    suspend fun download(path: String): ByteArray = http.get(resolveUrl(path)).also { it.ensureSuccess() }.readRawBytes()
 
     suspend fun post(id: String): PostDetail = authGet("posts/${id.encodeURLPathPart()}")
 

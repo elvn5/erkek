@@ -63,6 +63,8 @@ import com.erkek.app.ui.settings.SettingsScreen
 import com.erkek.app.ui.settings.SettingsViewModel
 import com.erkek.app.ui.social.ComposeScreen
 import com.erkek.app.ui.social.ComposeViewModel
+import com.erkek.app.ui.story.WriteScreen
+import com.erkek.app.ui.story.WriteViewModel
 import com.erkek.app.ui.social.ExploreScreen
 import com.erkek.app.ui.social.ExploreViewModel
 import com.erkek.app.ui.social.FollowsScreen
@@ -98,6 +100,7 @@ import org.jetbrains.compose.resources.stringResource
 @Serializable private data class ProfileRoute(val username: String)
 @Serializable private data class PostRoute(val id: String)
 @Serializable private data class ComposeRoute(val replyToId: String? = null)
+@Serializable private data class WriteRoute(val id: String? = null)
 @Serializable private data class FollowsRoute(val username: String, val followers: Boolean)
 @Serializable private data object SettingsRoute
 
@@ -173,6 +176,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                 replyTo?.let { container.posts.remember(listOf(it)) }
                 nav.navigate(ComposeRoute(replyTo?.id))
             }
+            override fun write(story: Post?) = nav.navigate(WriteRoute(story?.id))
             override fun follows(username: String, followers: Boolean) = nav.navigate(FollowsRoute(username, followers))
             override fun settings() = nav.navigate(SettingsRoute) { launchSingleTop = true }
             override fun back() {
@@ -221,6 +225,10 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                     val replyToId = entry.toRoute<ComposeRoute>().replyToId
                     ComposeScreen(viewModel { ComposeViewModel(container, replyToId) })
                 }
+                composable<WriteRoute> { entry ->
+                    val id = entry.toRoute<WriteRoute>().id
+                    WriteScreen(viewModel { WriteViewModel(container, id) })
+                }
                 composable<FollowsRoute> { entry ->
                     val route = entry.toRoute<FollowsRoute>()
                     FollowsScreen(viewModel { FollowsViewModel(container, route.username) }, route.username, route.followers)
@@ -231,9 +239,9 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
     }
 }
 
-/** Writing a post and the quest path take the whole screen, without the bottom bar. */
+/** Writing a post or story and the quest path take the whole screen, without the bottom bar. */
 private fun NavDestination?.isFullScreen(): Boolean =
-    this?.hasRoute(ComposeRoute::class) == true || this?.hasRoute(QuestsRoute::class) == true
+    this?.hasRoute(ComposeRoute::class) == true || this?.hasRoute(WriteRoute::class) == true || this?.hasRoute(QuestsRoute::class) == true
 
 private fun switchTab(nav: NavHostController, route: Any) {
     nav.navigate(route) {

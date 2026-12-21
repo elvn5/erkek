@@ -13,6 +13,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import androidx.compose.ui.graphics.ImageBitmap
+import org.jetbrains.compose.resources.decodeToImageBitmap
 
 /** The signed-in user, shared by the screens that show or change it. */
 class AccountRepository(private val api: ApiClient) {
@@ -45,6 +51,9 @@ class PostsRepository(private val api: ApiClient) {
 
     /** Posts and replies published from this device. */
     val created: SharedFlow<Post> = _created.asSharedFlow()
+
+    /** The new story being written, kept while the user leaves the editor (not across launches). */
+    var storyDraft: StoryDraft? = null
 
     /** Posts seen in any list, so the reply screen can show what is being replied to. */
     private val known = mutableMapOf<String, Post>()
@@ -86,12 +95,23 @@ class PostsRepository(private val api: ApiClient) {
         return post
     }
 
+    /** Publishes a story; it appears on top of Home. */
+    suspend fun createArticle(input: ArticleInput): Post {
+        val post = api.createArticle(input)
+        put(post)
+        _created.tryEmit(post)
+        return post
+    }
+
+    suspend fun updateArticle(id: String, input: ArticleInput): Post = api.updateArticle(id, input).also(::put)
+
     suspend fun delete(post: Post) {
         api.deletePost(post.id)
         _deleted.update { it + post.id }
     }
 
     fun clear() {
+        storyDraft = null
         known.clear()
         _updated.value = emptyMap()
         _deleted.value = emptySet()
@@ -117,11 +137,56 @@ class NotificationsRepository(private val api: ApiClient) {
     }
 }
 
+/**
+ * Decoded images by URL (story covers and inline images), kept within a memory budget. Uploaded
+ * images never change, so an entry never goes stale.
+ */
+class ImageCache(private val api: ApiClient, private val budgetBytes: Long = 64L * 1024 * 1024) {
+    private val entries = LinkedHashMap<String, ImageBitmap>()
+    private val inFlight = mutableMapOf<String, Deferred<ImageBitmap>>()
+    private val mutex = Mutex()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    fun cached(path: String): ImageBitmap? = entries[path]
+
+    suspend fun load(path: String): ImageBitmap {
+        val job = mutex.withLock {
+            entries[path]?.let { return it }
+            inFlight.getOrPut(path) {
+                scope.async {
+                    try {
+                        val image = api.download(path).decodeToImageBitmap()
+                        mutex.withLock { store(path, image) }
+                        image
+                    } finally {
+                        mutex.withLock { inFlight.remove(path) }
+                    }
+                }
+            }
+        }
+        return job.await()
+    }
+
+    private fun store(path: String, image: ImageBitmap) {
+        entries.remove(path)
+        entries[path] = image
+        var total = entries.values.sumOf { it.width.toLong() * it.height * 4 }
+        val iter = entries.entries.iterator()
+        while (total > budgetBytes && entries.size > 1 && iter.hasNext()) {
+            val e = iter.next()
+            if (e.key == path) continue
+            total -= e.value.width.toLong() * e.value.height * 4
+            iter.remove()
+        }
+    }
+}
+
 /** Everything the UI needs, created once per process by the platform entry point. */
 class AppContainer(val api: ApiClient) {
     val account = AccountRepository(api)
     val posts = PostsRepository(api)
     val notifications = NotificationsRepository(api)
+    val images = ImageCache(api)
 
     /** Outlives screens: used for work that must finish after the UI moved on (sign-out). */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
