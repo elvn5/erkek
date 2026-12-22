@@ -50,6 +50,15 @@ fi
 echo "==> Starting services"
 compose up -d --remove-orphans --wait --wait-timeout 180
 
+# The Caddyfile is a single-file bind mount: a new upload is a new file the running container never
+# sees, and the caddy image itself rarely changes. Recreate caddy whenever its config changed.
+caddy_sum="$(sha256sum infra/caddy/Caddyfile | cut -d' ' -f1)"
+if [[ "$(cat .caddyfile.sha256 2>/dev/null || true)" != "$caddy_sum" ]]; then
+  echo "==> Caddyfile changed: recreating caddy"
+  compose up -d --force-recreate --no-deps --wait --wait-timeout 60 caddy
+  echo "$caddy_sum" > .caddyfile.sha256
+fi
+
 echo "==> Status"
 compose ps
 
