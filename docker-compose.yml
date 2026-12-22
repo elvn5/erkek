@@ -81,6 +81,12 @@ services:
     image: ${REGISTRY:-erkek}/web:${IMAGE_TAG:-local}
     restart: unless-stopped
     logging: *logging
+    # Server-side rendering of stories and profiles (Node, port 4000).
+    depends_on: [api]
+    environment:
+      API_ORIGIN: http://api:8080
+      PUBLIC_URL: https://${DOMAIN}
+      NG_ALLOWED_HOSTS: ${DOMAIN}
 
   admin:
     image: ${REGISTRY:-erkek}/admin:${IMAGE_TAG:-local}

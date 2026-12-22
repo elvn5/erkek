@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '@erkek/shared';
@@ -26,15 +27,20 @@ import { ComposeDialog } from '../ui/compose-dialog';
         </svg>
       </a>
       <span class="spacer"></span>
-      <a
-        routerLink="/notifications"
-        routerLinkActive="active"
-        class="topbar-btn"
-        [class.topbar-alert]="unread.count() > 0"
-        [attr.aria-label]="unread.count() > 0 ? 'Notifications, ' + unread.count() + ' unread' : 'Notifications'"
-      >
-        <i class="pi pi-bell"></i>
-      </a>
+      @if (!auth.user()) {
+        <a class="pill-btn pill-outline" routerLink="/register">Create account</a>
+        <a class="pill-btn pill-inverse" routerLink="/login" [queryParams]="{ returnUrl: url() }">Sign in</a>
+      } @else {
+        <a
+          routerLink="/notifications"
+          routerLinkActive="active"
+          class="topbar-btn"
+          [class.topbar-alert]="unread.count() > 0"
+          [attr.aria-label]="unread.count() > 0 ? 'Notifications, ' + unread.count() + ' unread' : 'Notifications'"
+        >
+          <i class="pi pi-bell"></i>
+        </a>
+      }
       @if (auth.user(); as me) {
         <button
           type="button"
@@ -73,7 +79,7 @@ export class Shell {
   private readonly router = inject(Router);
   protected name = displayName;
 
-  private readonly url = toSignal(
+  protected readonly url = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
       map((e) => e.urlAfterRedirects),
@@ -101,7 +107,8 @@ export class Shell {
   });
 
   constructor() {
-    this.unread.start(inject(DestroyRef));
+    // Polls the unread count in the browser while signed in (the server renders signed out).
+    if (isPlatformBrowser(inject(PLATFORM_ID)) && this.auth.isLoggedIn()) this.unread.start(inject(DestroyRef));
   }
 
   private logout(): void {

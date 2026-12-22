@@ -96,20 +96,24 @@ func (s *Server) Router() *gin.Engine {
 	// Article images: public so <img> tags load without a token; names are random.
 	v1.GET("/uploads/:name", s.serveUpload)
 
+	// Stories and profiles are public so search engines (and the SSR web app) can read them;
+	// a signed-in reader still gets their own liked / following flags.
+	public := v1.Group("", s.optionalAuth())
+	public.GET("/posts/:id", s.getPost)
+	public.GET("/posts/:id/replies", s.postReplies)
+	public.GET("/users/:username", s.getProfile)
+	public.GET("/users/:username/posts", s.userPosts)
+
 	social := v1.Group("", s.requireAuth())
 	social.GET("/feed", s.homeFeed)
 	social.POST("/posts", s.createPost)
-	social.GET("/posts/:id", s.getPost)
 	social.PATCH("/posts/:id", s.updatePost)
 	social.POST("/uploads", s.uploadImage)
 	social.DELETE("/posts/:id", s.deletePost)
-	social.GET("/posts/:id/replies", s.postReplies)
 	social.PUT("/posts/:id/like", s.setLike(true))
 	social.DELETE("/posts/:id/like", s.setLike(false))
 	social.PUT("/posts/:id/repost", s.setRepost(true))
 	social.DELETE("/posts/:id/repost", s.setRepost(false))
-	social.GET("/users/:username", s.getProfile)
-	social.GET("/users/:username/posts", s.userPosts)
 	social.GET("/users/:username/followers", s.userFollows("followers"))
 	social.GET("/users/:username/following", s.userFollows("following"))
 	social.PUT("/users/:username/follow", s.setFollow(true))
@@ -215,6 +219,24 @@ const (
 	ctxRole      = "role"
 	ctxSessionID = "sid"
 )
+
+// anonymousViewer stands in for a signed-out reader: a valid uuid that matches no user,
+// so per-viewer flags (liked, following, isMe) come out false.
+const anonymousViewer = "00000000-0000-0000-0000-000000000000"
+
+// optionalAuth lets signed-out readers through as anonymousViewer. A token that is sent but
+// invalid is still a 401, so the client refreshes it instead of silently reading anonymously.
+func (s *Server) optionalAuth() gin.HandlerFunc {
+	auth := s.requireAuth()
+	return func(c *gin.Context) {
+		if c.GetHeader("Authorization") == "" {
+			c.Set(ctxUserID, anonymousViewer)
+			c.Next()
+			return
+		}
+		auth(c)
+	}
+}
 
 func (s *Server) requireAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {

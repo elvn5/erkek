@@ -28,7 +28,7 @@
 	import common
 	header X-Frame-Options "SAMEORIGIN"
 	handle {
-		reverse_proxy web:80
+		reverse_proxy web:4000
 	}
 }
 

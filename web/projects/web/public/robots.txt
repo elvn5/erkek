@@ -1,0 +1,20 @@
+# Stories (/<user>/status/<id>) and profiles (/<user>) are public and server-rendered.
+# Everything else needs an account and has nothing for crawlers.
+User-agent: *
+Disallow: /api/
+Disallow: /home
+Disallow: /explore
+Disallow: /notifications
+Disallow: /history
+Disallow: /settings
+Disallow: /quests
+Disallow: /write
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /*/likes
+Disallow: /*/followers
+Disallow: /*/following
+Allow: /

@@ -171,8 +171,9 @@ export class ThemeService {
     this.accent.set(saved.accent ?? 'blue');
     effect(() => {
       const html = this.doc.documentElement;
-      html.dataset['theme'] = this.theme();
-      html.dataset['accent'] = this.accent();
+      // setAttribute rather than dataset: the server-side DOM (SSR) has no dataset.
+      html.setAttribute('data-theme', this.theme());
+      html.setAttribute('data-accent', this.accent());
       html.classList.toggle('x-dark', this.theme() !== 'light');
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: this.theme(), accent: this.accent() }));

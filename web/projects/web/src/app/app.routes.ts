@@ -62,30 +62,39 @@ export const routes: Routes = [
     title: 'Edit story · Erkek',
   },
 
-  // The app.
+  // The app. Stories and profiles are public (server-rendered for search engines, see
+  // app.routes.server.ts); every other page needs an account.
   {
     path: '',
     component: Shell,
-    canActivate: [authGuard],
     children: [
-      { path: 'home', loadComponent: () => import('./pages/home').then((m) => m.HomePage), title: 'Home · Erkek' },
+      {
+        path: 'home',
+        loadComponent: () => import('./pages/home').then((m) => m.HomePage),
+        canActivate: [authGuard],
+        title: 'Home · Erkek',
+      },
       {
         path: 'explore',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/explore').then((m) => m.ExplorePage),
         title: 'Explore · Erkek',
       },
       {
         path: 'notifications',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/notifications').then((m) => m.NotificationsPage),
         title: 'Notifications · Erkek',
       },
       {
         path: 'history',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/history').then((m) => m.HistoryPage),
         title: 'History · Erkek',
       },
       {
         path: 'settings',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/settings').then((m) => m.SettingsPage),
         title: 'Settings · Erkek',
         children: [
@@ -110,16 +119,19 @@ export const routes: Routes = [
       },
       {
         path: ':username/likes',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/profile').then((m) => m.ProfilePage),
         data: { tab: 'likes' },
       },
       {
         path: ':username/followers',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/follows').then((m) => m.FollowsPage),
         data: { direction: 'followers' },
       },
       {
         path: ':username/following',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/follows').then((m) => m.FollowsPage),
         data: { direction: 'following' },
       },

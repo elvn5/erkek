@@ -225,3 +225,43 @@ func TestSocialFlow(t *testing.T) {
 		t.Fatalf("unfollow: %+v", prof)
 	}
 }
+
+// Stories and profiles are readable signed out (search engines, the SSR web app); the rest is not.
+func TestPublicReads(t *testing.T) {
+	h := newHarness(t)
+	alice := h.register("alice@example.com", "alice")
+	bob := h.register("bob@example.com", "bob")
+	var post store.Post
+	h.call("POST", "/api/v1/posts", alice.AccessToken, map[string]any{"body": "Hello world"}, http.StatusCreated, &post)
+	h.call("PUT", "/api/v1/posts/"+post.ID+"/like", bob.AccessToken, nil, http.StatusOK, nil)
+	h.call("PUT", "/api/v1/users/alice/follow", bob.AccessToken, nil, http.StatusOK, nil)
+
+	var d store.PostDetail
+	h.call("GET", "/api/v1/posts/"+post.ID, "", nil, http.StatusOK, &d)
+	if d.Post.ID != post.ID || d.Post.Liked || d.Post.LikeCount != 1 {
+		t.Fatalf("anonymous post: %+v", d.Post)
+	}
+	h.call("GET", "/api/v1/posts/"+post.ID, bob.AccessToken, nil, http.StatusOK, &d)
+	if !d.Post.Liked {
+		t.Fatalf("signed-in post lost its liked flag: %+v", d.Post)
+	}
+	var prof store.Profile
+	h.call("GET", "/api/v1/users/alice", "", nil, http.StatusOK, &prof)
+	if prof.Following || prof.IsMe || prof.FollowersCount != 1 {
+		t.Fatalf("anonymous profile: %+v", prof)
+	}
+	var feed store.FeedPage
+	h.call("GET", "/api/v1/users/alice/posts", "", nil, http.StatusOK, &feed)
+	if len(feed.Items) != 1 {
+		t.Fatalf("anonymous profile posts: %+v", feed)
+	}
+	h.call("GET", "/api/v1/posts/"+post.ID+"/replies", "", nil, http.StatusOK, nil)
+	h.call("GET", "/api/v1/users/alice/posts?tab=likes", "", nil, http.StatusForbidden, nil)
+
+	// A bad token is still rejected, so clients refresh instead of reading anonymously.
+	h.call("GET", "/api/v1/posts/"+post.ID, "garbage", nil, http.StatusUnauthorized, nil)
+	// Everything else stays private.
+	h.call("GET", "/api/v1/feed", "", nil, http.StatusUnauthorized, nil)
+	h.call("GET", "/api/v1/users/alice/followers", "", nil, http.StatusUnauthorized, nil)
+	h.call("PUT", "/api/v1/posts/"+post.ID+"/like", "", nil, http.StatusUnauthorized, nil)
+}

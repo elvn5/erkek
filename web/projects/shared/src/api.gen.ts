@@ -447,7 +447,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** A post with the chain of posts it replies to */
+        /**
+         * A post with the chain of posts it replies to
+         * @description Public; a bearer token is optional and fills in the reader's own flags (liked, following).
+         */
         get: operations["getPost"];
         put?: never;
         post?: never;
@@ -468,7 +471,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Direct replies, newest first */
+        /**
+         * Direct replies, newest first
+         * @description Public; a bearer token is optional and fills in the reader's own flags (liked, following).
+         */
         get: operations["listReplies"];
         put?: never;
         post?: never;
@@ -566,7 +572,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Public profile */
+        /**
+         * Public profile
+         * @description Public; a bearer token is optional and fills in the reader's own flags (liked, following).
+         */
         get: operations["getProfile"];
         put?: never;
         post?: never;
@@ -585,7 +594,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Profile timeline */
+        /**
+         * Profile timeline
+         * @description Public; a bearer token is optional and fills in the reader's own flags (liked, following).
+         */
         get: operations["listUserPosts"];
         put?: never;
         post?: never;

@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/web",
-    "types": []
+    "types": ["node"]
   },
   "include": ["src/**/*.ts", "../shared/src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts"]

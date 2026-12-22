@@ -414,6 +414,8 @@ paths:
     get:
       tags: [posts]
       operationId: getPost
+      description: Public; a bearer token is optional and fills in the reader's own flags (liked, following).
+      security: [{ bearer: [] }, {}]
       summary: A post with the chain of posts it replies to
       responses:
         "200":
@@ -457,6 +459,8 @@ paths:
     get:
       tags: [posts]
       operationId: listReplies
+      description: Public; a bearer token is optional and fills in the reader's own flags (liked, following).
+      security: [{ bearer: [] }, {}]
       summary: Direct replies, newest first
       parameters:
         - $ref: "#/components/parameters/Cursor"
@@ -576,6 +580,8 @@ paths:
     get:
       tags: [users]
       operationId: getProfile
+      description: Public; a bearer token is optional and fills in the reader's own flags (liked, following).
+      security: [{ bearer: [] }, {}]
       summary: Public profile
       responses:
         "200":
@@ -591,6 +597,8 @@ paths:
     get:
       tags: [users]
       operationId: listUserPosts
+      description: Public; a bearer token is optional and fills in the reader's own flags (liked, following).
+      security: [{ bearer: [] }, {}]
       summary: Profile timeline
       parameters:
         - name: tab

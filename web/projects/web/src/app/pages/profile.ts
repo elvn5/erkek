@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService, Profile, ProfileTab, SocialApi, apiError } from '@erkek/shared';
@@ -11,6 +11,7 @@ import { Menu } from 'primeng/menu';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Textarea } from 'primeng/textarea';
 import { compactNumber, displayName, joined } from '../core/format';
+import { SeoService } from '../core/seo.service';
 import { reportUser } from '../core/report';
 import { Avatar } from '../ui/avatar';
 import { FeedList, FeedLoader } from '../ui/feed-list';
@@ -44,7 +45,7 @@ import { RichText } from '../ui/rich-text';
         [subtitle]="count(p.postsCount) + (p.postsCount === 1 ? ' post' : ' posts')"
       />
       <div class="profile-banner"></div>
-      <div class="profile-head">
+      <header class="profile-head">
         <div class="profile-avatar"><app-avatar [user]="p" [size]="134" [link]="false" /></div>
         <div class="profile-actions">
           @if (p.isMe) {
@@ -57,7 +58,7 @@ import { RichText } from '../ui/rich-text';
             <app-follow-button [following]="p.following" [busy]="followBusy()" (toggled)="toggleFollow(p)" />
           }
         </div>
-        <h2 class="profile-name">{{ name(p) }}</h2>
+        <h1 class="profile-name">{{ name(p) }}</h1>
         <div class="post-handle">
           &#64;{{ p.username }}
           @if (p.followsYou) {
@@ -88,7 +89,7 @@ import { RichText } from '../ui/rich-text';
             <span class="muted">{{ p.followersCount === 1 ? 'Follower' : 'Followers' }}</span></a
           >
         </div>
-      </div>
+      </header>
       <nav class="tabs tabs-bordered" role="tablist">
         <a role="tab" [routerLink]="['/', p.username]" [class.active]="activeTab() === 'posts'"><span>Posts</span></a>
         <a role="tab" [routerLink]="['/', p.username, 'with_replies']" [class.active]="activeTab() === 'replies'"
@@ -177,18 +178,63 @@ export class ProfilePage {
   protected count = compactNumber;
   protected joinedAt = joined;
 
+  private readonly seo = inject(SeoService);
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.seo.clear());
     effect(() => {
       const username = this.username();
+      const tab = this.tab();
       this.profile.set(null);
       this.missing.set(false);
       this.api.profile(username).subscribe({
-        next: (p) => this.profile.set(p),
+        next: (p) => {
+          this.profile.set(p);
+          this.describe(p, tab);
+        },
         error: (err: HttpErrorResponse) => {
-          if (err.status === 404) this.missing.set(true);
-          else this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+          if (err.status === 404) {
+            this.missing.set(true);
+            this.seo.notFound('Account not found');
+          } else this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
         },
       });
+    });
+  }
+
+  private describe(p: Profile, tab: ProfileTab): void {
+    const who = displayName(p);
+    const path = `/${p.username}` + (tab === 'replies' ? '/with_replies' : '');
+    this.seo.set({
+      title: `${who} (@${p.username})` + (tab === 'replies' ? ' · Replies' : ''),
+      description: p.bio || `Stories by ${who} on Erkek.`,
+      path,
+      type: 'profile',
+      jsonLd: {
+        '@type': 'ProfilePage',
+        dateCreated: p.createdAt,
+        url: this.seo.absolute(path),
+        mainEntity: {
+          '@type': 'Person',
+          name: who,
+          alternateName: '@' + p.username,
+          identifier: p.id,
+          ...(p.bio ? { description: p.bio } : {}),
+          ...(p.website ? { sameAs: [p.website] } : {}),
+          interactionStatistic: [
+            {
+              '@type': 'InteractionCounter',
+              interactionType: 'https://schema.org/FollowAction',
+              userInteractionCount: p.followersCount,
+            },
+            {
+              '@type': 'InteractionCounter',
+              interactionType: 'https://schema.org/WriteAction',
+              userInteractionCount: p.postsCount,
+            },
+          ],
+        },
+      },
     });
   }
 

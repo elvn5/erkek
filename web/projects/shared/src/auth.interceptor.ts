@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, of, switchMap, throwError } from 'rxjs';
+import { EMPTY, catchError, of, switchMap, throwError } from 'rxjs';
 import { AuthService, SKIP_AUTH } from './auth.service';
 import { API_BASE } from './config';
 
@@ -14,8 +14,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const base = inject(API_BASE);
 
-  if (!req.url.startsWith(base) || req.context.get(SKIP_AUTH) || !auth.isLoggedIn()) {
+  if (!req.url.startsWith(base) || req.context.get(SKIP_AUTH)) {
     return next(req);
+  }
+  // Signed out on a public page (a story, a profile): an action that needs an account goes to sign-in.
+  if (!auth.isLoggedIn()) {
+    return next(req).pipe(
+      catchError((err: unknown) => {
+        if (!is401(err)) return throwError(() => err);
+        router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+        return EMPTY;
+      }),
+    );
   }
 
   const withToken = (r: HttpRequest<unknown>, token: string) =>

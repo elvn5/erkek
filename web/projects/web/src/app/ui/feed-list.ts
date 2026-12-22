@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  PLATFORM_ID,
   afterNextRender,
   effect,
   inject,
@@ -12,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FeedItem, FeedPage, Post, apiError } from '@erkek/shared';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Observable, Subscription } from 'rxjs';
@@ -26,7 +28,7 @@ export type FeedLoader = (cursor: string | null) => Observable<FeedPage>;
   selector: 'app-feed',
   imports: [PostCard, BlogPost, ProgressSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.feed-blog]': 'blog()' },
+  host: { '[class.feed-blog]': 'blog()', role: 'feed', '[attr.aria-busy]': 'loading()' },
   template: `
     @for (item of items(); track item.post.id + (item.repostedBy?.id ?? '')) {
       @let heading = dayHeaders() ? dayHeading(item, $index) : null;
@@ -85,6 +87,7 @@ export class FeedList {
   private cursor: string | null = null;
   private sub?: Subscription;
   private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   constructor() {
     // A new loader (another tab, another profile) starts the list over.
@@ -143,6 +146,7 @@ export class FeedList {
   }
 
   private fillScreen(): void {
+    if (!this.browser) return; // the server renders the first page only
     const rect = this.sentinel().nativeElement.getBoundingClientRect();
     if (rect.top < window.innerHeight + 600) this.more();
   }

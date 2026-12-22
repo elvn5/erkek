@@ -1,5 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  PLATFORM_ID,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, Post, PostDetail, SocialApi, apiError } from '@erkek/shared';
@@ -7,6 +19,7 @@ import { MessageService } from 'primeng/api';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { ComposeService } from '../core/compose.service';
 import { compactNumber, displayName, fullTime } from '../core/format';
+import { SeoService } from '../core/seo.service';
 import { Avatar } from '../ui/avatar';
 import { Composer } from '../ui/composer';
 import { FeedList, FeedLoader } from '../ui/feed-list';
@@ -28,72 +41,93 @@ import { RichText } from '../ui/rich-text';
       @let p = d.post;
       @if (p.title) {
         <article class="post-focus story">
-          <h1 class="story-title">{{ p.title }}</h1>
-          @if (p.subtitle) {
-            <p class="story-subtitle">{{ p.subtitle }}</p>
-          }
-          <div class="story-byline">
-            <app-avatar [user]="p.author" />
-            <div class="grow">
-              <a class="post-name" [routerLink]="['/', p.author.username]">{{ name(p.author) }}</a>
-              <div class="muted">
-                {{ p.readingMinutes }} min read · {{ date(p.createdAt) }}
-                @if (p.updatedAt) {
-                  · Edited
-                }
-              </div>
-            </div>
-            @if (p.author.id === me()) {
-              <a
-                class="p-button p-button-sm p-button-outlined p-button-secondary story-edit"
-                [routerLink]="['/write', p.id]"
-              >
-                <i class="pi pi-pencil"></i> Edit
-              </a>
+          <header>
+            <h1 class="story-title">{{ p.title }}</h1>
+            @if (p.subtitle) {
+              <p class="story-subtitle">{{ p.subtitle }}</p>
             }
-          </div>
+            <div class="story-byline">
+              <app-avatar [user]="p.author" />
+              <div class="grow">
+                <a class="post-name" rel="author" [routerLink]="['/', p.author.username]">{{ name(p.author) }}</a>
+                <div class="muted">
+                  {{ p.readingMinutes }} min read ·
+                  <time [attr.datetime]="p.createdAt">{{ date(p.createdAt) }}</time>
+                  @if (p.updatedAt) {
+                    · Edited <time class="sr-only" [attr.datetime]="p.updatedAt">{{ date(p.updatedAt) }}</time>
+                  }
+                </div>
+              </div>
+              @if (p.author.id === me()) {
+                <a
+                  class="p-button p-button-sm p-button-outlined p-button-secondary story-edit"
+                  [routerLink]="['/write', p.id]"
+                >
+                  <i class="pi pi-pencil"></i> Edit
+                </a>
+              }
+            </div>
+          </header>
           @if (p.coverUrl) {
-            <img class="story-cover" [src]="p.coverUrl" alt="" />
+            <figure class="story-figure">
+              <img class="story-cover" [src]="p.coverUrl" [alt]="p.title" />
+            </figure>
           }
-          <div class="story-content" [innerHTML]="p.contentHtml ?? ''"></div>
-          <div class="post-focus-time muted">
-            {{ time(p.createdAt) }} · <b class="text">{{ count(p.viewCount) }}</b>
-            {{ p.viewCount === 1 ? 'View' : 'Views' }}
-          </div>
-          <div class="post-focus-actions">
-            <app-post [post]="p" class="actions-only" (deleted)="gone()" />
-          </div>
+          <section class="story-content" [innerHTML]="p.contentHtml ?? ''"></section>
+          <footer>
+            <p class="post-focus-time muted">
+              <time [attr.datetime]="p.createdAt">{{ time(p.createdAt) }}</time> ·
+              <b class="text">{{ count(p.viewCount) }}</b>
+              {{ p.viewCount === 1 ? 'View' : 'Views' }}
+            </p>
+            <div class="post-focus-actions">
+              <app-post [post]="p" class="actions-only" (deleted)="gone()" />
+            </div>
+          </footer>
         </article>
       } @else {
         <article class="post-focus">
-          <div class="post-focus-head">
+          <h1 class="sr-only">Post by {{ name(p.author) }}</h1>
+          <header class="post-focus-head">
             <app-avatar [user]="p.author" />
             <div class="grow">
-              <a class="post-name" [routerLink]="['/', p.author.username]">{{ name(p.author) }}</a>
+              <a class="post-name" rel="author" [routerLink]="['/', p.author.username]">{{ name(p.author) }}</a>
               <div>
                 <a class="post-handle" [routerLink]="['/', p.author.username]">&#64;{{ p.author.username }}</a>
               </div>
             </div>
-          </div>
+          </header>
           @if (p.replyToUsername && !d.ancestors.length) {
             <div class="post-replying">
               Replying to <a [routerLink]="['/', p.replyToUsername]">&#64;{{ p.replyToUsername }}</a>
             </div>
           }
-          <div class="post-focus-text"><app-rich-text [text]="p.body" /></div>
-          <div class="post-focus-time muted">
-            {{ time(p.createdAt) }} · <b class="text">{{ count(p.viewCount) }}</b>
-            {{ p.viewCount === 1 ? 'View' : 'Views' }}
-          </div>
-          <div class="post-focus-actions">
-            <app-post [post]="p" class="actions-only" (deleted)="gone()" />
-          </div>
+          <p class="post-focus-text"><app-rich-text [text]="p.body" /></p>
+          <footer>
+            <p class="post-focus-time muted">
+              <time [attr.datetime]="p.createdAt">{{ time(p.createdAt) }}</time> ·
+              <b class="text">{{ count(p.viewCount) }}</b>
+              {{ p.viewCount === 1 ? 'View' : 'Views' }}
+            </p>
+            <div class="post-focus-actions">
+              <app-post [post]="p" class="actions-only" (deleted)="gone()" />
+            </div>
+          </footer>
         </article>
       }
-      <div class="inline-composer reply-composer">
-        <app-composer [replyTo]="d.post" [compact]="true" />
-      </div>
-      <app-feed [loader]="replies()" emptyTitle="" />
+      <section aria-label="Replies">
+        @if (me()) {
+          <div class="inline-composer reply-composer">
+            <app-composer [replyTo]="d.post" [compact]="true" />
+          </div>
+        } @else {
+          <p class="signin-prompt">
+            <a class="pill-btn pill-accent" routerLink="/login" [queryParams]="{ returnUrl: here() }">Sign in</a>
+            to reply, like and follow.
+          </p>
+        }
+        <app-feed [loader]="replies()" emptyTitle="" />
+      </section>
     } @else if (missing()) {
       <div class="empty">
         <h2>Hmm…this page doesn’t exist.</h2>
@@ -128,7 +162,12 @@ export class PostDetailPage {
     return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
+  private readonly seo = inject(SeoService);
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  protected readonly here = computed(() => `/${this.username()}/status/${this.id()}`);
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.seo.clear());
     effect(() => {
       const id = this.id();
       this.detail.set(null);
@@ -136,12 +175,16 @@ export class PostDetailPage {
       this.api.post(id).subscribe({
         next: (d) => {
           this.detail.set(d);
+          this.describe(d.post);
+          if (!this.browser) return;
           window.scrollTo({ top: 0 });
-          this.api.recordView(id).subscribe({ error: () => undefined }); // History
+          if (this.auth.isLoggedIn()) this.api.recordView(id).subscribe({ error: () => undefined }); // History
         },
         error: (err: HttpErrorResponse) => {
-          if (err.status === 404) this.missing.set(true);
-          else this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+          if (err.status === 404) {
+            this.missing.set(true);
+            this.seo.notFound('Post not found');
+          } else this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
         },
       });
     });
@@ -156,7 +199,53 @@ export class PostDetailPage {
       });
   }
 
+  /** Title, description, canonical URL and schema.org data for search engines and link previews. */
+  private describe(p: Post): void {
+    const author = displayName(p.author);
+    const path = `/${p.author.username}/status/${p.id}`;
+    const authorUrl = this.seo.absolute(`/${p.author.username}`);
+    const title = p.title || `${author}: “${clip(p.body, 60)}”`;
+    this.seo.set({
+      title,
+      description: p.subtitle || p.body,
+      path,
+      image: p.coverUrl || undefined,
+      type: 'article',
+      published: p.createdAt,
+      modified: p.updatedAt,
+      author: authorUrl,
+      jsonLd: {
+        '@type': p.title ? 'BlogPosting' : 'SocialMediaPosting',
+        headline: clip(title, 110),
+        description: p.subtitle || p.body,
+        datePublished: p.createdAt,
+        ...(p.updatedAt ? { dateModified: p.updatedAt } : {}),
+        ...(p.coverUrl ? { image: this.seo.absolute(p.coverUrl) } : {}),
+        author: { '@type': 'Person', name: author, url: authorUrl },
+        mainEntityOfPage: this.seo.absolute(path),
+        ...(p.readingMinutes ? { timeRequired: `PT${p.readingMinutes}M` } : {}),
+        interactionStatistic: [
+          {
+            '@type': 'InteractionCounter',
+            interactionType: 'https://schema.org/LikeAction',
+            userInteractionCount: p.likeCount,
+          },
+          {
+            '@type': 'InteractionCounter',
+            interactionType: 'https://schema.org/CommentAction',
+            userInteractionCount: p.replyCount,
+          },
+        ],
+      },
+    });
+  }
+
   protected gone(): void {
     this.router.navigate(['/home']);
   }
+}
+
+function clip(text: string, max: number): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  return t.length <= max ? t : t.slice(0, max - 1) + '…';
 }
