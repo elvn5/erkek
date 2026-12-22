@@ -719,6 +719,23 @@
   font-weight: 800;
   border-bottom: 1px solid var(--x-border);
 }
+/* Blog feeds: the remove button sits beside the title; day headings are plain. */
+.feed-blog .feed-remove {
+  top: 34px;
+  right: 0;
+}
+.feed-blog .feed-item:has(.feed-remove) .blog-post-title {
+  padding-right: 44px;
+}
+.feed-blog .feed-day {
+  padding: 32px 0 0;
+  border-bottom: 0;
+  color: var(--x-muted);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 .feed-loading {
   display: flex;
   justify-content: center;

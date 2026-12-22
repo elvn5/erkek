@@ -100,7 +100,7 @@ import { RichText } from '../ui/rich-text';
           >
         }
       </nav>
-      <app-feed [loader]="loader()" [emptyTitle]="emptyTitle(p)" [emptyText]="emptyText(p)" />
+      <app-feed [blog]="true" [loader]="loader()" [emptyTitle]="emptyTitle(p)" [emptyText]="emptyText(p)" />
 
       <p-dialog
         [(visible)]="editing"

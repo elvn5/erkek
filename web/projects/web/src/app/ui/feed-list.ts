@@ -26,6 +26,7 @@ export type FeedLoader = (cursor: string | null) => Observable<FeedPage>;
   selector: 'app-feed',
   imports: [PostCard, BlogPost, ProgressSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.feed-blog]': 'blog()' },
   template: `
     @for (item of items(); track item.post.id + (item.repostedBy?.id ?? '')) {
       @let heading = dayHeaders() ? dayHeading(item, $index) : null;

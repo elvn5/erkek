@@ -14,6 +14,7 @@ import { PageHeader } from '../ui/page-header';
       <button actions type="button" class="pill-btn pill-danger-text" (click)="clearAll()">Clear all</button>
     </app-page-header>
     <app-feed
+      [blog]="true"
       [loader]="loader"
       [dayHeaders]="true"
       [removable]="true"

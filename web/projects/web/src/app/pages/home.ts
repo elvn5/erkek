@@ -46,7 +46,6 @@ const TAB_KEY = 'erkek.homeTab';
       </a>
     </div>
     <app-feed
-      class="blog-feed"
       [blog]="true"
       [loader]="loader()"
       [emptyTitle]="tab() === 'following' ? 'Welcome to your timeline' : 'No posts yet'"
