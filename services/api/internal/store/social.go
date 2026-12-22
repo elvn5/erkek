@@ -806,3 +806,33 @@ func (s *Store) MarkNotificationsRead(ctx context.Context, userID string) error 
 		Where("user_id = ? AND read_at IS NULL", userID).Exec(ctx)
 	return mapErr(err)
 }
+
+// ---- sitemap ----
+
+// SitemapURL is one public page for the sitemap: a path and when it last changed.
+type SitemapURL struct {
+	Path    string    `bun:"path"`
+	LastMod time.Time `bun:"last_mod"`
+}
+
+// SitemapURLs lists the public pages search engines should crawl: top-level posts (stories first,
+// newest first) and the profiles of everyone who wrote one. Replies are left out.
+func (s *Store) SitemapURLs(ctx context.Context, limit int) ([]SitemapURL, error) {
+	out := []SitemapURL{}
+	err := s.db.NewRaw(`
+		SELECT path, last_mod FROM (
+			SELECT '/' || u.username || '/status/' || p.id AS path,
+			       COALESCE(p.updated_at, p.created_at)  AS last_mod,
+			       0 AS kind, p.title <> '' AS story
+			FROM posts p JOIN users u ON u.id = p.author_id
+			WHERE p.reply_to_id IS NULL
+			UNION ALL
+			SELECT '/' || u.username, max(COALESCE(p.updated_at, p.created_at)), 1, true
+			FROM posts p JOIN users u ON u.id = p.author_id
+			WHERE p.reply_to_id IS NULL
+			GROUP BY u.username
+		) urls
+		ORDER BY kind, story DESC, last_mod DESC
+		LIMIT ?`, limit).Scan(ctx, &out)
+	return out, mapErr(err)
+}

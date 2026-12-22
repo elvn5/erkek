@@ -31,6 +31,9 @@ import { ComposeDialog } from '../ui/compose-dialog';
         <a class="pill-btn pill-outline" routerLink="/register">Create account</a>
         <a class="pill-btn pill-inverse" routerLink="/login" [queryParams]="{ returnUrl: url() }">Sign in</a>
       } @else {
+        <a class="pill-btn pill-accent topbar-write" routerLink="/write" aria-label="Write a story">
+          <i class="pi pi-pen-to-square" aria-hidden="true"></i><span class="topbar-write-label">Write</span>
+        </a>
         <a
           routerLink="/notifications"
           routerLinkActive="active"

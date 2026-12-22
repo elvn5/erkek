@@ -43,6 +43,18 @@
   text-decoration: none !important;
   transition: background-color 0.2s;
 }
+.topbar-write {
+  gap: 6px;
+  height: 36px;
+  margin-right: 4px;
+  text-decoration: none !important;
+}
+.topbar-write:hover {
+  background: var(--x-accent-hover);
+}
+.topbar-write i {
+  font-size: 14px;
+}
 .topbar-btn i {
   font-size: 20px;
 }
@@ -284,6 +296,7 @@
 /* Home reads like a blog: its search and tabs scroll away with the page. */
 .home-header .page-header {
   position: static;
+  border-bottom: 0;
   background: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -292,7 +305,7 @@
   display: none;
 }
 .home-search {
-  padding: 0 16px;
+  padding: 0 0 8px;
 }
 .tabs {
   display: flex;
@@ -1328,6 +1341,14 @@
   .topbar {
     padding: 0 12px;
   }
+  /* Phones: the Write button keeps only its icon. */
+  .topbar-write {
+    min-width: 40px;
+    padding: 0 12px;
+  }
+  .topbar-write-label {
+    display: none;
+  }
   .shell {
     padding: 2rem 0 0;
   }
@@ -1513,33 +1534,6 @@
   content: '· · ·';
   color: var(--x-muted);
   letter-spacing: 0.6em;
-}
-
-/* "Write a story…" prompt on Home */
-.write-prompt {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--x-muted);
-  text-decoration: none !important;
-}
-.write-prompt-text {
-  flex: 1;
-  font-size: 20px;
-}
-.write-prompt-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  background: var(--x-accent);
-  color: var(--x-on-accent);
-  font-weight: 700;
-  font-size: 15px;
-}
-.write-prompt:hover .write-prompt-btn {
-  background: var(--x-accent-hover);
 }
 
 /* Editor page */

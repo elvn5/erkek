@@ -103,6 +103,7 @@ func (s *Server) Router() *gin.Engine {
 	public.GET("/posts/:id/replies", s.postReplies)
 	public.GET("/users/:username", s.getProfile)
 	public.GET("/users/:username/posts", s.userPosts)
+	v1.GET("/sitemap.xml", s.sitemap)
 
 	social := v1.Group("", s.requireAuth())
 	social.GET("/feed", s.homeFeed)

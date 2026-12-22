@@ -22,7 +22,51 @@ const app = express();
 app.disable('x-powered-by');
 const angularApp = new AngularNodeAppEngine();
 
-// Hashed bundles never change; anything else (favicon, robots.txt) is revalidated.
+const apiOrigin = (process.env['API_ORIGIN'] || 'http://localhost:8080').replace(/\/+$/, '');
+const publicUrl = (process.env['PUBLIC_URL'] || '').replace(/\/+$/, '');
+
+// Stories (/<user>/status/<id>) and profiles (/<user>) are public and server-rendered; everything
+// else needs an account and has nothing for crawlers.
+const ROBOTS = `User-agent: *
+Disallow: /api/
+Disallow: /home
+Disallow: /explore
+Disallow: /notifications
+Disallow: /history
+Disallow: /settings
+Disallow: /quests
+Disallow: /write
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /*/likes
+Disallow: /*/followers
+Disallow: /*/following
+Allow: /
+`;
+
+app.get('/robots.txt', (req, res) => {
+  // The Sitemap line must be an absolute URL.
+  const origin = publicUrl || `${req.protocol}://${req.get('host')}`;
+  res.type('text/plain').set('Cache-Control', 'public, max-age=3600');
+  res.send(`${ROBOTS}\nSitemap: ${origin}/sitemap.xml\n`);
+});
+
+// The API builds the sitemap from the database (posts and their authors' profiles).
+app.get('/sitemap.xml', async (_req, res, next) => {
+  try {
+    const upstream = await fetch(`${apiOrigin}/api/v1/sitemap.xml`);
+    res.status(upstream.status).type('application/xml');
+    res.set('Cache-Control', upstream.headers.get('cache-control') ?? 'no-cache');
+    res.send(Buffer.from(await upstream.arrayBuffer()));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Hashed bundles never change; anything else (favicon) is revalidated.
 app.use(
   express.static(browserDistFolder, {
     index: false,

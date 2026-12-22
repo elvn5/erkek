@@ -2,7 +2,9 @@ package httpapi
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 
 	"erkek/api/internal/store"
@@ -264,4 +266,41 @@ func TestPublicReads(t *testing.T) {
 	h.call("GET", "/api/v1/feed", "", nil, http.StatusUnauthorized, nil)
 	h.call("GET", "/api/v1/users/alice/followers", "", nil, http.StatusUnauthorized, nil)
 	h.call("PUT", "/api/v1/posts/"+post.ID+"/like", "", nil, http.StatusUnauthorized, nil)
+}
+
+func TestSitemap(t *testing.T) {
+	h := newHarness(t)
+	alice := h.register("alice@example.com", "alice")
+	h.register("bob@example.com", "bob") // no posts: not listed
+	var story, short store.Post
+	h.call("POST", "/api/v1/posts", alice.AccessToken, map[string]any{"title": "A story", "contentHtml": "<p>Hello there</p>"}, http.StatusCreated, &story)
+	h.call("POST", "/api/v1/posts", alice.AccessToken, map[string]any{"body": "short"}, http.StatusCreated, &short)
+	var reply store.Post
+	h.call("POST", "/api/v1/posts", alice.AccessToken, map[string]any{"body": "a reply", "replyToId": short.ID}, http.StatusCreated, &reply)
+
+	req := httptest.NewRequest("GET", "/api/v1/sitemap.xml", nil)
+	w := httptest.NewRecorder()
+	h.router.ServeHTTP(w, req)
+	if w.Code != http.StatusOK || !strings.HasPrefix(w.Header().Get("Content-Type"), "application/xml") {
+		t.Fatalf("sitemap: %d %s", w.Code, w.Header().Get("Content-Type"))
+	}
+	body := w.Body.String()
+	for _, want := range []string{
+		"<loc>https://example.test/alice/status/" + story.ID + "</loc>",
+		"<loc>https://example.test/alice/status/" + short.ID + "</loc>",
+		"<loc>https://example.test/alice</loc>",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("sitemap lacks %s:\n%s", want, body)
+		}
+	}
+	for _, unwanted := range []string{reply.ID, "/bob<"} {
+		if strings.Contains(body, unwanted) {
+			t.Errorf("sitemap should not list %s:\n%s", unwanted, body)
+		}
+	}
+	// Stories come before short posts.
+	if strings.Index(body, story.ID) > strings.Index(body, short.ID) {
+		t.Errorf("story should be listed first:\n%s", body)
+	}
 }

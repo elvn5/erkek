@@ -1,18 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService, HomeTab, SocialApi } from '@erkek/shared';
+import { Router } from '@angular/router';
+import { SocialApi } from '@erkek/shared';
 import { ComposeService } from '../core/compose.service';
-import { Avatar } from '../ui/avatar';
 import { FeedList, FeedLoader } from '../ui/feed-list';
 import { PageHeader } from '../ui/page-header';
 
-const TAB_KEY = 'erkek.homeTab';
-
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, RouterLink, PageHeader, Avatar, FeedList],
+  imports: [FormsModule, PageHeader, FeedList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header class="home-header">
@@ -27,53 +24,22 @@ const TAB_KEY = 'erkek.homeTab';
           }
         </form>
       </div>
-      <nav class="tabs" role="tablist">
-        <button type="button" role="tab" [class.active]="tab() === 'for_you'" (click)="select('for_you')">
-          <span>For you</span>
-        </button>
-        <button type="button" role="tab" [class.active]="tab() === 'following'" (click)="select('following')">
-          <span>Following</span>
-        </button>
-      </nav>
     </app-page-header>
-    <div class="inline-composer">
-      <a class="write-prompt" routerLink="/write">
-        @if (auth.user(); as me) {
-          <app-avatar [user]="me" [link]="false" />
-        }
-        <span class="write-prompt-text">Write a story…</span>
-        <span class="write-prompt-btn"><i class="pi pi-pen-to-square"></i> Write</span>
-      </a>
-    </div>
-    <app-feed
-      [blog]="true"
-      [loader]="loader()"
-      [emptyTitle]="tab() === 'following' ? 'Welcome to your timeline' : 'No posts yet'"
-      [emptyText]="
-        tab() === 'following'
-          ? 'Posts from you and the accounts you follow show up here. Find people in Explore.'
-          : 'Be the first: write a story.'
-      "
-    />
+    <h1 class="sr-only">Stories</h1>
+    <app-feed [blog]="true" [loader]="loader" emptyTitle="No posts yet" emptyText="Be the first: write a story." />
   `,
 })
 export class HomePage {
   private readonly api = inject(SocialApi);
   private readonly router = inject(Router);
-  protected readonly auth = inject(AuthService);
   /** Search box text; submitting opens Explore with the results. */
   protected query = '';
-  protected readonly tab = signal<HomeTab>(
-    (localStorage.getItem(TAB_KEY) as HomeTab | null) === 'following' ? 'following' : 'for_you',
-  );
-  protected readonly loader = computed<FeedLoader>(() => {
-    const tab = this.tab();
-    return (cursor) => this.api.feed(tab, cursor);
-  });
+  /** Every story, newest first. */
+  protected readonly loader: FeedLoader = (cursor) => this.api.feed('for_you', cursor);
   private readonly feed = viewChild.required(FeedList);
 
   constructor() {
-    // New top-level posts appear at the top of both timelines.
+    // New top-level posts appear at the top.
     inject(ComposeService)
       .posted.pipe(takeUntilDestroyed())
       .subscribe((p) => {
@@ -84,14 +50,5 @@ export class HomePage {
   protected search(): void {
     const q = this.query.trim();
     if (q) this.router.navigate(['/explore'], { queryParams: { q } });
-  }
-
-  protected select(tab: HomeTab): void {
-    if (tab === this.tab()) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    localStorage.setItem(TAB_KEY, tab);
-    this.tab.set(tab);
   }
 }
