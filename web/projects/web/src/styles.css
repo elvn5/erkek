@@ -1341,6 +1341,9 @@
   .topbar {
     padding: 0 12px;
   }
+  .home-search {
+    padding: 0 16px 8px;
+  }
   /* Phones: the Write button keeps only its icon. */
   .topbar-write {
     min-width: 40px;
