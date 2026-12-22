@@ -278,7 +278,7 @@ func TestSitemap(t *testing.T) {
 	var reply store.Post
 	h.call("POST", "/api/v1/posts", alice.AccessToken, map[string]any{"body": "a reply", "replyToId": short.ID}, http.StatusCreated, &reply)
 
-	req := httptest.NewRequest("GET", "/api/v1/sitemap.xml", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/sitemap.xml", nil)
 	w := httptest.NewRecorder()
 	h.router.ServeHTTP(w, req)
 	if w.Code != http.StatusOK || !strings.HasPrefix(w.Header().Get("Content-Type"), "application/xml") {
