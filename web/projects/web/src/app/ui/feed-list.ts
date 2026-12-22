@@ -16,6 +16,7 @@ import { FeedItem, FeedPage, Post, apiError } from '@erkek/shared';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Observable, Subscription } from 'rxjs';
 import { dayLabel } from '../core/format';
+import { BlogPost } from './blog-post';
 import { PostCard } from './post-card';
 
 export type FeedLoader = (cursor: string | null) => Observable<FeedPage>;
@@ -23,7 +24,7 @@ export type FeedLoader = (cursor: string | null) => Observable<FeedPage>;
 /** Infinite timeline: loads pages from `loader` as the user scrolls to the end. */
 @Component({
   selector: 'app-feed',
-  imports: [PostCard, ProgressSpinner],
+  imports: [PostCard, BlogPost, ProgressSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (item of items(); track item.post.id + (item.repostedBy?.id ?? '')) {
@@ -32,7 +33,11 @@ export type FeedLoader = (cursor: string | null) => Observable<FeedPage>;
         <h3 class="feed-day">{{ heading }}</h3>
       }
       <div class="feed-item">
-        <app-post [post]="item.post" [repostedBy]="item.repostedBy" (deleted)="drop($event)" />
+        @if (blog()) {
+          <app-blog-post [post]="item.post" [repostedBy]="item.repostedBy" />
+        } @else {
+          <app-post [post]="item.post" [repostedBy]="item.repostedBy" (deleted)="drop($event)" />
+        }
         @if (removable()) {
           <button
             type="button"
@@ -68,6 +73,8 @@ export class FeedList {
   readonly emptyText = input('');
   readonly dayHeaders = input(false);
   readonly removable = input(false);
+  /** Blog layout: title, author and date, image, excerpt, Details. */
+  readonly blog = input(false);
   readonly remove = output<FeedItem>();
 
   readonly items = signal<FeedItem[]>([]);

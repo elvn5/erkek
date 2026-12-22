@@ -19,6 +19,11 @@ export function fullTime(iso: string): string {
   return `${time} · ${MONTHS[t.getMonth()]} ${t.getDate()}, ${t.getFullYear()}`;
 }
 
+/** Blog date: "December 21, 2026". */
+export function longDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
 /** "Joined December 2026". */
 export function joined(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
