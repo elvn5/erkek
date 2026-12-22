@@ -87,6 +87,8 @@ services:
       API_ORIGIN: http://api:8080
       PUBLIC_URL: https://${DOMAIN}
       NG_ALLOWED_HOSTS: ${DOMAIN}
+      # Caddy always sends these; any untrusted one makes Angular fall back to client rendering.
+      NG_TRUST_PROXY_HEADERS: x-forwarded-host,x-forwarded-proto,x-forwarded-for
 
   admin:
     image: ${REGISTRY:-erkek}/admin:${IMAGE_TAG:-local}

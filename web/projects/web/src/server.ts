@@ -13,7 +13,8 @@ import { join } from 'node:path';
  * /api/* to the API directly, so this server only sees page and asset requests.
  *
  * Environment: PORT (4000), API_ORIGIN (API base for server-side requests), PUBLIC_URL (canonical
- * origin), NG_ALLOWED_HOSTS (Host headers allowed to render; others fall back to client rendering).
+ * origin), NG_ALLOWED_HOSTS (Host headers allowed to render; others fall back to client rendering),
+ * NG_TRUST_PROXY_HEADERS (X-Forwarded-* headers set by Caddy; an untrusted one also forces client rendering).
  */
 const browserDistFolder = join(import.meta.dirname, '../browser');
 

@@ -66,7 +66,7 @@ npx ng serve web      # http://localhost:4200
 npx ng serve admin    # http://localhost:4300
 ```
 
-Сайт рендерится на сервере (Angular SSR) только для публичных страниц — истории (`/<user>/status/<id>`) и профили (`/<user>`, `/<user>/with_replies`): их видят поисковики, со своими title, description, Open Graph и JSON-LD. Всё, что требует входа, рендерится в браузере (`projects/web/src/app/app.routes.server.ts`). В контейнере `web` работает Node на :4000; переменные: `API_ORIGIN` (куда сервер ходит за API), `PUBLIC_URL` (адрес для canonical-ссылок), `NG_ALLOWED_HOSTS` (разрешённые Host).
+Сайт рендерится на сервере (Angular SSR) только для публичных страниц — истории (`/<user>/status/<id>`) и профили (`/<user>`, `/<user>/with_replies`): их видят поисковики, со своими title, description, Open Graph и JSON-LD. Всё, что требует входа, рендерится в браузере (`projects/web/src/app/app.routes.server.ts`). В контейнере `web` работает Node на :4000; переменные: `API_ORIGIN` (куда сервер ходит за API), `PUBLIC_URL` (адрес для canonical-ссылок), `NG_ALLOWED_HOSTS` (разрешённые Host), `NG_TRUST_PROXY_HEADERS` (заголовки `X-Forwarded-*` от Caddy: если хоть один не доверен, Angular отдаёт страницу без SSR).
 
 Тесты:
 
