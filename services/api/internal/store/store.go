@@ -104,16 +104,21 @@ func ValidateUsername(u string) error {
 }
 
 func (s *Store) CreateUser(ctx context.Context, email, name, username, passwordHash, role string) (User, error) {
-	email = NormalizeEmail(email)
-	if username == "" {
+	return s.InsertUser(ctx, User{Email: email, Name: name, Username: username, PasswordHash: passwordHash, Role: role})
+}
+
+// InsertUser stores a new account, deriving a free handle from the email when Username is empty.
+func (s *Store) InsertUser(ctx context.Context, u User) (User, error) {
+	u.Email = NormalizeEmail(u.Email)
+	u.Name = strings.TrimSpace(u.Name)
+	if u.Username == "" {
 		var err error
-		if username, err = s.freeUsername(ctx, email); err != nil {
+		if u.Username, err = s.freeUsername(ctx, u.Email); err != nil {
 			return User{}, err
 		}
-	} else if err := ValidateUsername(username); err != nil {
+	} else if err := ValidateUsername(u.Username); err != nil {
 		return User{}, err
 	}
-	u := User{Email: email, Name: strings.TrimSpace(name), Username: username, PasswordHash: passwordHash, Role: role}
 	_, err := s.db.NewInsert().Model(&u).Returning("*").Exec(ctx)
 	return u, mapErr(err)
 }

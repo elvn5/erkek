@@ -1,89 +1,98 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
-import { API_BASE, AdminColumn, AdminTable, Row, RowsPage, Stats } from '@erkek/shared';
+import { Injectable, inject } from '@angular/core';
+import {
+  API_BASE,
+  AdminCreatePostRequest,
+  AdminCreateUserRequest,
+  AdminDashboard,
+  AdminPostPage,
+  AdminUpdatePostRequest,
+  AdminUpdateUserRequest,
+  AdminUser,
+  AdminUserPage,
+  AdminUserQuest,
+  Post,
+} from '@erkek/shared';
+import { Observable } from 'rxjs';
 
-export interface RowsQuery {
+export type PostKind = 'all' | 'story' | 'short' | 'reply';
+
+export interface PageQuery {
+  q: string;
   page: number;
   limit: number;
-  sort?: string;
-  order?: 'asc' | 'desc';
-  q?: string;
 }
 
+/** Typed client for /api/v1/admin. */
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${inject(API_BASE)}/admin`;
 
-  /** Cached table list for the sidebar. */
-  readonly tables = signal<AdminTable[]>([]);
-
-  loadTables(): Observable<AdminTable[]> {
-    return this.http.get<AdminTable[]>(`${this.base}/tables`).pipe(tap((t) => this.tables.set(t)));
+  dashboard(): Observable<AdminDashboard> {
+    return this.http.get<AdminDashboard>(`${this.base}/dashboard`);
   }
 
-  stats(): Observable<Stats> {
-    return this.http.get<Stats>(`${this.base}/stats`);
+  // ---- users ----
+  users(query: PageQuery): Observable<AdminUserPage> {
+    return this.http.get<AdminUserPage>(`${this.base}/users`, { params: pageParams(query) });
+  }
+  user(id: string): Observable<AdminUser> {
+    return this.http.get<AdminUser>(this.userUrl(id));
+  }
+  createUser(user: AdminCreateUserRequest): Observable<AdminUser> {
+    return this.http.post<AdminUser>(`${this.base}/users`, user);
+  }
+  /** Changes only the fields present in the patch. */
+  updateUser(id: string, patch: AdminUpdateUserRequest): Observable<AdminUser> {
+    return this.http.patch<AdminUser>(this.userUrl(id), patch);
+  }
+  deleteUser(id: string): Observable<void> {
+    return this.http.delete<void>(this.userUrl(id));
   }
 
-  table(name: string): Observable<AdminTable> {
-    return this.http.get<AdminTable>(`${this.base}/tables/${encodeURIComponent(name)}`);
+  // ---- quest progress ----
+  /** Every quest in path order; `started` tells whether the user has progress on it. */
+  progress(userId: string): Observable<AdminUserQuest[]> {
+    return this.http.get<AdminUserQuest[]>(`${this.userUrl(userId)}/progress`);
+  }
+  /** Creates or replaces the progress; reaching the target finishes the quest. */
+  setProgress(userId: string, questId: string, progress: number): Observable<AdminUserQuest[]> {
+    return this.http.put<AdminUserQuest[]>(this.progressUrl(userId, questId), { progress });
+  }
+  deleteProgress(userId: string, questId: string): Observable<void> {
+    return this.http.delete<void>(this.progressUrl(userId, questId));
   }
 
-  rows(table: string, q: RowsQuery): Observable<RowsPage> {
-    let params = new HttpParams().set('page', q.page).set('limit', q.limit);
-    if (q.sort) params = params.set('sort', q.sort).set('order', q.order ?? 'asc');
-    if (q.q) params = params.set('q', q.q);
-    return this.http.get<RowsPage>(`${this.base}/tables/${encodeURIComponent(table)}/rows`, { params });
+  // ---- posts ----
+  posts(query: PageQuery & { kind: PostKind }): Observable<AdminPostPage> {
+    return this.http.get<AdminPostPage>(`${this.base}/posts`, { params: pageParams(query).set('kind', query.kind) });
+  }
+  post(id: string): Observable<Post> {
+    return this.http.get<Post>(this.postUrl(id));
+  }
+  createPost(post: AdminCreatePostRequest): Observable<Post> {
+    return this.http.post<Post>(`${this.base}/posts`, post);
+  }
+  updatePost(id: string, post: AdminUpdatePostRequest): Observable<Post> {
+    return this.http.patch<Post>(this.postUrl(id), post);
+  }
+  deletePost(id: string): Observable<void> {
+    return this.http.delete<void>(this.postUrl(id));
   }
 
-  insert(table: string, values: Row): Observable<Row> {
-    return this.http.post<Row>(`${this.base}/tables/${encodeURIComponent(table)}/rows`, values);
+  private userUrl(id: string): string {
+    return `${this.base}/users/${encodeURIComponent(id)}`;
   }
-
-  update(table: string, id: string, values: Row): Observable<Row> {
-    return this.http.patch<Row>(
-      `${this.base}/tables/${encodeURIComponent(table)}/rows/${encodeURIComponent(id)}`,
-      values,
-    );
+  private progressUrl(userId: string, questId: string): string {
+    return `${this.userUrl(userId)}/progress/${encodeURIComponent(questId)}`;
   }
-
-  delete(table: string, id: string): Observable<void> {
-    return this.http.delete<void>(`${this.base}/tables/${encodeURIComponent(table)}/rows/${encodeURIComponent(id)}`);
-  }
-
-  notifyUser(userId: string, text: string): Observable<void> {
-    return this.http.post<void>(`${this.base}/users/${encodeURIComponent(userId)}/notify`, { text });
+  private postUrl(id: string): string {
+    return `${this.base}/posts/${encodeURIComponent(id)}`;
   }
 }
 
-/** Renders a cell value for the grid. */
-export function formatCell(v: unknown): string {
-  if (v === null || v === undefined) return 'NULL';
-  if (typeof v === 'object') return JSON.stringify(v);
-  return String(v);
-}
-
-export type InputKind = 'checkbox' | 'number' | 'datetime' | 'json' | 'enum' | 'textarea' | 'text';
-
-export function inputKind(c: AdminColumn): InputKind {
-  if (c.enumValues?.length) return 'enum';
-  const t = c.type.toLowerCase();
-  if (t === 'boolean') return 'checkbox';
-  if (/^(smallint|integer|bigint|numeric|real|double precision)/.test(t)) return 'number';
-  if (t.startsWith('timestamp') || t === 'date') return 'datetime';
-  if (t === 'json' || t === 'jsonb' || t.endsWith('[]')) return 'json';
-  if (t === 'text') return 'textarea';
-  return 'text';
-}
-
-/** Converts form strings into JSON values the API casts with ::text::<type>. */
-export function toApiValue(c: AdminColumn, raw: unknown): unknown {
-  if (raw === null || raw === undefined) return null;
-  const kind = inputKind(c);
-  if (kind === 'checkbox') return Boolean(raw);
-  const s = String(raw);
-  if (s === '' && c.nullable) return null;
-  return s;
+function pageParams(query: PageQuery): HttpParams {
+  const params = new HttpParams().set('page', query.page).set('limit', query.limit);
+  return query.q ? params.set('q', query.q) : params;
 }

@@ -856,6 +856,165 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Totals, daily activity and quest completion */
+        get: operations["adminDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search users, newest first */
+        get: operations["adminListUsers"];
+        put?: never;
+        /**
+         * Create a user
+         * @description No confirmation email is sent.
+         */
+        post: operations["adminCreateUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** Get a user */
+        get: operations["adminGetUser"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a user with their posts and progress
+         * @description Your own account and ADMIN_EMAIL can't be deleted.
+         */
+        delete: operations["adminDeleteUser"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a user
+         * @description A new password signs the user out everywhere. The role and email of your own account and of ADMIN_EMAIL can't be changed.
+         */
+        patch: operations["adminUpdateUser"];
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** A user's quest progress */
+        get: operations["adminUserProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/progress/{questId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                questId: components["parameters"]["QuestId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Create or replace progress on a quest
+         * @description The quest is finished when progress reaches its target.
+         */
+        put: operations["adminSetProgress"];
+        post?: never;
+        /**
+         * Delete progress on a quest
+         * @description The quest becomes not started again.
+         */
+        delete: operations["adminDeleteProgress"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search posts, newest first */
+        get: operations["adminListPosts"];
+        put?: never;
+        /**
+         * Publish a story or a short post as a user
+         * @description Story HTML is cleaned and mentioned users are notified, as in createPost.
+         */
+        post: operations["adminCreatePost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** Get a post with its story HTML */
+        get: operations["adminGetPost"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete anyone's post
+         * @description Replies to it are kept.
+         */
+        delete: operations["adminDeletePost"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit anyone's post
+         * @description Send the story fields for a story and body for a short post or reply; the kind of a post never changes.
+         */
+        patch: operations["adminUpdatePost"];
+        trace?: never;
+    };
     "/api/v1/admin/tables": {
         parameters: {
             query?: never;
@@ -1194,7 +1353,7 @@ export interface components {
             readingMinutes: number;
             /**
              * Format: date-time
-             * @description Set once a story is edited
+             * @description Set once the post is edited
              */
             updatedAt: string | null;
             /** @description Cleaned story HTML; only in getPost, createPost and updatePost */
@@ -1279,6 +1438,121 @@ export interface components {
             activeSessions: number;
             databaseSizeMiB: number;
         };
+        AdminDashboard: {
+            totals: {
+                users: number;
+                verifiedUsers: number;
+                newUsers7Days: number;
+                /** @description Users with a session used in the last 7 days */
+                activeUsers7Days: number;
+                stories: number;
+                shortPosts: number;
+                replies: number;
+                newPosts7Days: number;
+                likes: number;
+                questsCompleted: number;
+            };
+            /** @description The last 14 UTC days, oldest first */
+            daily: {
+                /** Format: date */
+                date: string;
+                users: number;
+                posts: number;
+            }[];
+            quests: {
+                /** Format: uuid */
+                id: string;
+                position: number;
+                title: string;
+                /** @description Users with progress on the quest */
+                started: number;
+                completed: number;
+            }[];
+        };
+        AdminUser: components["schemas"]["User"] & {
+            /** @description Replies included */
+            postsCount: number;
+            questsCompleted: number;
+            /** Format: date-time */
+            lastActiveAt: string | null;
+        };
+        AdminUserPage: {
+            items: components["schemas"]["AdminUser"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        AdminCreateUserRequest: {
+            /** Format: email */
+            email: string;
+            name?: string;
+            /** @description Derived from the email when omitted */
+            username?: string;
+            bio?: string;
+            location?: string;
+            /** @description http(s) link; https:// is added when missing */
+            website?: string;
+            /** @enum {string} */
+            role?: "user" | "admin";
+            emailVerified?: boolean;
+            password: string;
+        };
+        /** @description Only the fields present are changed. */
+        AdminUpdateUserRequest: {
+            /** Format: email */
+            email?: string;
+            name?: string;
+            username?: string;
+            bio?: string;
+            location?: string;
+            /** @description http(s) link; https:// is added when missing */
+            website?: string;
+            /** @enum {string} */
+            role?: "user" | "admin";
+            emailVerified?: boolean;
+            password?: string;
+        };
+        AdminUserQuest: {
+            /** Format: uuid */
+            questId: string;
+            position: number;
+            title: string;
+            target: number;
+            /** @description False when the user has no progress on the quest */
+            started: boolean;
+            progress: number;
+            /** Format: date-time */
+            startedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+        };
+        AdminProgressRequest: {
+            /** @description At most the target of the quest */
+            progress: number;
+        };
+        AdminPostPage: {
+            items: components["schemas"]["Post"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        /** @description A story (title, contentHtml, optional subtitle and coverUrl) or a short post (body). */
+        AdminCreatePostRequest: {
+            /** Format: uuid */
+            authorId: string;
+            title?: string;
+            subtitle?: string;
+            coverUrl?: string;
+            contentHtml?: string;
+            body?: string;
+        };
+        AdminUpdatePostRequest: {
+            title?: string;
+            subtitle?: string;
+            coverUrl?: string;
+            contentHtml?: string;
+            body?: string;
+        };
         AdminColumn: {
             name: string;
             /** @description Postgres type as format_type() prints it */
@@ -1348,6 +1622,7 @@ export interface components {
     };
     parameters: {
         Id: string;
+        QuestId: string;
         PostId: string;
         Username: string;
         /** @description `nextCursor` of the previous page */
@@ -2669,6 +2944,377 @@ export interface operations {
             };
             401: components["responses"]["Error"];
             403: components["responses"]["Error"];
+        };
+    };
+    adminDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dashboard */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDashboard"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+        };
+    };
+    adminListUsers: {
+        parameters: {
+            query?: {
+                /** @description Substring of the email, name, username or Telegram username */
+                q?: string;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page of users */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserPage"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+        };
+    };
+    adminCreateUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCreateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description Created user */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+        };
+    };
+    adminGetUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description User */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    adminDeleteUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    adminUpdateUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUpdateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+        };
+    };
+    adminUserProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every quest in path order with the user's progress */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserQuest"][];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    adminSetProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                questId: components["parameters"]["QuestId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminProgressRequest"];
+            };
+        };
+        responses: {
+            /** @description Every quest in path order with the user's progress */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserQuest"][];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    adminDeleteProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                questId: components["parameters"]["QuestId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    adminListPosts: {
+        parameters: {
+            query?: {
+                /** @description Substring of the text, title or author */
+                q?: string;
+                kind?: "all" | "story" | "short" | "reply";
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page of posts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPostPage"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+        };
+    };
+    adminCreatePost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCreatePostRequest"];
+            };
+        };
+        responses: {
+            /** @description Created post */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+        };
+    };
+    adminGetPost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Post */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    adminDeletePost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    adminUpdatePost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUpdatePostRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated post */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Post"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
     adminTables: {

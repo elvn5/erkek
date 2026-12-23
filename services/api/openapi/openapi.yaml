@@ -887,6 +887,242 @@ paths:
               schema: { $ref: "#/components/schemas/Stats" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+  /api/v1/admin/dashboard:
+    get:
+      tags: [admin]
+      operationId: adminDashboard
+      summary: Totals, daily activity and quest completion
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminDashboard" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/admin/users:
+    get:
+      tags: [admin]
+      operationId: adminListUsers
+      summary: Search users, newest first
+      parameters:
+        - { name: q, in: query, description: "Substring of the email, name, username or Telegram username", schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        "200":
+          description: Page of users
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUserPage" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [admin]
+      operationId: adminCreateUser
+      summary: Create a user
+      description: No confirmation email is sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminCreateUserRequest" }
+      responses:
+        "201":
+          description: Created user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/admin/users/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      tags: [admin]
+      operationId: adminGetUser
+      summary: Get a user
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [admin]
+      operationId: adminUpdateUser
+      summary: Update a user
+      description: A new password signs the user out everywhere. The role and email of your own account and of ADMIN_EMAIL can't be changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminUpdateUserRequest" }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [admin]
+      operationId: adminDeleteUser
+      summary: Delete a user with their posts and progress
+      description: Your own account and ADMIN_EMAIL can't be deleted.
+      responses:
+        "204": { description: Deleted }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/admin/users/{id}/progress:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      tags: [admin]
+      operationId: adminUserProgress
+      summary: A user's quest progress
+      responses:
+        "200":
+          description: Every quest in path order with the user's progress
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminUserQuest" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/admin/users/{id}/progress/{questId}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+      - { $ref: "#/components/parameters/QuestId" }
+    put:
+      tags: [admin]
+      operationId: adminSetProgress
+      summary: Create or replace progress on a quest
+      description: The quest is finished when progress reaches its target.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminProgressRequest" }
+      responses:
+        "200":
+          description: Every quest in path order with the user's progress
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminUserQuest" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [admin]
+      operationId: adminDeleteProgress
+      summary: Delete progress on a quest
+      description: The quest becomes not started again.
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/admin/posts:
+    get:
+      tags: [admin]
+      operationId: adminListPosts
+      summary: Search posts, newest first
+      parameters:
+        - { name: q, in: query, description: "Substring of the text, title or author", schema: { type: string } }
+        - { name: kind, in: query, schema: { type: string, enum: [all, story, short, reply], default: all } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        "200":
+          description: Page of posts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminPostPage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [admin]
+      operationId: adminCreatePost
+      summary: Publish a story or a short post as a user
+      description: Story HTML is cleaned and mentioned users are notified, as in createPost.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminCreatePostRequest" }
+      responses:
+        "201":
+          description: Created post
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Post" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/admin/posts/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      tags: [admin]
+      operationId: adminGetPost
+      summary: Get a post with its story HTML
+      responses:
+        "200":
+          description: Post
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Post" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [admin]
+      operationId: adminUpdatePost
+      summary: Edit anyone's post
+      description: Send the story fields for a story and body for a short post or reply; the kind of a post never changes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminUpdatePostRequest" }
+      responses:
+        "200":
+          description: Updated post
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Post" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [admin]
+      operationId: adminDeletePost
+      summary: Delete anyone's post
+      description: Replies to it are kept.
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/v1/admin/tables:
     get:
       tags: [admin]
@@ -1096,6 +1332,11 @@ components:
       in: path
       required: true
       schema: { type: string }
+    QuestId:
+      name: questId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     PostId:
       name: postId
       in: path
@@ -1352,7 +1593,7 @@ components:
         subtitle: { type: string }
         coverUrl: { type: string, description: "Cover image path, or empty" }
         readingMinutes: { type: integer, description: "Estimated reading time of a story; 0 otherwise" }
-        updatedAt: { type: [string, "null"], format: date-time, description: "Set once a story is edited" }
+        updatedAt: { type: [string, "null"], format: date-time, description: "Set once the post is edited" }
         contentHtml: { type: string, description: "Cleaned story HTML; only in getPost, createPost and updatePost" }
         author: { $ref: "#/components/schemas/UserRef" }
         replyToId: { type: [string, "null"], format: uuid }
@@ -1450,6 +1691,137 @@ components:
         usersLast7Days: { type: integer }
         activeSessions: { type: integer }
         databaseSizeMiB: { type: integer }
+
+    AdminDashboard:
+      type: object
+      required: [totals, daily, quests]
+      properties:
+        totals:
+          type: object
+          required: [users, verifiedUsers, newUsers7Days, activeUsers7Days, stories, shortPosts, replies, newPosts7Days, likes, questsCompleted]
+          properties:
+            users: { type: integer }
+            verifiedUsers: { type: integer }
+            newUsers7Days: { type: integer }
+            activeUsers7Days: { type: integer, description: Users with a session used in the last 7 days }
+            stories: { type: integer }
+            shortPosts: { type: integer }
+            replies: { type: integer }
+            newPosts7Days: { type: integer }
+            likes: { type: integer }
+            questsCompleted: { type: integer }
+        daily:
+          type: array
+          description: The last 14 UTC days, oldest first
+          items:
+            type: object
+            required: [date, users, posts]
+            properties:
+              date: { type: string, format: date }
+              users: { type: integer }
+              posts: { type: integer }
+        quests:
+          type: array
+          items:
+            type: object
+            required: [id, position, title, started, completed]
+            properties:
+              id: { type: string, format: uuid }
+              position: { type: integer }
+              title: { type: string }
+              started: { type: integer, description: Users with progress on the quest }
+              completed: { type: integer }
+    AdminUser:
+      allOf:
+        - $ref: "#/components/schemas/User"
+        - type: object
+          required: [postsCount, questsCompleted, lastActiveAt]
+          properties:
+            postsCount: { type: integer, description: Replies included }
+            questsCompleted: { type: integer }
+            lastActiveAt: { type: [string, "null"], format: date-time }
+    AdminUserPage:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminUser" }
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+    AdminCreateUserRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        name: { type: string, maxLength: 100 }
+        username: { type: string, pattern: "^[A-Za-z0-9_]{3,15}$", description: Derived from the email when omitted }
+        bio: { type: string, maxLength: 160 }
+        location: { type: string, maxLength: 30 }
+        website: { type: string, maxLength: 100, description: "http(s) link; https:// is added when missing" }
+        role: { type: string, enum: [user, admin] }
+        emailVerified: { type: boolean }
+        password: { type: string, minLength: 8, maxLength: 72 }
+    AdminUpdateUserRequest:
+      type: object
+      description: Only the fields present are changed.
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        name: { type: string, maxLength: 100 }
+        username: { type: string, pattern: "^[A-Za-z0-9_]{3,15}$" }
+        bio: { type: string, maxLength: 160 }
+        location: { type: string, maxLength: 30 }
+        website: { type: string, maxLength: 100, description: "http(s) link; https:// is added when missing" }
+        role: { type: string, enum: [user, admin] }
+        emailVerified: { type: boolean }
+        password: { type: string, minLength: 8, maxLength: 72 }
+    AdminUserQuest:
+      type: object
+      required: [questId, position, title, target, started, progress, startedAt, completedAt]
+      properties:
+        questId: { type: string, format: uuid }
+        position: { type: integer }
+        title: { type: string }
+        target: { type: integer }
+        started: { type: boolean, description: False when the user has no progress on the quest }
+        progress: { type: integer }
+        startedAt: { type: [string, "null"], format: date-time }
+        completedAt: { type: [string, "null"], format: date-time }
+    AdminProgressRequest:
+      type: object
+      required: [progress]
+      properties:
+        progress: { type: integer, minimum: 0, description: At most the target of the quest }
+    AdminPostPage:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Post" }
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+    AdminCreatePostRequest:
+      type: object
+      description: A story (title, contentHtml, optional subtitle and coverUrl) or a short post (body).
+      required: [authorId]
+      properties:
+        authorId: { type: string, format: uuid }
+        title: { type: string, maxLength: 150 }
+        subtitle: { type: string, maxLength: 200 }
+        coverUrl: { type: string }
+        contentHtml: { type: string }
+        body: { type: string, maxLength: 280 }
+    AdminUpdatePostRequest:
+      type: object
+      properties:
+        title: { type: string, maxLength: 150 }
+        subtitle: { type: string, maxLength: 200 }
+        coverUrl: { type: string }
+        contentHtml: { type: string }
+        body: { type: string, maxLength: 280 }
 
     AdminColumn:
       type: object

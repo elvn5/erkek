@@ -20,9 +20,9 @@
 
 | Путь | Что это |
 |---|---|
-| `services/api` | REST API на Go + gin: авторизация (JWT), регистрация, подтверждение email, сброс пароля, статьи в стиле Medium (HTML чистится на сервере, картинки загружаются в том `uploads`), заметки, универсальный admin API для таблиц БД, внутренние эндпоинты для бота. Миграции встроены (`internal/db/migrations`). |
+| `services/api` | REST API на Go + gin: авторизация (JWT), регистрация, подтверждение email, сброс пароля, статьи в стиле Medium (HTML чистится на сервере, картинки загружаются в том `uploads`), заметки, admin API (дашборд, пользователи и их прогресс, посты), внутренние эндпоинты для бота. Миграции встроены (`internal/db/migrations`). |
 | `services/bot` | Telegram-бот на Go без внешних зависимостей: привязка аккаунта (`/start <код>`), `/me`, `/unlink`, `/stats` (для админов). HTTP `POST /notify` — API шлёт через него уведомления. |
-| `web/` | Angular workspace: `projects/web` (сайт: Home, Explore, Notifications, History, Profile, Settings), `projects/admin` (админ-панель на компонентах PrimeNG: таблицы, диалоги, меню, тосты), `projects/shared` (общие модели, API-клиенты, auth-сервис, interceptor, guards, тема). UI-кит — PrimeNG с собственным пресетом (`shared/src/theme.ts`): цвета берутся из CSS-переменных `shared/styles/base.css` (темы Default / Dim / Lights out и шесть акцентных цветов, переключаются в Settings → Display). |
+| `web/` | Angular workspace: `projects/web` (сайт: Home, Explore, Notifications, History, Profile, Settings), `projects/admin` (админ-панель: Dashboard, Users, Posts), `projects/shared` (общие модели, API-клиенты, auth-сервис, interceptor, guards, тема). UI-кит — PrimeNG с собственным пресетом (`shared/src/theme.ts`): цвета берутся из CSS-переменных `shared/styles/base.css` (темы Default / Dim / Lights out и шесть акцентных цветов, переключаются в Settings → Display). |
 | `mobile/` | Kotlin Multiplatform + Compose Multiplatform: `composeApp` (общий UI и Ktor-клиент), `iosApp` (оболочка на SwiftUI, проект генерируется XcodeGen). |
 | `infra/caddy` | Caddyfile edge-прокси (HTTPS, заголовки безопасности, маршрутизация). |
 | `infra/backup` | Образ бэкапов: `pg_dump` по cron, проверка архива, ротация, копия вне сервера через rclone, `restore.sh`. |
@@ -133,12 +133,27 @@ iOS пока не доведён: `cd mobile/iosApp && xcodegen && open iosApp.x
 | POST | `/api/v1/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password` | все |
 | GET/PATCH | `/api/v1/me`; POST `/me/password`; POST/DELETE `/me/telegram` | пользователь |
 | GET/POST/PUT/DELETE | `/api/v1/notes[/:id]` | пользователь |
+| GET | `/api/v1/admin/dashboard` | admin |
+| GET/POST/PATCH/DELETE | `/api/v1/admin/users[/:id]`, `/admin/posts[/:id]` — списки с `?q=&page=&limit=`, у постов ещё `?kind=all\|story\|short\|reply` | admin |
+| GET/PUT/DELETE | `/api/v1/admin/users/:id/progress[/:questId]` | admin |
 | GET | `/api/v1/admin/stats`, `/admin/tables`, `/admin/tables/:table` | admin |
 | GET/POST/PATCH/DELETE | `/api/v1/admin/tables/:table/rows[/:id]` | admin |
 | POST | `/api/v1/admin/users/:id/notify` | admin (сообщение в Telegram) |
 | * | `/internal/*` | только бот, заголовок `X-Service-Token`; Caddy наружу не пропускает |
 
-Админ-панель строит интерфейс по `pg_catalog`: любая новая таблица из миграций сразу появляется в панели. Имена таблиц/колонок проверяются по каталогу, значения передаются параметрами и приводятся Postgres (`$1::text::<тип>`). Колонки `password_hash`/`token_hash`/`refresh_token_hash` никогда не отдаются; для `users` можно задать `password` — API сохранит хэш. Новые миграции: `services/api/internal/db/migrations/000N_name.sql`, применяются автоматически при старте API.
+### Админ-панель
+
+Три раздела, работают и на телефоне:
+
+* **Dashboard** — пользователи (всего, новые, активные за 7 дней), посты, график по дням за две недели (UTC), прохождение квестов.
+* **Users** — поиск, создание, правка, удаление. На странице пользователя — его прогресс по квестам (`quest_progress`): добавить, изменить, удалить. Квест завершается сам, когда прогресс достигает цели.
+* **Posts** — истории, короткие посты и ответы: поиск, фильтр по типу, правка, удаление; публикация истории или короткого поста от имени пользователя. HTML историй чистится на сервере так же, как на сайте, упомянутые получают уведомления.
+
+Правила, за которыми следит API: новый пароль завершает сессии пользователя; смена email отменяет ссылки, отправленные на старый адрес; свой аккаунт и аккаунт `ADMIN_EMAIL` нельзя удалить, понизить в роли или сменить им email — через него открывается вход в панель. Удаление пользователя удаляет и его посты с прогрессом.
+
+Панель больше не показывает остальные таблицы. Универсальный API `/admin/tables` остался для скриптов (его использует smoke-тест в CI): имена таблиц и колонок проверяются по `pg_catalog`, `password_hash`/`token_hash`/`refresh_token_hash` никогда не отдаются, но правила выше он не применяет.
+
+Новые миграции: `services/api/internal/db/migrations/000N_name.sql`, применяются автоматически при старте API.
 
 ### Авторизация
 

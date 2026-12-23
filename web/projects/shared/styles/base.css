@@ -78,19 +78,6 @@
   --x-font:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'Noto Sans', sans-serif,
     'Apple Color Emoji', 'Segoe UI Emoji';
-
-  /* Older names, still used by the admin panel. */
-  --bg: var(--x-bg);
-  --surface: var(--x-bg);
-  --text: var(--x-text);
-  --muted: var(--x-muted);
-  --border: var(--x-border);
-  --primary: var(--x-accent);
-  --primary-text: var(--x-on-accent);
-  --danger: var(--x-danger);
-  --success: var(--x-success);
-  --radius: var(--x-radius-card);
-  --shadow: none;
 }
 
 :root[data-accent='yellow'] {

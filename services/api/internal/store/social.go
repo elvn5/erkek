@@ -234,9 +234,9 @@ func (s *Store) postByID(ctx context.Context, viewer, id string) (Post, error) {
 
 // CreatePost publishes a post (or a reply) and notifies the replied-to author and mentioned users.
 func (s *Store) CreatePost(ctx context.Context, authorID, body string, replyToID *string) (Post, error) {
-	body = strings.TrimSpace(body)
-	if n := utf8.RuneCountInString(body); n == 0 || n > MaxPostLength {
-		return Post{}, ValidationError{Msg: fmt.Sprintf("post must be 1–%d characters", MaxPostLength)}
+	body, err := cleanBody(body)
+	if err != nil {
+		return Post{}, err
 	}
 	if replyToID != nil && *replyToID == "" {
 		replyToID = nil
@@ -306,6 +306,11 @@ func (s *Store) UpdateArticle(ctx context.Context, userID, postID string, in Art
 	if cur.Title == "" {
 		return Post{}, ValidationError{Msg: "only stories can be edited"}
 	}
+	return s.saveArticle(ctx, userID, postID, in)
+}
+
+// saveArticle cleans and stores a new version of a story; the caller has checked permissions.
+func (s *Store) saveArticle(ctx context.Context, viewer, postID string, in ArticleInput) (Post, error) {
 	var m postModel
 	if err := in.prepare(&m); err != nil {
 		return Post{}, err
@@ -318,7 +323,7 @@ func (s *Store) UpdateArticle(ctx context.Context, userID, postID string, in Art
 	if err != nil {
 		return Post{}, mapErr(err)
 	}
-	return s.articleByID(ctx, userID, postID)
+	return s.articleByID(ctx, viewer, postID)
 }
 
 // articleByID is postByID plus the article's HTML.

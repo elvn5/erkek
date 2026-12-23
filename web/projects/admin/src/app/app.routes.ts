@@ -10,13 +10,39 @@ export const routes: Routes = [
     children: [
       {
         path: '',
+        pathMatch: 'full',
         loadComponent: () => import('./pages/dashboard').then((m) => m.DashboardPage),
         title: 'Admin · Dashboard',
       },
       {
-        path: 'tables/:table',
-        loadComponent: () => import('./pages/table').then((m) => m.TablePage),
-        title: 'Admin · Table',
+        path: 'users',
+        loadComponent: () => import('./pages/users').then((m) => m.UsersPage),
+        title: 'Admin · Users',
+      },
+      {
+        path: 'users/new',
+        loadComponent: () => import('./pages/user').then((m) => m.UserPage),
+        title: 'Admin · New user',
+      },
+      {
+        path: 'users/:id',
+        loadComponent: () => import('./pages/user').then((m) => m.UserPage),
+        title: 'Admin · User',
+      },
+      {
+        path: 'posts',
+        loadComponent: () => import('./pages/posts').then((m) => m.PostsPage),
+        title: 'Admin · Posts',
+      },
+      {
+        path: 'posts/new',
+        loadComponent: () => import('./pages/post').then((m) => m.PostPage),
+        title: 'Admin · New post',
+      },
+      {
+        path: 'posts/:id',
+        loadComponent: () => import('./pages/post').then((m) => m.PostPage),
+        title: 'Admin · Post',
       },
     ],
   },
