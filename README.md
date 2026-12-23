@@ -49,12 +49,11 @@
 Требования: Docker, Go 1.25+, Node 22+, JDK 17 + Android Studio (для мобильного приложения), Xcode + XcodeGen (для iOS).
 
 ```bash
-cp .env.example .env            # для локалки достаточно значений по умолчанию
-cd services/api && go mod tidy && cd ../..   # один раз: создаёт go.sum (закоммитьте его)
-
-# весь стек: https://localhost, https://admin.localhost, API :8080, почта Mailpit :8025
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+node scripts/dev.mjs setup     # проверяет инструменты, создаёт .env со случайными секретами, ставит зависимости
+node scripts/dev.mjs up        # весь стек: https://localhost, https://admin.localhost, API :8080, почта Mailpit :8025
 ```
+
+Команды одинаковы на macOS, Linux и Windows (`make` и bash не нужны). Ещё есть `doctor`, `down`, `logs`, `ps`.
 
 Админ создаётся при первом запуске из `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Письма в dev-режиме попадают в Mailpit: http://localhost:8025.
 
@@ -76,6 +75,24 @@ cd services/bot && go test ./...
 cd web && npx ng test web --watch=false && npx ng test admin --watch=false
 cd mobile && ./gradlew :composeApp:testDebugUnitTest
 ```
+
+### Работа на двух компьютерах
+
+На новом компьютере один раз (SSH-ключ этого компьютера должен быть добавлен в GitHub):
+
+```bash
+git clone git@github.com:elvn5/erkek.git
+cd erkek
+node scripts/dev.mjs setup
+```
+
+Дальше код переносится через `main`: перед работой `git pull --rebase`, перед уходом — коммит и `git push`. Каждый push в `main` деплоится на staging, поэтому незаконченное пушьте в отдельную ветку. Если после pull изменились зависимости, снова запустите `setup`: существующий `.env` он не трогает.
+
+Через git не переносятся:
+
+* **`.env`** — на каждом компьютере свой; копировать его не нужно, секреты локальные.
+* **База и загруженные картинки** — лежат в Docker-томах, на каждом компьютере свои.
+* **Telegram-бот** — один токен нельзя использовать на двух запущенных компьютерах сразу: заведите второго бота или оставьте `TELEGRAM_BOT_TOKEN` пустым.
 
 ### Мобильное приложение (Android)
 
