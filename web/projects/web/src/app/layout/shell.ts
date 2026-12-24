@@ -10,11 +10,12 @@ import { displayName } from '../core/format';
 import { UnreadService } from '../core/unread.service';
 import { Avatar } from '../ui/avatar';
 import { ComposeDialog } from '../ui/compose-dialog';
+import { Footer } from './footer';
 
-/** App frame: a sticky top bar (logo left; notifications and the profile menu, or a sign-in icon, right) and the page column. */
+/** App frame: a sticky top bar (logo left; notifications and the profile menu, or a sign-in icon, right) and the page column, with the footer below. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, Menu, ComposeDialog, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, Menu, ComposeDialog, Footer, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="topbar">
@@ -75,6 +76,7 @@ import { ComposeDialog } from '../ui/compose-dialog';
         <router-outlet />
       </main>
     </div>
+    <app-footer />
     <app-compose-dialog />
   `,
 })
@@ -104,7 +106,6 @@ export class Shell {
         badge: unread > 0 ? (unread > 99 ? '99+' : String(unread)) : undefined,
       },
       { label: 'Quests', icon: 'pi pi-map', routerLink: '/quests' },
-      { label: 'History', icon: 'pi pi-history', routerLink: '/history' },
       { label: 'Settings', icon: 'pi pi-cog', routerLink: '/settings' },
       { separator: true },
       { label: 'Log out', icon: 'pi pi-sign-out', command: () => this.logout() },

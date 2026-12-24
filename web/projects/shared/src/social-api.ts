@@ -20,7 +20,7 @@ import {
 export type HomeTab = 'for_you' | 'following';
 export type ProfileTab = 'posts' | 'replies' | 'likes';
 
-/** Typed client for the social endpoints (posts, people, explore, notifications, history). */
+/** Typed client for the social endpoints (posts, people, explore, notifications). */
 @Injectable({ providedIn: 'root' })
 export class SocialApi {
   private readonly http = inject(HttpClient);
@@ -118,18 +118,9 @@ export class SocialApi {
     return this.http.post<QuestPath>(`${this.base}/me/quests/progress`, null);
   }
 
-  // ---- history ----
-  history(cursor?: string | null): Observable<FeedPage> {
-    return this.http.get<FeedPage>(`${this.base}/me/history`, { params: page({}, cursor) });
-  }
+  // ---- views ----
   recordView(postId: string): Observable<void> {
     return this.http.put<void>(`${this.base}/me/history/${enc(postId)}`, null);
-  }
-  removeFromHistory(postId: string): Observable<void> {
-    return this.http.delete<void>(`${this.base}/me/history/${enc(postId)}`);
-  }
-  clearHistory(): Observable<void> {
-    return this.http.delete<void>(`${this.base}/me/history`);
   }
 }
 

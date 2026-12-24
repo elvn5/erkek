@@ -25,14 +25,13 @@ const angularApp = new AngularNodeAppEngine();
 const apiOrigin = (process.env['API_ORIGIN'] || 'http://localhost:8080').replace(/\/+$/, '');
 const publicUrl = (process.env['PUBLIC_URL'] || '').replace(/\/+$/, '');
 
-// Stories (/<user>/status/<id>) and profiles (/<user>) are public and server-rendered; everything
+// Stories (/<user>/status/<id>), profiles (/<user>) and /about are public and server-rendered; everything
 // else needs an account and has nothing for crawlers.
 const ROBOTS = `User-agent: *
 Disallow: /api/
 Disallow: /home
 Disallow: /explore
 Disallow: /notifications
-Disallow: /history
 Disallow: /settings
 Disallow: /quests
 Disallow: /write

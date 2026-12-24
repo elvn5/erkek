@@ -128,7 +128,14 @@
   white-space: nowrap;
 }
 
+/* The page is at least one screen tall, so the footer stays at the bottom. */
+app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
 .shell {
+  flex: 1 0 auto;
   /* Sticky page headers sit under the top bar. */
   --shell-top: 0px;
   display: flex;
@@ -140,7 +147,6 @@
   max-width: 680px;
   flex-shrink: 1;
   min-width: 0;
-  min-height: calc(100vh - var(--topbar-h) - 2rem);
 }
 .shell-wide .column {
   width: 990px;
@@ -749,40 +755,6 @@
 .feed-item {
   position: relative;
 }
-.feed-remove {
-  position: absolute;
-  top: 8px;
-  right: 44px;
-  color: var(--x-muted);
-  opacity: 0;
-}
-.feed-item:hover .feed-remove,
-.feed-remove:focus-visible {
-  opacity: 1;
-}
-.feed-day {
-  padding: 12px 16px;
-  font-size: 20px;
-  font-weight: 800;
-  border-bottom: 1px solid var(--x-border);
-}
-/* Blog feeds: the remove button sits beside the title; day headings are plain. */
-.feed-blog .feed-remove {
-  top: 34px;
-  right: 0;
-}
-.feed-blog .feed-item:has(.feed-remove) .blog-post-title {
-  padding-right: 44px;
-}
-.feed-blog .feed-day {
-  padding: 32px 0 0;
-  border-bottom: 0;
-  color: var(--x-muted);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 .feed-loading {
   display: flex;
   justify-content: center;
@@ -911,6 +883,20 @@
 }
 .trend-row {
   border-bottom: 1px solid var(--x-border);
+}
+
+/* ---------- about ---------- */
+.about {
+  padding: 24px 16px 0;
+  font-size: 17px;
+  line-height: 27px;
+}
+.about h2 {
+  margin: 32px 0 8px;
+  font-size: 20px;
+}
+.about p {
+  margin: 0 0 12px;
 }
 
 /* ---------- profile ---------- */

@@ -8,7 +8,6 @@ import {
   effect,
   inject,
   input,
-  output,
   signal,
   untracked,
   viewChild,
@@ -17,7 +16,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { FeedItem, FeedPage, Post, apiError } from '@erkek/shared';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Observable, Subscription } from 'rxjs';
-import { dayLabel } from '../core/format';
 import { BlogPost } from './blog-post';
 import { PostCard } from './post-card';
 
@@ -31,26 +29,11 @@ export type FeedLoader = (cursor: string | null) => Observable<FeedPage>;
   host: { '[class.feed-blog]': 'blog()', role: 'feed', '[attr.aria-busy]': 'loading()' },
   template: `
     @for (item of items(); track item.post.id + (item.repostedBy?.id ?? '')) {
-      @let heading = dayHeaders() ? dayHeading(item, $index) : null;
-      @if (heading) {
-        <h3 class="feed-day">{{ heading }}</h3>
-      }
       <div class="feed-item">
         @if (blog()) {
           <app-blog-post [post]="item.post" [repostedBy]="item.repostedBy" />
         } @else {
           <app-post [post]="item.post" [repostedBy]="item.repostedBy" (deleted)="drop($event)" />
-        }
-        @if (removable()) {
-          <button
-            type="button"
-            class="icon-btn feed-remove"
-            aria-label="Remove from history"
-            title="Remove from history"
-            (click)="remove.emit(item)"
-          >
-            <i class="pi pi-times"></i>
-          </button>
         }
       </div>
     }
@@ -74,11 +57,8 @@ export class FeedList {
   readonly loader = input.required<FeedLoader>();
   readonly emptyTitle = input('Nothing to see here — yet');
   readonly emptyText = input('');
-  readonly dayHeaders = input(false);
-  readonly removable = input(false);
   /** Blog layout: title, author and date, image, excerpt, Details. */
   readonly blog = input(false);
-  readonly remove = output<FeedItem>();
 
   readonly items = signal<FeedItem[]>([]);
   protected readonly loading = signal(false);
@@ -149,11 +129,5 @@ export class FeedList {
     if (!this.browser) return; // the server renders the first page only
     const rect = this.sentinel().nativeElement.getBoundingClientRect();
     if (rect.top < window.innerHeight + 600) this.more();
-  }
-
-  protected dayHeading(item: FeedItem, index: number): string | null {
-    const label = dayLabel(item.at);
-    const prev = this.items()[index - 1];
-    return !prev || dayLabel(prev.at) !== label ? label : null;
   }
 }

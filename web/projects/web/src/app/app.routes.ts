@@ -62,7 +62,7 @@ export const routes: Routes = [
     title: 'Edit story · Erkek',
   },
 
-  // The app. Home, stories and profiles are public (the last two server-rendered for search engines,
+  // The app. Home, About, stories and profiles are public (all but Home server-rendered for search engines,
   // see app.routes.server.ts); every other page needs an account.
   {
     path: '',
@@ -86,12 +86,6 @@ export const routes: Routes = [
         title: 'Notifications · Erkek',
       },
       {
-        path: 'history',
-        canActivate: [authGuard],
-        loadComponent: () => import('./pages/history').then((m) => m.HistoryPage),
-        title: 'History · Erkek',
-      },
-      {
         path: 'settings',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/settings').then((m) => m.SettingsPage),
@@ -104,6 +98,10 @@ export const routes: Routes = [
           { path: 'telegram', loadComponent: () => import('./pages/settings').then((m) => m.TelegramSettings) },
           { path: 'display', loadComponent: () => import('./pages/settings').then((m) => m.DisplaySettings) },
         ],
+      },
+      {
+        path: 'about',
+        loadComponent: () => import('./pages/about').then((m) => m.AboutPage),
       },
       // Profiles and posts live at the root, like /alice and /alice/status/<id>.
       {

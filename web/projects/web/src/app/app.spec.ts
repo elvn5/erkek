@@ -90,6 +90,11 @@ describe('web app', () => {
       .flush({ items: [], nextCursor: null });
     const icon = harness.fixture.nativeElement.querySelector('.topbar a[aria-label="Sign in"]');
     expect(icon.getAttribute('href')).toBe('/login?returnUrl=%2Fhome');
+    const footer = harness.fixture.nativeElement.querySelector('app-footer');
+    expect(footer.querySelector('a[href^="mailto:"]')).toBeTruthy();
+    footer.querySelector('a[href="/about"]').click();
+    await harness.fixture.whenStable();
+    expect(router.url).toBe('/about');
     vi.unstubAllGlobals();
   });
 

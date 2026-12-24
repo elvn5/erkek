@@ -36,18 +36,6 @@ export function compactNumber(n: number): string {
   return (v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v)) + unit;
 }
 
-/** Day heading for history: "Today", "Yesterday", "Monday, December 1". */
-export function dayLabel(iso: string, now = new Date()): string {
-  const d = new Date(iso);
-  const start = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const diff = Math.round((start(now) - start(d)) / 86_400_000);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Yesterday';
-  const opts: Intl.DateTimeFormatOptions = { weekday: 'long', month: 'long', day: 'numeric' };
-  if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
-  return d.toLocaleDateString('en-US', opts);
-}
-
 export type Segment =
   | { kind: 'text'; text: string }
   | { kind: 'mention'; text: string; username: string }

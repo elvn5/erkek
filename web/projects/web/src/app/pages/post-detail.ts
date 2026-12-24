@@ -178,7 +178,7 @@ export class PostDetailPage {
           this.describe(d.post);
           if (!this.browser) return;
           window.scrollTo({ top: 0 });
-          if (this.auth.isLoggedIn()) this.api.recordView(id).subscribe({ error: () => undefined }); // History
+          if (this.auth.isLoggedIn()) this.api.recordView(id).subscribe({ error: () => undefined }); // counts the view
         },
         error: (err: HttpErrorResponse) => {
           if (err.status === 404) {

@@ -22,7 +22,7 @@
 |---|---|
 | `services/api` | REST API на Go + gin: авторизация (JWT), регистрация, подтверждение email, сброс пароля, статьи в стиле Medium (HTML чистится на сервере, картинки загружаются в том `uploads`), заметки, admin API (дашборд, пользователи и их прогресс, посты), внутренние эндпоинты для бота. Миграции встроены (`internal/db/migrations`). |
 | `services/bot` | Telegram-бот на Go без внешних зависимостей: привязка аккаунта (`/start <код>`), `/me`, `/unlink`, `/stats` (для админов). HTTP `POST /notify` — API шлёт через него уведомления. |
-| `web/` | Angular workspace: `projects/web` (сайт: Home, Explore, Notifications, History, Profile, Settings), `projects/admin` (админ-панель: Dashboard, Users, Posts), `projects/shared` (общие модели, API-клиенты, auth-сервис, interceptor, guards, тема). UI-кит — PrimeNG с собственным пресетом (`shared/src/theme.ts`): цвета берутся из CSS-переменных `shared/styles/base.css` (темы Default / Dim / Lights out и шесть акцентных цветов, переключаются в Settings → Display). |
+| `web/` | Angular workspace: `projects/web` (сайт: Home, Explore, Notifications, Profile, Settings, About), `projects/admin` (админ-панель: Dashboard, Users, Posts), `projects/shared` (общие модели, API-клиенты, auth-сервис, interceptor, guards, тема). UI-кит — PrimeNG с собственным пресетом (`shared/src/theme.ts`): цвета берутся из CSS-переменных `shared/styles/base.css` (темы Default / Dim / Lights out и шесть акцентных цветов, переключаются в Settings → Display). |
 | `mobile/` | Kotlin Multiplatform + Compose Multiplatform: `composeApp` (общий UI и Ktor-клиент), `iosApp` (оболочка на SwiftUI, проект генерируется XcodeGen). |
 | `infra/caddy` | Caddyfile edge-прокси (HTTPS, заголовки безопасности, маршрутизация). |
 | `infra/backup` | Образ бэкапов: `pg_dump` по cron, проверка архива, ротация, копия вне сервера через rclone, `restore.sh`. |
@@ -65,7 +65,7 @@ npx ng serve web      # http://localhost:4200
 npx ng serve admin    # http://localhost:4300
 ```
 
-Сайт рендерится на сервере (Angular SSR) только для публичных страниц — истории (`/<user>/status/<id>`) и профили (`/<user>`, `/<user>/with_replies`): их видят поисковики, со своими title, description, Open Graph и JSON-LD. Всё, что требует входа, рендерится в браузере (`projects/web/src/app/app.routes.server.ts`). В контейнере `web` работает Node на :4000; переменные: `API_ORIGIN` (куда сервер ходит за API), `PUBLIC_URL` (адрес для canonical-ссылок), `NG_ALLOWED_HOSTS` (разрешённые Host), `NG_TRUST_PROXY_HEADERS` (заголовки `X-Forwarded-*` от Caddy: если хоть один не доверен, Angular отдаёт страницу без SSR).
+Сайт рендерится на сервере (Angular SSR) только для публичных страниц — истории (`/<user>/status/<id>`), профили (`/<user>`, `/<user>/with_replies`) и `/about`: их видят поисковики, со своими title, description, Open Graph и JSON-LD. Всё, что требует входа, рендерится в браузере (`projects/web/src/app/app.routes.server.ts`). В контейнере `web` работает Node на :4000; переменные: `API_ORIGIN` (куда сервер ходит за API), `PUBLIC_URL` (адрес для canonical-ссылок), `NG_ALLOWED_HOSTS` (разрешённые Host), `NG_TRUST_PROXY_HEADERS` (заголовки `X-Forwarded-*` от Caddy: если хоть один не доверен, Angular отдаёт страницу без SSR).
 
 Тесты:
 
