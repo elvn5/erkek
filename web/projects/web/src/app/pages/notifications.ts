@@ -12,29 +12,23 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { Notification, SocialApi, apiError } from '@erkek/shared';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Subscription } from 'rxjs';
-import { displayName } from '../core/format';
+import { mergeFresh } from '../core/notifications';
 import { UnreadService } from '../core/unread.service';
-import { Avatar } from '../ui/avatar';
+import { NotificationList } from '../ui/notification-list';
 import { PageHeader } from '../ui/page-header';
-import { PostCard } from '../ui/post-card';
-import { RichText } from '../ui/rich-text';
 
 type Filter = 'all' | 'mentions';
 
-const VERB: Record<string, string> = {
-  like: 'liked your post',
-  repost: 'reposted your post',
-  follow: 'followed you',
-};
-const ICON: Record<string, string> = { like: 'pi pi-heart-fill', repost: 'pi pi-sync', follow: 'pi pi-user' };
+/** How long new notifications stay highlighted before they turn read on screen. */
+const READ_DELAY_MS = 900;
 
 @Component({
   selector: 'app-notifications',
-  imports: [RouterLink, PageHeader, PostCard, Avatar, RichText, ProgressSpinner],
+  imports: [RouterLink, PageHeader, NotificationList, ProgressSpinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Notifications">
@@ -50,35 +44,8 @@ const ICON: Record<string, string> = { like: 'pi pi-heart-fill', repost: 'pi pi-
       </nav>
     </app-page-header>
 
-    @for (n of items(); track n.id) {
-      @if ((n.kind === 'reply' || n.kind === 'mention') && n.post) {
-        <div [class.unread]="!n.read"><app-post [post]="n.post" /></div>
-      } @else {
-        <div
-          class="notification"
-          [class.unread]="!n.read"
-          role="link"
-          tabindex="0"
-          (click)="open(n)"
-          (keydown.enter)="open(n)"
-        >
-          <div [class]="'notification-icon kind-' + n.kind">
-            <i [class]="icon(n.kind)"></i>
-          </div>
-          <div class="grow">
-            <app-avatar [user]="n.actor" [size]="32" />
-            <p class="notification-text">
-              <a [routerLink]="['/', n.actor.username]" (click)="$event.stopPropagation()"
-                ><b>{{ name(n.actor) }}</b></a
-              >
-              {{ verb(n.kind) }}
-            </p>
-            @if (n.post) {
-              <div class="notification-post muted"><app-rich-text [text]="n.post.body" /></div>
-            }
-          </div>
-        </div>
-      }
+    @if (items().length) {
+      <app-notification-list [items]="items()" />
     }
 
     @if (error()) {
@@ -101,7 +68,6 @@ const ICON: Record<string, string> = { like: 'pi pi-heart-fill', repost: 'pi pi-
 })
 export class NotificationsPage {
   private readonly api = inject(SocialApi);
-  private readonly router = inject(Router);
   private readonly unread = inject(UnreadService);
 
   readonly filter = input<string>('');
@@ -113,7 +79,7 @@ export class NotificationsPage {
   private cursor: string | null = null;
   private sub?: Subscription;
   private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('sentinel');
-  protected name = displayName;
+  private io?: IntersectionObserver;
 
   constructor() {
     effect(() => {
@@ -124,14 +90,19 @@ export class NotificationsPage {
         this.cursor = null;
         this.done.set(false);
         this.loading.set(false);
+        this.error.set('');
         this.more();
       });
     });
+    // The badge is polled: when it lights up while the page is open, bring the news in.
+    effect(() => {
+      if (this.unread.count() > 0) untracked(() => this.refresh());
+    });
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
-      const io = new IntersectionObserver((e) => e[0].isIntersecting && this.more(), { rootMargin: '600px' });
-      io.observe(this.sentinel().nativeElement);
-      destroy.onDestroy(() => io.disconnect());
+      this.io = new IntersectionObserver((e) => e[0].isIntersecting && this.more(), { rootMargin: '600px' });
+      this.io.observe(this.sentinel().nativeElement);
+      destroy.onDestroy(() => this.io?.disconnect());
     });
   }
 
@@ -145,7 +116,8 @@ export class NotificationsPage {
         this.cursor = page.nextCursor;
         this.done.set(!page.nextCursor);
         this.loading.set(false);
-        if (first) this.unread.markAllRead(); // they stay highlighted until the next visit
+        if (first) this.markRead();
+        this.checkSentinel();
       },
       error: (err) => {
         this.loading.set(false);
@@ -154,16 +126,43 @@ export class NotificationsPage {
     });
   }
 
-  protected verb(kind: string): string {
-    return VERB[kind] ?? '';
+  /** Merges the newest notifications into the open list. */
+  private refresh(): void {
+    if (!this.items().length && !this.done()) return; // the first page is still on its way
+    const filter = this.active();
+    this.api.notifications(filter).subscribe({
+      next: (page) => {
+        if (filter !== this.active()) return;
+        const merged = mergeFresh(this.items(), page.items, !!page.nextCursor);
+        if (!merged) {
+          this.sub?.unsubscribe();
+          this.loading.set(false);
+          this.cursor = page.nextCursor;
+          this.done.set(false);
+        }
+        this.items.set(merged ?? page.items);
+        this.markRead();
+      },
+      error: () => undefined,
+    });
   }
 
-  protected icon(kind: string): string {
-    return ICON[kind] ?? 'pi pi-bell';
+  /** Saves everything as read, then turns the rows read, which the list animates. */
+  private markRead(): void {
+    this.unread.markAllRead().subscribe({
+      next: () =>
+        setTimeout(
+          () => this.items.update((all) => all.map((n) => (n.read ? n : { ...n, read: true }))),
+          READ_DELAY_MS,
+        ),
+      error: () => undefined, // they stay unread
+    });
   }
 
-  protected open(n: Notification): void {
-    if (n.post) this.router.navigate(['/', n.post.author.username, 'status', n.post.id]);
-    else this.router.navigate(['/', n.actor.username]);
+  /** An observer only reports changes: ask again in case a short page left the sentinel in view. */
+  private checkSentinel(): void {
+    const el = this.sentinel().nativeElement;
+    this.io?.unobserve(el);
+    this.io?.observe(el);
   }
 }

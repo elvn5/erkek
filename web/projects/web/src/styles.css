@@ -910,52 +910,6 @@
   border-bottom: 1px solid var(--x-border);
 }
 
-/* ---------- notifications ---------- */
-.notification {
-  display: flex;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--x-border);
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-.notification:hover {
-  background: var(--x-hover);
-}
-.unread {
-  background: var(--x-accent-soft);
-}
-.notification-icon {
-  width: 40px;
-  display: flex;
-  justify-content: flex-end;
-  flex-shrink: 0;
-  font-size: 26px;
-}
-.notification-icon i {
-  font-size: 26px;
-}
-.kind-like {
-  color: var(--x-like);
-}
-.kind-repost {
-  color: var(--x-repost);
-}
-.kind-follow {
-  color: var(--x-accent);
-}
-.notification-text {
-  margin: 8px 0 0;
-}
-.notification-text a {
-  color: var(--x-text);
-}
-.notification-post {
-  margin-top: 8px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 /* ---------- profile ---------- */
 .profile-banner {
   aspect-ratio: 3 / 1;

@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { SocialApi } from '@erkek/shared';
+import { Observable } from 'rxjs';
 
 const POLL_MS = 60_000;
 
@@ -27,8 +28,9 @@ export class UnreadService {
     this.api.unreadCount().subscribe({ next: (r) => this.count.set(r.count), error: () => undefined });
   }
 
-  markAllRead(): void {
+  /** Clears the badge at once; subscribe to save it and learn when the server has. */
+  markAllRead(): Observable<void> {
     this.count.set(0);
-    this.api.markNotificationsRead().subscribe({ error: () => undefined });
+    return this.api.markNotificationsRead();
   }
 }
