@@ -27,6 +27,9 @@
   border-radius: 9999px;
   color: var(--x-text);
 }
+.topbar-logo app-logo {
+  width: 32px;
+}
 .topbar-logo:hover,
 .topbar-btn:hover {
   background: var(--x-hover-strong);
@@ -1153,11 +1156,6 @@
 .auth-mark a {
   width: min(380px, 60%);
   color: inherit;
-}
-.auth-mark svg {
-  display: block;
-  width: 100%;
-  height: auto;
 }
 .auth-side {
   padding: 16px 32px;

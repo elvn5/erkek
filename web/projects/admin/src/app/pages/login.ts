@@ -1,7 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService, apiError } from '@erkek/shared';
+import { AuthService, Logo, apiError } from '@erkek/shared';
 import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Message } from 'primeng/message';
@@ -9,12 +9,12 @@ import { Password } from 'primeng/password';
 
 @Component({
   selector: 'adm-login',
-  imports: [ReactiveFormsModule, Card, Password, Button, Message],
+  imports: [ReactiveFormsModule, Card, Password, Button, Message, Logo],
   template: `
     <div class="login-page">
       <p-card styleClass="login-card">
         <ng-template #title>
-          <div class="login-title"><i class="pi pi-shield"></i> Admin panel</div>
+          <div class="login-title"><app-logo /> Admin panel</div>
         </ng-template>
         <form class="stack" [formGroup]="form" (ngSubmit)="submit()">
           <div class="field">

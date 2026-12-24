@@ -121,6 +121,7 @@ import com.erkek.app.resources.notifications_reposted
 import com.erkek.app.resources.notifications_title
 import com.erkek.app.resources.post_title
 import com.erkek.app.resources.post_views
+import com.erkek.app.ui.ErkekLogo
 import com.erkek.app.ui.ErrorText
 import com.erkek.app.ui.UiError
 import com.erkek.app.ui.resolve
@@ -144,7 +145,7 @@ fun HomeScreen(vm: HomeViewModel) {
         topBar = {
             Column {
                 TopAppBar(
-                    title = { Text(stringResource(Res.string.app_name), fontWeight = FontWeight.ExtraBold) },
+                    title = { Icon(ErkekLogo, stringResource(Res.string.app_name), Modifier.size(36.dp)) },
                     navigationIcon = {
                         me?.let { u -> Box(Modifier.padding(horizontal = 12.dp)) { Avatar(u, 32.dp) { nav.profile(u.username) } } }
                     },

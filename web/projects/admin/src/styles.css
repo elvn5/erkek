@@ -25,7 +25,8 @@
   font-size: 17px;
   font-weight: 700;
 }
-.brand .pi {
+.brand app-logo {
+  width: 26px;
   color: var(--x-accent);
 }
 .nav {
@@ -165,7 +166,8 @@
   align-items: center;
   gap: 8px;
 }
-.login-title .pi {
+.login-title app-logo {
+  width: 30px;
   color: var(--x-accent);
 }
 

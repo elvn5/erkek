@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -54,6 +55,7 @@ import com.erkek.app.resources.login_title
 import com.erkek.app.resources.register_have_account
 import com.erkek.app.resources.register_title
 import com.erkek.app.ui.EmailField
+import com.erkek.app.ui.ErkekLogo
 import com.erkek.app.ui.ErrorText
 import com.erkek.app.ui.PasswordField
 import com.erkek.app.ui.PrimaryButton
@@ -68,6 +70,7 @@ private fun AuthForm(title: String, subtitle: String? = null, content: @Composab
         verticalArrangement = Arrangement.Center,
     ) {
         Column(Modifier.widthIn(max = 420.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(ErkekLogo, contentDescription = null, Modifier.size(72.dp))
             Text(title, style = MaterialTheme.typography.headlineMedium)
             subtitle?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             content()
