@@ -100,7 +100,7 @@ class PostDetailViewModel(private val container: AppContainer, private val id: S
 
     init {
         load()
-        container.background { container.api.recordView(id) } // History
+        container.background { container.api.recordView(id) } // counts the view
         viewModelScope.launch {
             container.posts.created.collect { post -> if (post.replyToId == id) replies.update { listOf(FeedItem(post)) + it } }
         }
@@ -201,26 +201,6 @@ class NotificationsViewModel(private val container: AppContainer) : ViewModel() 
     init {
         all.refresh()
         mentions.refresh()
-    }
-}
-
-class HistoryViewModel(container: AppContainer) : FeedViewModel(container, load = { container.api.history(it) }) {
-    fun remove(item: FeedItem, onError: (UiError) -> Unit) {
-        feed.update { list -> list.filterNot { it.post.id == item.post.id } }
-        viewModelScope.launch {
-            runCatching { container.api.removeFromHistory(item.post.id) }.onFailure {
-                onError(it.toUiError())
-                feed.refresh()
-            }
-        }
-    }
-
-    fun clearAll(onError: (UiError) -> Unit) {
-        viewModelScope.launch {
-            runCatching { container.api.clearHistory() }
-                .onSuccess { feed.update { emptyList() }; feed.refresh() }
-                .onFailure { onError(it.toUiError()) }
-        }
     }
 }
 

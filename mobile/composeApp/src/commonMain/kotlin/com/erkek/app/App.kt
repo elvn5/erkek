@@ -47,7 +47,6 @@ import com.erkek.app.data.AppContainer
 import com.erkek.app.data.Post
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.tab_explore
-import com.erkek.app.resources.tab_history
 import com.erkek.app.resources.tab_home
 import com.erkek.app.resources.tab_notifications
 import com.erkek.app.resources.tab_profile
@@ -69,8 +68,6 @@ import com.erkek.app.ui.social.ExploreScreen
 import com.erkek.app.ui.social.ExploreViewModel
 import com.erkek.app.ui.social.FollowsScreen
 import com.erkek.app.ui.social.FollowsViewModel
-import com.erkek.app.ui.social.HistoryScreen
-import com.erkek.app.ui.social.HistoryViewModel
 import com.erkek.app.ui.social.HomeScreen
 import com.erkek.app.ui.social.HomeViewModel
 import com.erkek.app.ui.social.LocalContainer
@@ -94,7 +91,6 @@ import org.jetbrains.compose.resources.stringResource
 @Serializable private data object HomeRoute
 @Serializable private data class ExploreRoute(val q: String = "")
 @Serializable private data object NotificationsRoute
-@Serializable private data object HistoryRoute
 @Serializable private data object QuestsRoute
 @Serializable private data object MyProfileRoute
 @Serializable private data class ProfileRoute(val username: String)
@@ -204,7 +200,6 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                 }
                 composable<NotificationsRoute> { NotificationsScreen(viewModel { NotificationsViewModel(container) }) }
                 composable<QuestsRoute> { QuestsScreen(viewModel { QuestsViewModel(container) }, onBack = { nav.popBackStack() }) }
-                composable<HistoryRoute> { HistoryScreen(viewModel { HistoryViewModel(container) }) }
                 composable<MyProfileRoute> {
                     val username = me?.username
                     if (username == null) {
@@ -263,7 +258,6 @@ private fun BottomBar(nav: NavHostController, container: AppContainer) {
             Triple(ExploreRoute(), Icons.Filled.Search, Res.string.tab_explore),
             Triple(NotificationsRoute, Icons.Filled.Notifications, Res.string.tab_notifications),
             Triple(QuestsRoute, SocialIcons.Map, Res.string.tab_quests),
-            Triple(HistoryRoute, SocialIcons.History, Res.string.tab_history),
             Triple(MyProfileRoute, Icons.Filled.Person, Res.string.tab_profile),
         ).forEach { (route, icon, label) ->
             NavigationBarItem(

@@ -66,7 +66,6 @@
     <string name="tab_home">Главная</string>
     <string name="tab_explore">Поиск</string>
     <string name="tab_notifications">Уведомления</string>
-    <string name="tab_history">История</string>
     <string name="field_username">Имя пользователя</string>
     <string name="field_bio">О себе</string>
     <string name="field_location">Местоположение</string>
@@ -91,7 +90,6 @@
     <string name="cd_views">Просмотры</string>
     <string name="cd_share">Скопировать ссылку</string>
     <string name="cd_more">Ещё</string>
-    <string name="cd_remove">Убрать из истории</string>
     <string name="post_title">Пост</string>
     <string name="post_reposted_by">%1$s сделал(а) репост</string>
     <string name="post_you_reposted">Ваш репост</string>
@@ -150,12 +148,6 @@
     <string name="notifications_empty">Пока ничего нет</string>
     <string name="notifications_empty_all">Здесь появятся отметки «нравится», репосты, ответы и новые подписчики.</string>
     <string name="notifications_empty_mentions">Здесь появятся упоминания и ответы вам.</string>
-    <string name="history_title">История</string>
-    <string name="history_clear">Очистить</string>
-    <string name="history_clear_title">Очистить историю?</string>
-    <string name="history_clear_text">Все просмотренные посты будут удалены из истории.</string>
-    <string name="history_empty">История пуста</string>
-    <string name="history_empty_text">Здесь появятся посты, которые вы открывали.</string>
     <string name="follow">Читать</string>
     <string name="following">Вы читаете</string>
     <string name="unfollow">Отписаться</string>

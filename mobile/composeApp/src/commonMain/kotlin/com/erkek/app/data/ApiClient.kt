@@ -323,20 +323,10 @@ class ApiClient(
     /** Counts one more action on the current quest; at its target the next quest opens. */
     suspend fun advanceQuest(): QuestPath = authorized { http.post("me/quests/progress") { bearerAuth(it) } }.bodyOrThrow()
 
-    // ---- history ----
-
-    suspend fun history(cursor: String?): Page<FeedItem> = getPage("me/history", cursor)
+    // ---- views ----
 
     suspend fun recordView(postId: String) {
         authorized { http.put("me/history/${postId.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
-    }
-
-    suspend fun removeFromHistory(postId: String) {
-        authorized { http.delete("me/history/${postId.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
-    }
-
-    suspend fun clearHistory() {
-        authorized { http.delete("me/history") { bearerAuth(it) } }.ensureSuccess()
     }
 
     // ---- helpers ----

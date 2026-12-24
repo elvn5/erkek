@@ -66,7 +66,6 @@
     <string name="tab_home">Home</string>
     <string name="tab_explore">Explore</string>
     <string name="tab_notifications">Notifications</string>
-    <string name="tab_history">History</string>
     <string name="field_username">Username</string>
     <string name="field_bio">Bio</string>
     <string name="field_location">Location</string>
@@ -91,7 +90,6 @@
     <string name="cd_views">Views</string>
     <string name="cd_share">Copy link</string>
     <string name="cd_more">More</string>
-    <string name="cd_remove">Remove from history</string>
     <string name="post_title">Post</string>
     <string name="post_reposted_by">%1$s reposted</string>
     <string name="post_you_reposted">You reposted</string>
@@ -146,12 +144,6 @@
     <string name="notifications_empty">Nothing to see here — yet</string>
     <string name="notifications_empty_all">Likes, reposts, replies and new followers will show up here.</string>
     <string name="notifications_empty_mentions">When someone mentions you or replies to you, you’ll find it here.</string>
-    <string name="history_title">History</string>
-    <string name="history_clear">Clear all</string>
-    <string name="history_clear_title">Clear history?</string>
-    <string name="history_clear_text">All posts you have viewed will be removed from your history.</string>
-    <string name="history_empty">No history yet</string>
-    <string name="history_empty_text">Posts you open will show up here.</string>
     <string name="follow">Follow</string>
     <string name="following">Following</string>
     <string name="unfollow">Unfollow</string>

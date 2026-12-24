@@ -92,7 +92,7 @@ class Paged<T>(
     }
 }
 
-/** A timeline: Home, a profile tab, search results, replies, history. */
+/** A timeline: Home, a profile tab, search results, replies. */
 open class FeedViewModel(
     protected val container: AppContainer,
     /** Puts posts published on this device at the top (Home, own profile). */

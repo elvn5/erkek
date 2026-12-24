@@ -191,7 +191,7 @@ class AppContainer(val api: ApiClient) {
     /** Outlives screens: used for work that must finish after the UI moved on (sign-out). */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    /** Fire-and-forget calls whose result nobody waits for (view history). */
+    /** Fire-and-forget calls whose result nobody waits for (view counts). */
     fun background(block: suspend () -> Unit) {
         appScope.launch { runCatching { block() } }
     }

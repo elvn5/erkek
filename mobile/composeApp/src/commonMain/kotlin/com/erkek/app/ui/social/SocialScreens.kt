@@ -40,7 +40,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,7 +51,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
@@ -62,7 +60,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -98,12 +95,6 @@ import com.erkek.app.resources.explore_no_results
 import com.erkek.app.resources.explore_no_results_text
 import com.erkek.app.resources.explore_no_trends
 import com.erkek.app.resources.explore_who_to_follow
-import com.erkek.app.resources.history_clear
-import com.erkek.app.resources.history_clear_text
-import com.erkek.app.resources.history_clear_title
-import com.erkek.app.resources.history_empty
-import com.erkek.app.resources.history_empty_text
-import com.erkek.app.resources.history_title
 import com.erkek.app.resources.home_empty_following
 import com.erkek.app.resources.home_empty_following_text
 import com.erkek.app.resources.home_empty_for_you
@@ -124,9 +115,7 @@ import com.erkek.app.resources.post_views
 import com.erkek.app.ui.ErkekLogo
 import com.erkek.app.ui.ErrorText
 import com.erkek.app.ui.UiError
-import com.erkek.app.ui.resolve
 import com.erkek.app.ui.text
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -602,44 +591,4 @@ private fun buildBold(name: String, rest: String) = androidx.compose.ui.text.bui
     pop()
     append(" ")
     append(rest)
-}
-
-// ---- History ----
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun HistoryScreen(vm: HistoryViewModel) {
-    val snackbar = LocalSnackbar.current
-    val scope = rememberCoroutineScope()
-    var confirm by remember { mutableStateOf(false) }
-    val state by vm.feed.state.collectAsStateWithLifecycle()
-    val onError: (UiError) -> Unit = { e -> scope.launch { snackbar.showSnackbar(e.resolve()) } }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.history_title), fontWeight = FontWeight.Bold) },
-                actions = {
-                    if (state.items.isNotEmpty()) TextButton(onClick = { confirm = true }) { Text(stringResource(Res.string.history_clear)) }
-                },
-            )
-        },
-        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
-    ) { padding ->
-        FeedList(vm.feed, Modifier.padding(padding), dayHeaders = true, onRemove = { vm.remove(it, onError) }) {
-            EmptyState(stringResource(Res.string.history_empty), stringResource(Res.string.history_empty_text))
-        }
-    }
-    if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(Res.string.history_clear_title)) },
-            text = { Text(stringResource(Res.string.history_clear_text)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; vm.clearAll(onError) }) {
-                    Text(stringResource(Res.string.history_clear), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(Res.string.action_cancel)) } },
-        )
-    }
 }

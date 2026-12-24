@@ -80,8 +80,8 @@ class ApiClientTest {
         val store = MemoryTokenStore(Tokens("a1", "r1"))
         val api = ApiClient("https://api.test", store, engine)
 
-        assertEquals(1, api.history(null).items.size)
-        assertEquals(listOf("/api/v1/me/history Bearer a1", "/api/v1/auth/refresh null", "/api/v1/me/history Bearer a2"), calls)
+        assertEquals(1, api.feed("for_you", null).items.size)
+        assertEquals(listOf("/api/v1/feed Bearer a1", "/api/v1/auth/refresh null", "/api/v1/feed Bearer a2"), calls)
         assertEquals(Tokens("a2", "r2"), store.tokens)
     }
 

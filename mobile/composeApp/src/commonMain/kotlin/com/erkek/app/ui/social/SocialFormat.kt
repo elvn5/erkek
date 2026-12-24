@@ -40,7 +40,7 @@ fun age(iso: String, now: Instant = Clock.System.now(), zone: TimeZone = TimeZon
 fun localDateTime(iso: String, zone: TimeZone = TimeZone.currentSystemDefault()): LocalDateTime? =
     runCatching { Instant.parse(iso).toLocalDateTime(zone) }.getOrNull()
 
-/** Day heading for history. */
+/** Date of a story, relative to today. */
 sealed interface Day {
     data object Today : Day
     data object Yesterday : Day

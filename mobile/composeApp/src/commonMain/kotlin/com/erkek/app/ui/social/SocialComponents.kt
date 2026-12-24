@@ -18,12 +18,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
@@ -87,7 +86,6 @@ import com.erkek.app.resources.action_delete
 import com.erkek.app.resources.action_retry
 import com.erkek.app.resources.cd_like
 import com.erkek.app.resources.cd_more
-import com.erkek.app.resources.cd_remove
 import com.erkek.app.resources.cd_reply
 import com.erkek.app.resources.cd_repost
 import com.erkek.app.resources.cd_share
@@ -241,7 +239,6 @@ fun PostCard(
     showReplyingTo: Boolean = true,
     threadLine: Boolean = false,
     clickable: Boolean = true,
-    onRemove: (() -> Unit)? = null,
 ) {
     val post = rememberLivePost(item)
     val nav = LocalNavigator.current
@@ -274,7 +271,7 @@ fun PostCard(
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                PostHeader(post, onRemove)
+                PostHeader(post)
                 if (showReplyingTo && post.replyToUsername != null) {
                     ReplyingTo(post.replyToUsername)
                 }
@@ -286,7 +283,7 @@ fun PostCard(
 }
 
 @Composable
-private fun PostHeader(post: Post, onRemove: (() -> Unit)?) {
+private fun PostHeader(post: Post) {
     val nav = LocalNavigator.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).clickable { nav.profile(post.author.username) }, verticalAlignment = Alignment.CenterVertically) {
@@ -300,11 +297,6 @@ private fun PostHeader(post: Post, onRemove: (() -> Unit)?) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
             )
-        }
-        if (onRemove != null) {
-            IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Filled.Close, stringResource(Res.string.cd_remove), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
         }
         PostMenu(post)
     }
@@ -606,8 +598,6 @@ fun FeedList(
     paged: Paged<FeedItem>,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
-    dayHeaders: Boolean = false,
-    onRemove: ((FeedItem) -> Unit)? = null,
     header: LazyListScope.() -> Unit = {},
     empty: @Composable () -> Unit,
 ) {
@@ -618,17 +608,8 @@ fun FeedList(
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = { paged.refresh(pull = true) }, modifier = modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), state = listState) {
             header()
-            itemsIndexed(items, key = { _, it -> it.post.id + "/" + (it.repostedBy?.id ?: "") + "/" + it.at }) { i, item ->
-                if (dayHeaders) {
-                    val heading = dayHeading(item.at)
-                    if (i == 0 || dayHeading(items[i - 1].at) != heading) {
-                        Text(
-                            heading, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
-                        )
-                    }
-                }
-                PostCard(item.post, item.repostedBy, onRemove = onRemove?.let { { it(item) } })
+            items(items, key = { it.post.id + "/" + (it.repostedBy?.id ?: "") + "/" + it.at }) { item ->
+                PostCard(item.post, item.repostedBy)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
             pagedFooter(state, paged::retry, empty)
