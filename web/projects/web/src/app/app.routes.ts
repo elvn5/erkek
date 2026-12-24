@@ -62,8 +62,8 @@ export const routes: Routes = [
     title: 'Edit story · Erkek',
   },
 
-  // The app. Stories and profiles are public (server-rendered for search engines, see
-  // app.routes.server.ts); every other page needs an account.
+  // The app. Home, stories and profiles are public (the last two server-rendered for search engines,
+  // see app.routes.server.ts); every other page needs an account.
   {
     path: '',
     component: Shell,
@@ -71,7 +71,6 @@ export const routes: Routes = [
       {
         path: 'home',
         loadComponent: () => import('./pages/home').then((m) => m.HomePage),
-        canActivate: [authGuard],
         title: 'Home · Erkek',
       },
       {

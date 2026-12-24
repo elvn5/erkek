@@ -1,8 +1,11 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthResponse, AuthService, authInterceptor } from '@erkek/shared';
+import { vi } from 'vitest';
+import { routes } from './app.routes';
 import { describeUserAgent } from './core/user-agent';
 import { relativeTime, segments } from './core/format';
 import { AuthLayout } from './layout/auth-layout';
@@ -68,6 +71,26 @@ describe('web app', () => {
     const fixture = TestBed.createComponent(AuthLayout);
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Sign in');
+  });
+
+  it('opens the main page to guests, with a sign-in icon', async () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = () => undefined;
+        disconnect = () => undefined;
+      },
+    );
+    const router = TestBed.inject(Router);
+    router.resetConfig(routes);
+    const harness = await RouterTestingHarness.create('/');
+    expect(router.url).toBe('/home');
+    ctrl
+      .expectOne((r) => r.url === '/api/v1/feed' && !r.headers.has('Authorization'))
+      .flush({ items: [], nextCursor: null });
+    const icon = harness.fixture.nativeElement.querySelector('.topbar a[aria-label="Sign in"]');
+    expect(icon.getAttribute('href')).toBe('/login?returnUrl=%2Fhome');
+    vi.unstubAllGlobals();
   });
 
   it('stores the session on login and sends the bearer token', () => {

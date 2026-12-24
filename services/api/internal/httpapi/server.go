@@ -96,9 +96,10 @@ func (s *Server) Router() *gin.Engine {
 	// Article images: public so <img> tags load without a token; names are random.
 	v1.GET("/uploads/:name", s.serveUpload)
 
-	// Stories and profiles are public so search engines (and the SSR web app) can read them;
+	// The home feed, stories and profiles are public so search engines (and the SSR web app) can read them;
 	// a signed-in reader still gets their own liked / following flags.
 	public := v1.Group("", s.optionalAuth())
+	public.GET("/feed", s.homeFeed) // signed out: only for_you
 	public.GET("/posts/:id", s.getPost)
 	public.GET("/posts/:id/replies", s.postReplies)
 	public.GET("/users/:username", s.getProfile)
@@ -106,7 +107,6 @@ func (s *Server) Router() *gin.Engine {
 	v1.GET("/sitemap.xml", s.sitemap)
 
 	social := v1.Group("", s.requireAuth())
-	social.GET("/feed", s.homeFeed)
 	social.POST("/posts", s.createPost)
 	social.PATCH("/posts/:id", s.updatePost)
 	social.POST("/uploads", s.uploadImage)

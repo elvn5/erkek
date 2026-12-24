@@ -368,6 +368,8 @@ paths:
     get:
       tags: [posts]
       operationId: homeFeed
+      description: "`for_you` is public, a bearer token is optional there; `following` needs one."
+      security: [{ bearer: [] }, {}]
       summary: Home timeline
       parameters:
         - name: tab

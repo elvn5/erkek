@@ -405,7 +405,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Home timeline */
+        /**
+         * Home timeline
+         * @description `for_you` is public, a bearer token is optional there; `following` needs one.
+         */
         get: operations["homeFeed"];
         put?: never;
         post?: never;

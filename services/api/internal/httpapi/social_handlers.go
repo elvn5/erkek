@@ -45,6 +45,10 @@ func (s *Server) homeFeed(c *gin.Context) {
 		page, err := s.store.ForYouFeed(c.Request.Context(), me, cur, limit)
 		s.respond(c, page, err)
 	case "following":
+		if me == anonymousViewer {
+			fail(c, http.StatusUnauthorized, "sign in to see posts from people you follow")
+			return
+		}
 		page, err := s.store.FollowingFeed(c.Request.Context(), me, cur, limit)
 		s.respond(c, page, err)
 	default:

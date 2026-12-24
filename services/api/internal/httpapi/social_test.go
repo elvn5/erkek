@@ -228,7 +228,7 @@ func TestSocialFlow(t *testing.T) {
 	}
 }
 
-// Stories and profiles are readable signed out (search engines, the SSR web app); the rest is not.
+// The home feed, stories and profiles are readable signed out (search engines, the SSR web app); the rest is not.
 func TestPublicReads(t *testing.T) {
 	h := newHarness(t)
 	alice := h.register("alice@example.com", "alice")
@@ -257,13 +257,17 @@ func TestPublicReads(t *testing.T) {
 	if len(feed.Items) != 1 {
 		t.Fatalf("anonymous profile posts: %+v", feed)
 	}
+	h.call("GET", "/api/v1/feed", "", nil, http.StatusOK, &feed)
+	if len(feed.Items) != 1 || feed.Items[0].Post.Liked {
+		t.Fatalf("anonymous home feed: %+v", feed)
+	}
 	h.call("GET", "/api/v1/posts/"+post.ID+"/replies", "", nil, http.StatusOK, nil)
 	h.call("GET", "/api/v1/users/alice/posts?tab=likes", "", nil, http.StatusForbidden, nil)
 
 	// A bad token is still rejected, so clients refresh instead of reading anonymously.
 	h.call("GET", "/api/v1/posts/"+post.ID, "garbage", nil, http.StatusUnauthorized, nil)
 	// Everything else stays private.
-	h.call("GET", "/api/v1/feed", "", nil, http.StatusUnauthorized, nil)
+	h.call("GET", "/api/v1/feed?tab=following", "", nil, http.StatusUnauthorized, nil)
 	h.call("GET", "/api/v1/users/alice/followers", "", nil, http.StatusUnauthorized, nil)
 	h.call("PUT", "/api/v1/posts/"+post.ID+"/like", "", nil, http.StatusUnauthorized, nil)
 }

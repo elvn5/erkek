@@ -1,8 +1,8 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
 /**
- * Only public pages are rendered on the server: stories and profiles, which search engines index.
- * Everything else needs a session, which lives in localStorage, so it renders in the browser.
+ * Only stories and profiles, which search engines index, are rendered on the server.
+ * Everything else depends on the session, which lives in localStorage, so it renders in the browser.
  * Fixed paths come first so `:username` does not swallow them.
  */
 export const serverRoutes: ServerRoute[] = [

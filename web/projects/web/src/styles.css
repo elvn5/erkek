@@ -1150,8 +1150,13 @@
   justify-content: center;
   color: var(--x-text);
 }
-.auth-mark svg {
+.auth-mark a {
   width: min(380px, 60%);
+  color: inherit;
+}
+.auth-mark svg {
+  display: block;
+  width: 100%;
   height: auto;
 }
 .auth-side {
@@ -1282,7 +1287,7 @@
     justify-content: flex-start;
     padding: 24px 32px 0;
   }
-  .auth-mark svg {
+  .auth-mark a {
     width: 48px;
   }
   .auth-title {

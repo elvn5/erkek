@@ -11,7 +11,7 @@ import { UnreadService } from '../core/unread.service';
 import { Avatar } from '../ui/avatar';
 import { ComposeDialog } from '../ui/compose-dialog';
 
-/** App frame: a sticky top bar (logo left; notifications and the profile menu right) and the page column. */
+/** App frame: a sticky top bar (logo left; notifications and the profile menu, or a sign-in icon, right) and the page column. */
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, Menu, ComposeDialog],
@@ -28,8 +28,15 @@ import { ComposeDialog } from '../ui/compose-dialog';
       </a>
       <span class="spacer"></span>
       @if (!auth.user()) {
-        <a class="pill-btn pill-outline" routerLink="/register">Create account</a>
-        <a class="pill-btn pill-inverse" routerLink="/login" [queryParams]="{ returnUrl: url() }">Sign in</a>
+        <a
+          class="topbar-btn"
+          routerLink="/login"
+          [queryParams]="{ returnUrl: url() }"
+          aria-label="Sign in"
+          title="Sign in"
+        >
+          <i class="pi pi-sign-in" aria-hidden="true"></i>
+        </a>
       } @else {
         <a class="pill-btn pill-accent topbar-write" routerLink="/write" aria-label="Write a story">
           <i class="pi pi-pen-to-square" aria-hidden="true"></i><span class="topbar-write-label">Write</span>
@@ -116,6 +123,6 @@ export class Shell {
 
   private logout(): void {
     this.auth.logout();
-    this.router.navigate(['/login']);
+    this.router.navigate(['/home']);
   }
 }
