@@ -321,6 +321,48 @@ export const MESSAGES = {
     'Азырынча аткарылган квест жок. 2-деңгээлге жетүү үчүн биринчисин бүтүрүңүз.',
   ],
 
+  // ---- body training ----
+  'Body training': ['Тренировка тела', 'Vücut antrenmanı', 'Дене машыгуусу'],
+  'Basic exercise: push-up': [
+    'Базовое упражнение: отжимание',
+    'Temel egzersiz: şınav',
+    'Негизги көнүгүү: жерден түртүнүү',
+  ],
+  'Push-up': ['Отжимание', 'Şınav', 'Жерден түртүнүү'],
+  'Down: breathe in': ['Вниз — вдох', 'Aşağı: nefes al', 'Ылдый — дем алыңыз'],
+  'Up: breathe out': ['Вверх — выдох', 'Yukarı: nefes ver', 'Өйдө — дем чыгарыңыз'],
+  'Animation: how to do a push-up': [
+    'Анимация: как делать отжимание',
+    'Animasyon: şınav nasıl çekilir',
+    'Анимация: жерден кантип түртүнүү керек',
+  ],
+  'Working muscles: chest, triceps, shoulders and core': [
+    'Работают грудь, трицепс, плечи и пресс',
+    'Çalışan kaslar: göğüs, arka kol, omuz ve karın',
+    'Иштеген булчуңдар: көкүрөк, трицепс, ийин жана ич',
+  ],
+  'How to do it': ['Как выполнять', 'Nasıl yapılır', 'Кантип аткаруу керек'],
+  'Place your hands slightly wider than your shoulders.': [
+    'Поставьте ладони чуть шире плеч.',
+    'Ellerini omuzlarından biraz daha geniş yerleştir.',
+    'Алаканыңызды ийинден бир аз кененирээк коюңуз.',
+  ],
+  'Keep your body in one line from head to heels.': [
+    'Держите тело прямой линией от головы до пяток.',
+    'Vücudunu baştan topuğa düz bir çizgide tut.',
+    'Денеңизди баштан согончокко чейин түз кармаңыз.',
+  ],
+  'Lower yourself until your chest almost touches the floor, elbows at about 45° to the body.': [
+    'Опускайтесь, пока грудь почти не коснётся пола; локти — под углом около 45° к корпусу.',
+    'Göğsün neredeyse yere değene kadar in; dirsekler gövdeye yaklaşık 45° açıda olsun.',
+    'Көкүрөгүңүз жерге тийер-тийбес болгуча түшүңүз; чыканактар денеге болжол менен 45° бурчта болсун.',
+  ],
+  'Push back up until your arms are straight.': [
+    'Поднимитесь обратно, полностью выпрямив руки.',
+    'Kolların düzleşene kadar kendini yukarı it.',
+    'Колуңуз түзөлгөнчө кайра көтөрүлүңүз.',
+  ],
+
   // ---- settings ----
   'Your account': ['Ваш аккаунт', 'Hesabın', 'Аккаунтуңуз'],
   'Your username, email and account information.': [

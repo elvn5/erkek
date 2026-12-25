@@ -258,4 +258,18 @@
     <string name="error_website">Сайт должен быть ссылкой http(s)</string>
     <string name="date_day_month">%1$d %2$s</string>
     <string name="date_day_month_year">%1$d %2$s %3$d</string>
+
+    <!-- body training -->
+    <string name="body_title">Тренировка тела</string>
+    <string name="body_subtitle">Базовое упражнение: отжимание</string>
+    <string name="pushup_title">Отжимание</string>
+    <string name="pushup_down">Вниз — вдох</string>
+    <string name="pushup_up">Вверх — выдох</string>
+    <string name="cd_pushup">Анимация: как делать отжимание</string>
+    <string name="pushup_muscles">Работают грудь, трицепс, плечи и пресс</string>
+    <string name="pushup_how">Как выполнять</string>
+    <string name="pushup_step_hands">Поставьте ладони чуть шире плеч.</string>
+    <string name="pushup_step_line">Держите тело прямой линией от головы до пяток.</string>
+    <string name="pushup_step_down">Опускайтесь, пока грудь почти не коснётся пола; локти — под углом около 45° к корпусу.</string>
+    <string name="pushup_step_up">Поднимитесь обратно, полностью выпрямив руки.</string>
 </resources>

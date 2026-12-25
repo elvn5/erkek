@@ -250,4 +250,18 @@
     <string name="error_website">Web sitesi bir http(s) bağlantısı olmalı</string>
     <string name="date_day_month">%1$d %2$s</string>
     <string name="date_day_month_year">%1$d %2$s %3$d</string>
+
+    <!-- body training -->
+    <string name="body_title">Vücut antrenmanı</string>
+    <string name="body_subtitle">Temel egzersiz: şınav</string>
+    <string name="pushup_title">Şınav</string>
+    <string name="pushup_down">Aşağı: nefes al</string>
+    <string name="pushup_up">Yukarı: nefes ver</string>
+    <string name="cd_pushup">Animasyon: şınav nasıl çekilir</string>
+    <string name="pushup_muscles">Çalışan kaslar: göğüs, arka kol, omuz ve karın</string>
+    <string name="pushup_how">Nasıl yapılır</string>
+    <string name="pushup_step_hands">Ellerini omuzlarından biraz daha geniş yerleştir.</string>
+    <string name="pushup_step_line">Vücudunu baştan topuğa düz bir çizgide tut.</string>
+    <string name="pushup_step_down">Göğsün neredeyse yere değene kadar in; dirsekler gövdeye yaklaşık 45° açıda olsun.</string>
+    <string name="pushup_step_up">Kolların düzleşene kadar kendini yukarı it.</string>
 </resources>

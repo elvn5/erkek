@@ -1,6 +1,7 @@
 package com.erkek.app.ui.quests
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,6 +34,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -41,6 +46,8 @@ import com.erkek.app.data.CompletedQuest
 import com.erkek.app.data.QuestPath
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.action_retry
+import com.erkek.app.resources.body_subtitle
+import com.erkek.app.resources.body_title
 import com.erkek.app.resources.level_actions_done
 import com.erkek.app.resources.level_completed_quests
 import com.erkek.app.resources.level_go_to_quest
@@ -56,6 +63,7 @@ import com.erkek.app.ui.CenteredMessage
 import com.erkek.app.ui.UiError
 import com.erkek.app.ui.social.BackButton
 import com.erkek.app.ui.social.LocalNavigator
+import com.erkek.app.ui.social.SocialIcons
 import com.erkek.app.ui.social.dayHeading
 import com.erkek.app.ui.text
 import com.erkek.app.ui.toUiError
@@ -124,11 +132,12 @@ private fun LevelContent(path: QuestPath) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item { Box(Modifier.padding(top = 16.dp)) { LevelCard(path) } }
         item {
-            Row(Modifier.padding(top = 12.dp, bottom = 28.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Stat(stringResource(Res.string.level_quests_completed), path.completed.size, Modifier.weight(1f))
                 Stat(stringResource(Res.string.level_actions_done), path.actions, Modifier.weight(1f))
             }
         }
+        item { TrainingCard() }
         item {
             Text(stringResource(Res.string.level_completed_quests), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
         }
@@ -181,6 +190,25 @@ private fun LevelCard(path: QuestPath) = CardFrame {
 private fun Stat(label: String, value: Int, modifier: Modifier) = CardFrame(modifier) {
     Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(value.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+}
+
+/** Opens the body training. */
+@Composable
+private fun TrainingCard() {
+    val nav = LocalNavigator.current
+    CardFrame(Modifier.padding(bottom = 28.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = nav::bodyTraining)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(SocialIcons.Dumbbell, null, Modifier.size(32.dp), tint = QuestGold)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(Res.string.body_title), fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(Res.string.body_subtitle),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
 
 @Composable

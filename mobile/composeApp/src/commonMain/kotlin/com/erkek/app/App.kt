@@ -59,6 +59,7 @@ import com.erkek.app.ui.auth.ForgotPasswordScreen
 import com.erkek.app.ui.auth.LoginScreen
 import com.erkek.app.ui.auth.RegisterScreen
 import com.erkek.app.ui.isDark
+import com.erkek.app.ui.training.BodyTrainingScreen
 import com.erkek.app.ui.quests.LevelScreen
 import com.erkek.app.ui.quests.LevelViewModel
 import com.erkek.app.ui.quests.QuestsScreen
@@ -98,6 +99,7 @@ import org.jetbrains.compose.resources.stringResource
 @Serializable private data object NotificationsRoute
 @Serializable private data object QuestsRoute
 @Serializable private data object LevelRoute
+@Serializable private data object BodyTrainingRoute
 @Serializable private data object MyProfileRoute
 @Serializable private data class ProfileRoute(val username: String)
 @Serializable private data class PostRoute(val id: String)
@@ -188,6 +190,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
             override fun follows(username: String, followers: Boolean) = nav.navigate(FollowsRoute(username, followers))
             override fun settings() = nav.navigate(SettingsRoute) { launchSingleTop = true }
             override fun level() = nav.navigate(LevelRoute) { launchSingleTop = true }
+            override fun bodyTraining() = nav.navigate(BodyTrainingRoute) { launchSingleTop = true }
             override fun quests() = nav.navigate(QuestsRoute) { launchSingleTop = true }
             override fun back() {
                 nav.popBackStack()
@@ -215,6 +218,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                 composable<NotificationsRoute> { NotificationsScreen(viewModel { NotificationsViewModel(container) }) }
                 composable<QuestsRoute> { QuestsScreen(viewModel { QuestsViewModel(container) }, onBack = { nav.popBackStack() }) }
                 composable<LevelRoute> { LevelScreen(viewModel { LevelViewModel(container) }) }
+                composable<BodyTrainingRoute> { BodyTrainingScreen() }
                 composable<MyProfileRoute> {
                     val username = me?.username
                     if (username == null) {

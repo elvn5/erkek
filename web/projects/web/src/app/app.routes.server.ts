@@ -14,6 +14,7 @@ export const serverRoutes: ServerRoute[] = [
     'verify-email',
     'quests',
     'level-up',
+    'level-up/body',
     'write',
     'write/:id',
     'home',

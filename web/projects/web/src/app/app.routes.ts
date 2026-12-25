@@ -96,6 +96,12 @@ export const routes: Routes = [
         title: title('Level up'),
       },
       {
+        path: 'level-up/body',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/body-training').then((m) => m.BodyTrainingPage),
+        title: title('Body training'),
+      },
+      {
         path: 'settings',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/settings').then((m) => m.SettingsPage),

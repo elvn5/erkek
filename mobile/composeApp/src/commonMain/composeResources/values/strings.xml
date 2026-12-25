@@ -250,4 +250,18 @@
     <string name="error_website">The website must be an http(s) link</string>
     <string name="date_day_month">%1$d %2$s</string>
     <string name="date_day_month_year">%1$d %2$s %3$d</string>
+
+    <!-- body training -->
+    <string name="body_title">Body training</string>
+    <string name="body_subtitle">Basic exercise: push-up</string>
+    <string name="pushup_title">Push-up</string>
+    <string name="pushup_down">Down: breathe in</string>
+    <string name="pushup_up">Up: breathe out</string>
+    <string name="cd_pushup">Animation: how to do a push-up</string>
+    <string name="pushup_muscles">Working muscles: chest, triceps, shoulders and core</string>
+    <string name="pushup_how">How to do it</string>
+    <string name="pushup_step_hands">Place your hands slightly wider than your shoulders.</string>
+    <string name="pushup_step_line">Keep your body in one line from head to heels.</string>
+    <string name="pushup_step_down">Lower yourself until your chest almost touches the floor, elbows at about 45° to the body.</string>
+    <string name="pushup_step_up">Push back up until your arms are straight.</string>
 </resources>

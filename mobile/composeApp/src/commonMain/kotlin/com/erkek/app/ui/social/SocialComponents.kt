@@ -142,6 +142,7 @@ interface Navigator {
     fun follows(username: String, followers: Boolean)
     fun settings()
     fun level()
+    fun bodyTraining()
     fun quests()
     fun back()
 }

@@ -250,4 +250,18 @@
     <string name="error_website">Сайт http(s) шилтемеси болушу керек</string>
     <string name="date_day_month">%1$d-%2$s</string>
     <string name="date_day_month_year">%3$d-ж., %1$d-%2$s</string>
+
+    <!-- body training -->
+    <string name="body_title">Дене машыгуусу</string>
+    <string name="body_subtitle">Негизги көнүгүү: жерден түртүнүү</string>
+    <string name="pushup_title">Жерден түртүнүү</string>
+    <string name="pushup_down">Ылдый — дем алыңыз</string>
+    <string name="pushup_up">Өйдө — дем чыгарыңыз</string>
+    <string name="cd_pushup">Анимация: жерден кантип түртүнүү керек</string>
+    <string name="pushup_muscles">Иштеген булчуңдар: көкүрөк, трицепс, ийин жана ич</string>
+    <string name="pushup_how">Кантип аткаруу керек</string>
+    <string name="pushup_step_hands">Алаканыңызды ийинден бир аз кененирээк коюңуз.</string>
+    <string name="pushup_step_line">Денеңизди баштан согончокко чейин түз кармаңыз.</string>
+    <string name="pushup_step_down">Көкүрөгүңүз жерге тийер-тийбес болгуча түшүңүз; чыканактар денеге болжол менен 45° бурчта болсун.</string>
+    <string name="pushup_step_up">Колуңуз түзөлгөнчө кайра көтөрүлүңүз.</string>
 </resources>
