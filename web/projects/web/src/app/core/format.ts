@@ -1,39 +1,90 @@
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+import { Lang, lang, plural } from './i18n/i18n';
+import { Message } from './i18n/messages';
+
+const LOCALE: Record<Lang, string> = { en: 'en-US', ru: 'ru-RU', tr: 'tr-TR', ky: 'ky-KG' };
+/** Browsers may lack Kyrgyz dates, so these are spelled out here. */
+const KY_MONTHS = [
+  'январь',
+  'февраль',
+  'март',
+  'апрель',
+  'май',
+  'июнь',
+  'июль',
+  'август',
+  'сентябрь',
+  'октябрь',
+  'ноябрь',
+  'декабрь',
+];
+
+type DateParts = Pick<Intl.DateTimeFormatOptions, 'month' | 'day' | 'year'>;
+
+function formatDate(t: Date, parts: DateParts): string {
+  if (lang() !== 'ky') return t.toLocaleDateString(LOCALE[lang()], parts);
+  const month = KY_MONTHS[t.getMonth()];
+  const day = parts.day ? `${t.getDate()}-${month}` : month;
+  return parts.year ? `${t.getFullYear()}-ж., ${day}` : day;
+}
+
+function formatTime(t: Date): string {
+  // Kyrgyz writes the time as Russian does.
+  const locale = LOCALE[lang() === 'ky' ? 'ru' : lang()];
+  return t.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+}
+
+const UNITS: Record<Lang, { now: string; s: string; m: string; h: string; K: string; M: string }> = {
+  en: { now: 'now', s: 's', m: 'm', h: 'h', K: 'K', M: 'M' },
+  ru: { now: 'сейчас', s: ' с', m: ' мин', h: ' ч', K: ' тыс.', M: ' млн' },
+  tr: { now: 'şimdi', s: ' sn', m: ' dk', h: ' sa', K: ' B', M: ' Mn' },
+  ky: { now: 'азыр', s: ' сек', m: ' мүн', h: ' саат', K: ' миң', M: ' млн' },
+};
 
 /** Timeline time: "now", "42s", "5m", "3h", "Dec 5", "Dec 5, 2025". */
 export function relativeTime(iso: string, now = Date.now()): string {
   const t = new Date(iso);
+  const unit = UNITS[lang()];
   const s = Math.max(0, Math.floor((now - t.getTime()) / 1000));
-  if (s < 5) return 'now';
-  if (s < 60) return `${s}s`;
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  const day = `${MONTHS[t.getMonth()]} ${t.getDate()}`;
-  return t.getFullYear() === new Date(now).getFullYear() ? day : `${day}, ${t.getFullYear()}`;
+  if (s < 5) return unit.now;
+  if (s < 60) return s + unit.s;
+  if (s < 3600) return Math.floor(s / 60) + unit.m;
+  if (s < 86400) return Math.floor(s / 3600) + unit.h;
+  if (t.getFullYear() === new Date(now).getFullYear()) return formatDate(t, { month: 'short', day: 'numeric' });
+  return shortDate(iso);
 }
 
 /** Post page time: "3:45 PM · Dec 5, 2026". */
 export function fullTime(iso: string): string {
-  const t = new Date(iso);
-  const time = t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  return `${time} · ${MONTHS[t.getMonth()]} ${t.getDate()}, ${t.getFullYear()}`;
+  return `${formatTime(new Date(iso))} · ${shortDate(iso)}`;
+}
+
+/** "Dec 5, 2026". */
+export function shortDate(iso: string): string {
+  return formatDate(new Date(iso), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 /** Blog date: "December 21, 2026". */
 export function longDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  return formatDate(new Date(iso), { month: 'long', day: 'numeric', year: 'numeric' });
 }
 
-/** "Joined December 2026". */
+/** Month a member joined: "December 2026". */
 export function joined(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  return formatDate(new Date(iso), { month: 'long', year: 'numeric' });
 }
 
 /** 999, 1.2K, 34K, 1.5M. */
 export function compactNumber(n: number): string {
   if (n < 1000) return String(n);
-  const [v, unit] = n < 1_000_000 ? [n / 1000, 'K'] : [n / 1_000_000, 'M'];
-  return (v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v)) + unit;
+  const unit = UNITS[lang()];
+  const [v, suffix] = n < 1_000_000 ? [n / 1000, unit.K] : [n / 1_000_000, unit.M];
+  const short = v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v);
+  return short.toLocaleString(LOCALE[lang() === 'ky' ? 'ru' : lang()]) + suffix;
+}
+
+/** A plural text for a compact number: "3 posts", "1.2K posts". Shortened thousands always count as many. */
+export function counted(message: Message, n: number): string {
+  return plural(message, Math.min(n, 1000), compactNumber(n));
 }
 
 export type Segment =

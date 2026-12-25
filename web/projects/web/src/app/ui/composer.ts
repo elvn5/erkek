@@ -15,6 +15,7 @@ import { AuthService, Post, SocialApi, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { ComposeService } from '../core/compose.service';
+import { TPipe, t, tryT } from '../core/i18n/i18n';
 import { Avatar } from './avatar';
 
 const MAX = 280;
@@ -23,7 +24,7 @@ const RING = 2 * Math.PI * 9;
 /** "What is happening?!" box with the character ring; used inline and in the compose dialog. */
 @Component({
   selector: 'app-composer',
-  imports: [FormsModule, Avatar, Button],
+  imports: [FormsModule, Avatar, Button, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="composer" [class.composer-compact]="compact()">
@@ -63,7 +64,7 @@ const RING = 2 * Math.PI * 9;
             </span>
           }
           <p-button
-            [label]="replyTo() ? 'Reply' : 'Post'"
+            [label]="(replyTo() ? 'Reply' : 'Post') | t"
             [disabled]="!canPost()"
             [loading]="busy()"
             (onClick)="submit()"
@@ -91,7 +92,7 @@ export class Composer {
   protected readonly left = computed(() => MAX - [...this.value()].length);
   protected readonly canPost = computed(() => this.length() > 0 && this.left() >= 0 && !this.busy());
   protected readonly offset = computed(() => RING * (1 - Math.min(1, [...this.value()].length / MAX)));
-  protected readonly placeholder = computed(() => (this.replyTo() ? 'Post your reply' : 'What is happening?!'));
+  protected readonly placeholder = computed(() => t(this.replyTo() ? 'Post your reply' : 'What is happening?!'));
   private readonly box = viewChild.required<ElementRef<HTMLTextAreaElement>>('box');
 
   constructor() {
@@ -125,13 +126,13 @@ export class Composer {
         this.compose.posted.next(post);
         this.toast.add({
           severity: 'info',
-          summary: post.replyToId ? 'Your reply was sent.' : 'Your post was sent.',
+          summary: t(post.replyToId ? 'Your reply was sent.' : 'Your post was sent.'),
           life: 2500,
         });
       },
       error: (err) => {
         this.busy.set(false);
-        this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+        this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
       },
     });
   }

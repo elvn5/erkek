@@ -1,6 +1,8 @@
+import { t } from './i18n/i18n';
+
 /** Short human label for a User-Agent string ("Chrome on Windows", "Erkek app · Pixel 7, Android 15"). */
 export function describeUserAgent(ua: string): string {
-  if (!ua) return 'Unknown device';
+  if (!ua) return t('Unknown device');
   const app = /erkek-mobile\/\S+\s*\(([^)]*)\)/.exec(ua);
   if (app) {
     const details = app[1]
@@ -9,9 +11,9 @@ export function describeUserAgent(ua: string): string {
       .filter(Boolean)
       .reverse()
       .join(', ');
-    return details ? `Erkek app · ${details}` : 'Erkek app';
+    return details ? `${t('Erkek app')} · ${details}` : t('Erkek app');
   }
-  if (/erkek-mobile|ktor/i.test(ua)) return 'Erkek app';
+  if (/erkek-mobile|ktor/i.test(ua)) return t('Erkek app');
   const browser = /Edg\//.test(ua)
     ? 'Edge'
     : /OPR\//.test(ua)
@@ -34,6 +36,6 @@ export function describeUserAgent(ua: string): string {
           : /Linux/.test(ua)
             ? 'Linux'
             : '';
-  if (browser && os) return `${browser} on ${os}`;
+  if (browser && os) return t('{browser} on {os}', { browser, os });
   return browser || os || ua.slice(0, 60);
 }

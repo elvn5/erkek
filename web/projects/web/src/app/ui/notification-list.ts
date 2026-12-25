@@ -14,6 +14,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { Notification } from '@erkek/shared';
 import { avatarColor, displayName, relativeTime } from '../core/format';
+import { TPipe, t } from '../core/i18n/i18n';
 import { ellipsize, notificationLink, notificationSnippet, notificationVerb, wrapText } from '../core/notifications';
 
 interface Row {
@@ -78,7 +79,7 @@ const part = (p: number, from: number, to: number) => 1 - (1 - clamp((p - from) 
  */
 @Component({
   selector: 'app-notification-list',
-  imports: [RouterLink],
+  imports: [RouterLink, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <canvas #canvas aria-hidden="true"></canvas>
@@ -86,7 +87,11 @@ const part = (p: number, from: number, to: number) => 1 - (1 - clamp((p - from) 
       @for (row of rows(); track row.n.id) {
         <li [style.top.px]="row.top" [style.height.px]="row.height">
           <a class="row" [routerLink]="row.link" [attr.aria-label]="row.label"></a>
-          <a class="actor" [routerLink]="['/', row.n.actor.username]" [attr.aria-label]="row.name + ' profile'"></a>
+          <a
+            class="actor"
+            [routerLink]="['/', row.n.actor.username]"
+            [attr.aria-label]="'{name} profile' | t: { name: row.name }"
+          ></a>
         </li>
       }
     </ul>
@@ -229,7 +234,7 @@ export class NotificationList {
         lines,
         time,
         link: notificationLink(n),
-        label: `${n.read ? '' : 'Unread. '}${fullName} ${verb}${snippet ? ': ' + snippet : ''}. ${time}`,
+        label: `${n.read ? '' : t('Unread') + '. '}${fullName} ${verb}${snippet ? ': ' + snippet : ''}. ${time}`,
       };
       top += height;
       return row;

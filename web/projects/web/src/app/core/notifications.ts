@@ -1,6 +1,8 @@
 import { Notification } from '@erkek/shared';
+import { t } from './i18n/i18n';
+import { Message } from './i18n/messages';
 
-const VERB: Record<Notification['kind'], string> = {
+const VERB: Record<Notification['kind'], Message> = {
   like: 'liked your post',
   repost: 'reposted your post',
   reply: 'replied to you',
@@ -9,7 +11,7 @@ const VERB: Record<Notification['kind'], string> = {
 };
 
 export function notificationVerb(n: Notification): string {
-  return VERB[n.kind] ?? '';
+  return n.kind in VERB ? t(VERB[n.kind]) : '';
 }
 
 /** Where a click on the notification leads: the post, or the new follower. */

@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { QuestPath } from '@erkek/shared';
+import { plural, t } from '../core/i18n/i18n';
 
 type NodeKind = 'done' | 'current' | 'fog';
 
@@ -193,8 +194,10 @@ export class QuestMap {
 
   protected label(): string {
     const { completed, current } = this.path();
-    const done = `${completed.length} quests completed`;
-    return current ? `${done}. Current quest: ${current.title}, ${current.progress} of ${current.target}.` : done;
+    const done = plural('{n} quest completed|{n} quests completed', completed.length);
+    if (!current) return done;
+    const { title, progress, target } = current;
+    return `${done}. ${t('Current quest: {title}, {progress} of {target}', { title, progress, target })}.`;
   }
 
   // ---- layout ----
@@ -449,7 +452,7 @@ export class QuestMap {
     ctx.lineTo(n.x + 10, n.y - 7);
     ctx.stroke();
 
-    this.caption(ctx, n, r + 14, `Quest ${n.position}`, n.title, p.muted, p.muted);
+    this.caption(ctx, n, r + 14, t('Quest {n}', { n: n.position }), n.title, p.muted, p.muted);
   }
 
   private drawCurrent(ctx: CanvasRenderingContext2D, n: MapNode, t: number): void {

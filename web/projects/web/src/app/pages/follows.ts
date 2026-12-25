@@ -15,13 +15,14 @@ import { RouterLink } from '@angular/router';
 import { Profile, SocialApi, UserSummary, apiError } from '@erkek/shared';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { displayName } from '../core/format';
+import { TPipe, TryTPipe } from '../core/i18n/i18n';
 import { PageHeader } from '../ui/page-header';
 import { UserCell } from '../ui/user-cell';
 
 /** Followers / Following lists of a profile. */
 @Component({
   selector: 'app-follows',
-  imports: [RouterLink, PageHeader, UserCell, ProgressSpinner],
+  imports: [RouterLink, PageHeader, UserCell, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
@@ -31,10 +32,10 @@ import { UserCell } from '../ui/user-cell';
     >
       <nav class="tabs" role="tablist">
         <a role="tab" [routerLink]="['/', username(), 'followers']" [class.active]="direction() === 'followers'"
-          ><span>Followers</span></a
+          ><span>{{ 'Followers' | t }}</span></a
         >
         <a role="tab" [routerLink]="['/', username(), 'following']" [class.active]="direction() === 'following'"
-          ><span>Following</span></a
+          ><span>{{ 'Following' | t }}</span></a
         >
       </nav>
     </app-page-header>
@@ -42,17 +43,17 @@ import { UserCell } from '../ui/user-cell';
       <app-user-cell [user]="u" />
     }
     @if (error()) {
-      <p class="feed-message">{{ error() }}</p>
+      <p class="feed-message">{{ error() | tryT }}</p>
     } @else if (loading()) {
       <div class="feed-loading"><p-progress-spinner strokeWidth="4" styleClass="spinner" /></div>
     } @else if (done() && items().length === 0) {
       <div class="empty">
         @if (direction() === 'followers') {
-          <h2>Looking for followers?</h2>
-          <p>When someone follows this account, they’ll show up here.</p>
+          <h2>{{ 'Looking for followers?' | t }}</h2>
+          <p>{{ 'When someone follows this account, they’ll show up here.' | t }}</p>
         } @else {
-          <h2>Not following anyone yet</h2>
-          <p>Accounts this person follows will show up here.</p>
+          <h2>{{ 'Not following anyone yet' | t }}</h2>
+          <p>{{ 'Accounts this person follows will show up here.' | t }}</p>
         }
       </div>
     }

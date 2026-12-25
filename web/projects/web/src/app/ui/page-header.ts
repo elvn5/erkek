@@ -1,15 +1,17 @@
 import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { TPipe } from '../core/i18n/i18n';
 
 /** Sticky, translucent column header: optional back arrow, title, subtitle and projected tabs. */
 @Component({
   selector: 'app-page-header',
+  imports: [TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="page-header">
       <div class="page-header-row">
         @if (back()) {
-          <button type="button" class="icon-btn" aria-label="Back" (click)="goBack()">
+          <button type="button" class="icon-btn" [attr.aria-label]="'Back' | t" (click)="goBack()">
             <i class="pi pi-arrow-left"></i>
           </button>
         }

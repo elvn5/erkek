@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { EnvironmentProviders, Injectable, effect, inject, signal } from '@angular/core';
+import { EnvironmentProviders, Injectable, computed, effect, inject, signal } from '@angular/core';
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 import { providePrimeNG } from 'primeng/config';
@@ -163,6 +163,9 @@ export class ThemeService {
   private readonly doc = inject(DOCUMENT);
   readonly theme = signal<DisplayTheme>('light');
   readonly accent = signal<AccentColor>('blue');
+  readonly isDark = computed(() => this.theme() !== 'light');
+  /** The dark theme to come back to: Dim or Lights out, whichever was on last. */
+  private lastDark: DisplayTheme = 'dark';
 
   constructor() {
     const saved = this.load();
@@ -181,6 +184,16 @@ export class ThemeService {
         /* storage unavailable */
       }
     });
+  }
+
+  /** Switches between the light theme and the dark one. */
+  toggleDark(): void {
+    if (this.isDark()) {
+      this.lastDark = this.theme();
+      this.theme.set('light');
+    } else {
+      this.theme.set(this.lastDark);
+    }
   }
 
   private load(): { theme?: DisplayTheme; accent?: AccentColor } {

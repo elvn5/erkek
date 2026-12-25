@@ -21,6 +21,7 @@ import { Editor } from 'primeng/editor';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Tooltip } from 'primeng/tooltip';
 import { ComposeService } from '../core/compose.service';
+import { TPipe, TryTPipe, plural, t, tryT } from '../core/i18n/i18n';
 
 const DRAFT_KEY = 'erkek.storyDraft';
 const MAX_TITLE = 150;
@@ -47,26 +48,32 @@ interface QuillLike {
  */
 @Component({
   selector: 'app-write',
-  imports: [FormsModule, RouterLink, Button, Editor, ProgressSpinner, Tooltip],
+  imports: [FormsModule, RouterLink, Button, Editor, ProgressSpinner, Tooltip, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="write-page">
       <header class="write-top">
-        <a routerLink="/home" class="icon-btn" aria-label="Close" pTooltip="Close" tooltipPosition="bottom">
+        <a
+          routerLink="/home"
+          class="icon-btn"
+          [attr.aria-label]="'Close' | t"
+          [pTooltip]="'Close' | t"
+          tooltipPosition="bottom"
+        >
           <i class="pi pi-times"></i>
         </a>
         <span class="write-state muted">
-          {{ id() ? 'Editing' : 'Draft' }}
+          {{ (id() ? 'Editing' : 'Draft') | t }}
           @if (auth.user(); as me) {
-            in &#64;{{ me.username }}
+            · &#64;{{ me.username }}
           }
           @if (savedNote()) {
-            · {{ savedNote() }}
+            · {{ savedNote() | tryT }}
           }
         </span>
         <span class="spacer"></span>
         <p-button
-          [label]="id() ? 'Save' : 'Publish'"
+          [label]="(id() ? 'Save' : 'Publish') | t"
           [loading]="busy()"
           [disabled]="!canPublish()"
           (onClick)="publish()"
@@ -97,29 +104,29 @@ interface QuillLike {
 
           @if (cover()) {
             <figure class="write-cover">
-              <img [src]="cover()" alt="Cover image" />
+              <img [src]="cover()" [alt]="'Cover image' | t" />
               <div class="write-cover-actions">
                 <p-button
                   icon="pi pi-refresh"
                   [rounded]="true"
                   severity="secondary"
-                  pTooltip="Replace"
-                  ariaLabel="Replace cover"
+                  [pTooltip]="'Replace' | t"
+                  [ariaLabel]="'Replace cover' | t"
                   (onClick)="coverFile.click()"
                 />
                 <p-button
                   icon="pi pi-trash"
                   [rounded]="true"
                   severity="secondary"
-                  pTooltip="Remove"
-                  ariaLabel="Remove cover"
+                  [pTooltip]="'Remove' | t"
+                  [ariaLabel]="'Remove cover' | t"
                   (onClick)="cover.set('')"
                 />
               </div>
             </figure>
           } @else {
             <button type="button" class="write-add-cover" [disabled]="uploading()" (click)="coverFile.click()">
-              <i class="pi pi-image"></i> {{ uploading() ? 'Uploading…' : 'Add a cover image' }}
+              <i class="pi pi-image"></i> {{ (uploading() ? 'Uploading…' : 'Add a cover image') | t }}
             </button>
           }
 
@@ -127,8 +134,8 @@ interface QuillLike {
             #titleBox
             class="write-title"
             rows="1"
-            placeholder="Title"
-            aria-label="Title"
+            [placeholder]="'Title' | t"
+            [attr.aria-label]="'Title' | t"
             [maxlength]="maxTitle"
             [ngModel]="title()"
             (ngModelChange)="title.set($event)"
@@ -139,8 +146,8 @@ interface QuillLike {
             #subtitleBox
             class="write-subtitle"
             rows="1"
-            placeholder="Subtitle (optional)"
-            aria-label="Subtitle"
+            [placeholder]="'Subtitle (optional)' | t"
+            [attr.aria-label]="'Subtitle' | t"
             [maxlength]="maxSubtitle"
             [ngModel]="subtitle()"
             (ngModelChange)="subtitle.set($event)"
@@ -150,7 +157,7 @@ interface QuillLike {
 
           <p-editor
             class="write-editor"
-            placeholder="Tell your story…"
+            [placeholder]="'Tell your story…' | t"
             [formats]="formats"
             [ngModel]="html()"
             (ngModelChange)="html.set($event ?? '')"
@@ -159,29 +166,29 @@ interface QuillLike {
           >
             <ng-template #header>
               <span class="ql-formats">
-                <button type="button" class="ql-header" value="2" aria-label="Heading"></button>
-                <button type="button" class="ql-header" value="3" aria-label="Subheading"></button>
+                <button type="button" class="ql-header" value="2" [attr.aria-label]="'Heading' | t"></button>
+                <button type="button" class="ql-header" value="3" [attr.aria-label]="'Subheading' | t"></button>
               </span>
               <span class="ql-formats">
-                <button type="button" class="ql-bold" aria-label="Bold"></button>
-                <button type="button" class="ql-italic" aria-label="Italic"></button>
-                <button type="button" class="ql-underline" aria-label="Underline"></button>
-                <button type="button" class="ql-strike" aria-label="Strikethrough"></button>
-                <button type="button" class="ql-link" aria-label="Link"></button>
+                <button type="button" class="ql-bold" [attr.aria-label]="'Bold' | t"></button>
+                <button type="button" class="ql-italic" [attr.aria-label]="'Italic' | t"></button>
+                <button type="button" class="ql-underline" [attr.aria-label]="'Underline' | t"></button>
+                <button type="button" class="ql-strike" [attr.aria-label]="'Strikethrough' | t"></button>
+                <button type="button" class="ql-link" [attr.aria-label]="'Link' | t"></button>
               </span>
               <span class="ql-formats">
-                <button type="button" class="ql-blockquote" aria-label="Quote"></button>
-                <button type="button" class="ql-code-block" aria-label="Code"></button>
-                <button type="button" class="ql-list" value="ordered" aria-label="Numbered list"></button>
-                <button type="button" class="ql-list" value="bullet" aria-label="Bulleted list"></button>
+                <button type="button" class="ql-blockquote" [attr.aria-label]="'Quote' | t"></button>
+                <button type="button" class="ql-code-block" [attr.aria-label]="'Code' | t"></button>
+                <button type="button" class="ql-list" value="ordered" [attr.aria-label]="'Numbered list' | t"></button>
+                <button type="button" class="ql-list" value="bullet" [attr.aria-label]="'Bulleted list' | t"></button>
               </span>
               <span class="ql-formats">
-                <button type="button" class="ql-image" aria-label="Image"></button>
+                <button type="button" class="ql-image" [attr.aria-label]="'Image' | t"></button>
               </span>
             </ng-template>
           </p-editor>
           <p class="write-foot muted">
-            {{ words() }} {{ words() === 1 ? 'word' : 'words' }} · {{ minutes() }} min read · images up to 5 MB
+            {{ wordCount() }} · {{ '{n} min read' | t: { n: minutes() } }} · {{ 'images up to 5 MB' | t }}
           </p>
         </main>
       }
@@ -223,6 +230,7 @@ export class WritePage {
   protected readonly loading = signal(false);
   protected readonly savedNote = signal('');
 
+  protected readonly wordCount = computed(() => plural('{n} word|{n} words', this.words()));
   protected readonly minutes = computed(() => Math.max(1, Math.ceil(this.words() / 200)));
   protected readonly canPublish = computed(
     () => !this.busy() && !this.uploading() && this.title().trim().length > 0 && this.words() > 0,
@@ -314,14 +322,14 @@ export class WritePage {
         }
         this.toast.add({
           severity: 'info',
-          summary: id ? 'Your story was updated.' : 'Your story is published.',
+          summary: t(id ? 'Your story was updated.' : 'Your story is published.'),
           life: 2500,
         });
         this.router.navigate(['/', post.author.username, 'status', post.id]);
       },
       error: (err) => {
         this.busy.set(false);
-        this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+        this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
       },
     });
   }
@@ -332,11 +340,11 @@ export class WritePage {
     el.value = ''; // picking the same file again still fires (change)
     if (!file) return null;
     if (!IMAGE_TYPES.includes(file.type)) {
-      this.toast.add({ severity: 'error', summary: 'Use a JPEG, PNG, GIF or WebP image.', life: 4000 });
+      this.toast.add({ severity: 'error', summary: t('Use a JPEG, PNG, GIF or WebP image.'), life: 4000 });
       return null;
     }
     if (file.size > MAX_IMAGE) {
-      this.toast.add({ severity: 'error', summary: 'Images can be at most 5 MB.', life: 4000 });
+      this.toast.add({ severity: 'error', summary: t('Images can be at most 5 MB.'), life: 4000 });
       return null;
     }
     return file;
@@ -351,7 +359,7 @@ export class WritePage {
       },
       error: (err) => {
         this.uploading.set(false);
-        this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+        this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
       },
     });
   }
@@ -372,7 +380,7 @@ export class WritePage {
         queueMicrotask(() => this.resizeBoxes());
       },
       error: (err: HttpErrorResponse) => {
-        this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+        this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
         this.router.navigate(['/home']);
       },
     });

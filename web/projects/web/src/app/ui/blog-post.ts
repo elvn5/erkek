@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { Post, UserRef } from '@erkek/shared';
 import { displayName, longDate } from '../core/format';
+import { TPipe } from '../core/i18n/i18n';
 import { Avatar } from './avatar';
 import { RichText } from './rich-text';
 
 /** One entry of the blog-style feed: title, author and date, cover image, excerpt and a Details link. */
 @Component({
   selector: 'app-blog-post',
-  imports: [RouterLink, Avatar, RichText],
+  imports: [RouterLink, Avatar, RichText, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = post();
@@ -16,7 +17,7 @@ import { RichText } from './rich-text';
       @if (repostedBy(); as r) {
         <p class="blog-post-context muted">
           <i class="pi pi-sync" aria-hidden="true"></i>
-          <a [routerLink]="['/', r.username]">{{ name(r) }} reposted</a>
+          <a [routerLink]="['/', r.username]">{{ '{name} reposted' | t: { name: name(r) } }}</a>
         </p>
       }
       <header>
@@ -35,7 +36,7 @@ import { RichText } from './rich-text';
       @if (p.coverUrl) {
         <figure class="blog-post-cover">
           <a [routerLink]="permalink()" tabindex="-1">
-            <img [src]="p.coverUrl" [alt]="p.title || 'Cover image'" loading="lazy" decoding="async" />
+            <img [src]="p.coverUrl" [alt]="p.title || ('Cover image' | t)" loading="lazy" decoding="async" />
           </a>
         </figure>
       }
@@ -50,8 +51,10 @@ import { RichText } from './rich-text';
         <a
           class="blog-post-details"
           [routerLink]="permalink()"
-          [attr.aria-label]="'Details: ' + (p.title || 'post by ' + name(p.author))"
-          >Details <i class="pi pi-arrow-right" aria-hidden="true"></i
+          [attr.aria-label]="
+            'Details: {title}' | t: { title: p.title || ('Post by {name}' | t: { name: name(p.author) }) }
+          "
+          >{{ 'Details' | t }} <i class="pi pi-arrow-right" aria-hidden="true"></i
         ></a>
       </footer>
     </article>

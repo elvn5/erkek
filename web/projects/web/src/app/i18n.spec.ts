@@ -1,0 +1,89 @@
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { ThemeService } from '@erkek/shared';
+import { counted, joined, relativeTime } from './core/format';
+import { lang, plural, setLang, t, tryT } from './core/i18n/i18n';
+import { MESSAGES } from './core/i18n/messages';
+import { LevelPage } from './pages/level';
+import { Preferences } from './ui/preferences';
+
+describe('languages', () => {
+  afterEach(() => setLang('en'));
+
+  it('keeps placeholders and plural forms in every translation', () => {
+    const names = (s: string) => [...new Set(s.match(/\{\w+\}/g))].sort();
+    for (const [key, [ru, tr, ky]] of Object.entries(MESSAGES)) {
+      for (const text of [ru, tr, ky]) {
+        expect(text.trim(), key).not.toBe('');
+        for (const form of text.split('|')) expect(names(form), key).toEqual(names(key));
+      }
+      expect(ru.split('|').length, key).toBe(key.includes('|') ? 3 : 1);
+    }
+  });
+
+  it('translates texts, plurals and API errors', () => {
+    const posts = (n: number) => plural('{n} post|{n} posts', n);
+    expect([1, 2].map(posts)).toEqual(['1 post', '2 posts']);
+    expect(t('Following##button')).toBe('Following');
+    setLang('ru');
+    expect([1, 3, 5, 21].map(posts)).toEqual(['1 пост', '3 поста', '5 постов', '21 пост']);
+    expect(counted('{n} post|{n} posts', 1234)).toBe('1,2 тыс. постов');
+    expect(t('Quest {n}', { n: 2 })).toBe('Квест 2');
+    expect(tryT('invalid email or password')).toBe('Неверная почта или пароль');
+    expect(tryT('something new')).toBe('something new');
+    setLang('tr');
+    expect(posts(5)).toBe('5 gönderi');
+  });
+
+  it('formats dates', () => {
+    const now = new Date('2026-12-06T12:00:00Z').getTime();
+    setLang('ky');
+    expect(relativeTime('2026-12-06T11:15:00Z', now)).toBe('45 мүн');
+    expect(relativeTime('2026-12-01T12:00:00Z', now)).toBe('1-декабрь');
+    expect(joined('2026-12-06T12:00:00Z')).toBe('2026-ж., декабрь');
+  });
+
+  it('switches the language by flag and the theme by the toggle', async () => {
+    const fixture = TestBed.createComponent(Preferences);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('.flag svg')).toHaveLength(4);
+
+    el.querySelector<HTMLElement>('[aria-label="Кыргызча"]')!.click();
+    await fixture.whenStable();
+    expect(lang()).toBe('ky');
+    expect(document.documentElement.lang).toBe('ky');
+    expect(localStorage.getItem('erkek.lang')).toBe('ky');
+    const toggle = el.querySelector<HTMLElement>('[role="switch"]')!;
+    expect(toggle.getAttribute('aria-label')).toBe('Караңгы тема');
+
+    const theme = TestBed.inject(ThemeService);
+    theme.theme.set('dim');
+    toggle.click();
+    expect(theme.theme()).toBe('light');
+    toggle.click();
+    expect(theme.theme()).toBe('dim');
+  });
+
+  it('counts the level from finished quests', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(LevelPage);
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/v1/me/quests')
+      .flush({
+        completed: [{ position: 1, title: 'First', target: 10, completedAt: '2026-12-01T00:00:00Z' }],
+        current: { position: 2, title: 'Second', description: '', target: 5, progress: 3, startedAt: null },
+      });
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.level b')!.textContent).toBe('2');
+    expect([...el.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1', '13']);
+    setLang('ru');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('До уровня 3');
+  });
+});

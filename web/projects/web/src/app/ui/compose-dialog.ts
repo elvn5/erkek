@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Dialog } from 'primeng/dialog';
 import { ComposeService } from '../core/compose.service';
 import { displayName, relativeTime } from '../core/format';
+import { TPipe } from '../core/i18n/i18n';
 import { Avatar } from './avatar';
 import { Composer } from './composer';
 import { RichText } from './rich-text';
@@ -9,7 +10,7 @@ import { RichText } from './rich-text';
 /** Modal composer opened by the "Post" button and by reply buttons. */
 @Component({
   selector: 'app-compose-dialog',
-  imports: [Dialog, Composer, Avatar, RichText],
+  imports: [Dialog, Composer, Avatar, RichText, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p-dialog
@@ -22,7 +23,7 @@ import { RichText } from './rich-text';
       [closeOnEscape]="true"
       position="top"
       styleClass="compose-dialog"
-      [header]="compose.replyTo() ? 'Reply' : ''"
+      [header]="compose.replyTo() ? ('Reply' | t) : ''"
     >
       @if (compose.open()) {
         @if (compose.replyTo(); as parent) {
@@ -39,7 +40,7 @@ import { RichText } from './rich-text';
               </div>
               <div class="post-text"><app-rich-text [text]="parent.body" /></div>
               <div class="post-replying">
-                Replying to <span class="accent">&#64;{{ parent.author.username }}</span>
+                {{ 'Replying to' | t }} <span class="accent">&#64;{{ parent.author.username }}</span>
               </div>
             </div>
           </div>

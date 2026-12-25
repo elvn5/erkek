@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
 import { Notification, SocialApi, apiError } from '@erkek/shared';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Subscription } from 'rxjs';
+import { TPipe, TryTPipe } from '../core/i18n/i18n';
 import { mergeFresh } from '../core/notifications';
 import { UnreadService } from '../core/unread.service';
 import { NotificationList } from '../ui/notification-list';
@@ -28,18 +29,20 @@ const READ_DELAY_MS = 900;
 
 @Component({
   selector: 'app-notifications',
-  imports: [RouterLink, PageHeader, NotificationList, ProgressSpinner],
+  imports: [RouterLink, PageHeader, NotificationList, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Notifications">
+    <app-page-header [title]="'Notifications' | t">
       <nav class="tabs" role="tablist">
-        <a role="tab" routerLink="/notifications" [class.active]="active() === 'all'"><span>All</span></a>
+        <a role="tab" routerLink="/notifications" [class.active]="active() === 'all'"
+          ><span>{{ 'All' | t }}</span></a
+        >
         <a
           role="tab"
           routerLink="/notifications"
           [queryParams]="{ filter: 'mentions' }"
           [class.active]="active() === 'mentions'"
-          ><span>Mentions</span></a
+          ><span>{{ 'Mentions' | t }}</span></a
         >
       </nav>
     </app-page-header>
@@ -49,17 +52,17 @@ const READ_DELAY_MS = 900;
     }
 
     @if (error()) {
-      <p class="feed-message">{{ error() }}</p>
+      <p class="feed-message">{{ error() | tryT }}</p>
     } @else if (loading()) {
       <div class="feed-loading"><p-progress-spinner strokeWidth="4" styleClass="spinner" /></div>
     } @else if (done() && items().length === 0) {
       <div class="empty">
         @if (active() === 'mentions') {
-          <h2>Nothing to see here — yet</h2>
-          <p>When someone mentions you or replies to you, you’ll find it here.</p>
+          <h2>{{ 'Nothing to see here — yet' | t }}</h2>
+          <p>{{ 'When someone mentions you or replies to you, you’ll find it here.' | t }}</p>
         } @else {
-          <h2>Nothing to see here — yet</h2>
-          <p>Likes, reposts, replies and new followers will show up here.</p>
+          <h2>{{ 'Nothing to see here — yet' | t }}</h2>
+          <p>{{ 'Likes, reposts, replies and new followers will show up here.' | t }}</p>
         }
       </div>
     }

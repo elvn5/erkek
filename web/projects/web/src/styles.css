@@ -117,6 +117,11 @@
 .profile-menu-head:hover {
   background: var(--x-hover-strong);
 }
+.profile-menu-end {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--x-border);
+}
 .profile-menu-text {
   display: flex;
   flex-direction: column;
@@ -1127,6 +1132,10 @@ app-shell {
   color: #e7e9ea;
 }
 
+.settings-preferences {
+  justify-content: flex-start !important;
+}
+
 /* ---------- signed-out pages ---------- */
 .auth {
   display: grid;
@@ -1159,6 +1168,10 @@ app-shell {
   line-height: 36px;
   font-weight: 800;
   margin-bottom: 24px;
+}
+.auth-preferences {
+  max-width: 380px;
+  margin-top: 32px;
 }
 .auth-tabs {
   display: flex;

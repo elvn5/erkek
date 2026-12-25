@@ -16,6 +16,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { FeedItem, FeedPage, Post, apiError } from '@erkek/shared';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Observable, Subscription } from 'rxjs';
+import { TPipe, TryTPipe } from '../core/i18n/i18n';
 import { BlogPost } from './blog-post';
 import { PostCard } from './post-card';
 
@@ -24,7 +25,7 @@ export type FeedLoader = (cursor: string | null) => Observable<FeedPage>;
 /** Infinite timeline: loads pages from `loader` as the user scrolls to the end. */
 @Component({
   selector: 'app-feed',
-  imports: [PostCard, BlogPost, ProgressSpinner],
+  imports: [PostCard, BlogPost, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.feed-blog]': 'blog()', role: 'feed', '[attr.aria-busy]': 'loading()' },
   template: `
@@ -39,8 +40,8 @@ export type FeedLoader = (cursor: string | null) => Observable<FeedPage>;
     }
     @if (error()) {
       <div class="feed-message">
-        <p>{{ error() }}</p>
-        <button type="button" class="pill-btn pill-accent" (click)="more()">Retry</button>
+        <p>{{ error() | tryT }}</p>
+        <button type="button" class="pill-btn pill-accent" (click)="more()">{{ 'Retry' | t }}</button>
       </div>
     } @else if (loading()) {
       <div class="feed-loading"><p-progress-spinner strokeWidth="4" styleClass="spinner" /></div>
@@ -55,7 +56,7 @@ export type FeedLoader = (cursor: string | null) => Observable<FeedPage>;
 })
 export class FeedList {
   readonly loader = input.required<FeedLoader>();
-  readonly emptyTitle = input('Nothing to see here — yet');
+  readonly emptyTitle = input('');
   readonly emptyText = input('');
   /** Blog layout: title, author and date, image, excerpt, Details. */
   readonly blog = input(false);

@@ -10,7 +10,8 @@ import { InputText } from 'primeng/inputtext';
 import { Menu } from 'primeng/menu';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { Textarea } from 'primeng/textarea';
-import { compactNumber, displayName, joined } from '../core/format';
+import { compactNumber, counted, displayName, joined } from '../core/format';
+import { TPipe, TryTPipe, t, tryT } from '../core/i18n/i18n';
 import { SeoService } from '../core/seo.service';
 import { reportUser } from '../core/report';
 import { Avatar } from '../ui/avatar';
@@ -35,23 +36,26 @@ import { RichText } from '../ui/rich-text';
     Textarea,
     ProgressSpinner,
     Menu,
+    TPipe,
+    TryTPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (profile(); as p) {
-      <app-page-header
-        [back]="true"
-        [title]="name(p)"
-        [subtitle]="count(p.postsCount) + (p.postsCount === 1 ? ' post' : ' posts')"
-      />
+      <app-page-header [back]="true" [title]="name(p)" [subtitle]="posts(p.postsCount)" />
       <div class="profile-banner"></div>
       <header class="profile-head">
         <div class="profile-avatar"><app-avatar [user]="p" [size]="134" [link]="false" /></div>
         <div class="profile-actions">
           @if (p.isMe) {
-            <button type="button" class="pill-btn pill-outline" (click)="openEdit(p)">Edit profile</button>
+            <button type="button" class="pill-btn pill-outline" (click)="openEdit(p)">{{ 'Edit profile' | t }}</button>
           } @else {
-            <button type="button" class="icon-btn profile-more" aria-label="More" (click)="menu.toggle($event)">
+            <button
+              type="button"
+              class="icon-btn profile-more"
+              [attr.aria-label]="'More' | t"
+              (click)="menu.toggle($event)"
+            >
               <i class="pi pi-ellipsis-h"></i>
             </button>
             <p-menu #menu [model]="menuItems()" [popup]="true" appendTo="body" />
@@ -62,7 +66,7 @@ import { RichText } from '../ui/rich-text';
         <div class="post-handle">
           &#64;{{ p.username }}
           @if (p.followsYou) {
-            <span class="follows-you">Follows you</span>
+            <span class="follows-you">{{ 'Follows you' | t }}</span>
           }
         </div>
         @if (p.bio) {
@@ -78,26 +82,27 @@ import { RichText } from '../ui/rich-text';
               <a [href]="p.website" target="_blank" rel="noopener noreferrer nofollow">{{ host(p.website) }}</a></span
             >
           }
-          <span><i class="pi pi-calendar"></i> Joined {{ joinedAt(p.createdAt) }}</span>
+          <span><i class="pi pi-calendar"></i> {{ 'Joined {date}' | t: { date: joinedAt(p.createdAt) } }}</span>
         </div>
         <div class="profile-counts">
           <a [routerLink]="['/', p.username, 'following']"
-            ><b>{{ count(p.followingCount) }}</b> <span class="muted">Following</span></a
+            ><b>{{ count(p.followingCount) }}</b> <span class="muted">{{ 'Following' | t }}</span></a
           >
           <a [routerLink]="['/', p.username, 'followers']"
-            ><b>{{ count(p.followersCount) }}</b>
-            <span class="muted">{{ p.followersCount === 1 ? 'Follower' : 'Followers' }}</span></a
+            ><b>{{ count(p.followersCount) }}</b> <span class="muted">{{ followers(p.followersCount) }}</span></a
           >
         </div>
       </header>
       <nav class="tabs tabs-bordered" role="tablist">
-        <a role="tab" [routerLink]="['/', p.username]" [class.active]="activeTab() === 'posts'"><span>Posts</span></a>
+        <a role="tab" [routerLink]="['/', p.username]" [class.active]="activeTab() === 'posts'"
+          ><span>{{ 'Posts' | t }}</span></a
+        >
         <a role="tab" [routerLink]="['/', p.username, 'with_replies']" [class.active]="activeTab() === 'replies'"
-          ><span>Replies</span></a
+          ><span>{{ 'Replies' | t }}</span></a
         >
         @if (p.isMe) {
           <a role="tab" [routerLink]="['/', p.username, 'likes']" [class.active]="activeTab() === 'likes'"
-            ><span>Likes</span></a
+            ><span>{{ 'Likes' | t }}</span></a
           >
         }
       </nav>
@@ -109,33 +114,33 @@ import { RichText } from '../ui/rich-text';
         [dismissableMask]="true"
         [draggable]="false"
         position="top"
-        header="Edit profile"
+        [header]="'Edit profile' | t"
         styleClass="edit-dialog"
       >
         <form class="stack" [formGroup]="form" (ngSubmit)="save()">
-          <label>Name <input pInputText formControlName="name" maxlength="50" /></label>
-          <label>Bio <textarea pTextarea formControlName="bio" maxlength="160" rows="3"></textarea></label>
-          <label>Location <input pInputText formControlName="location" maxlength="30" /></label>
+          <label>{{ 'Name' | t }} <input pInputText formControlName="name" maxlength="50" /></label>
+          <label>{{ 'Bio' | t }} <textarea pTextarea formControlName="bio" maxlength="160" rows="3"></textarea></label>
+          <label>{{ 'Location' | t }} <input pInputText formControlName="location" maxlength="30" /></label>
           <label
-            >Website <input pInputText formControlName="website" maxlength="100" placeholder="example.com"
+            >{{ 'Website' | t }} <input pInputText formControlName="website" maxlength="100" placeholder="example.com"
           /></label>
           @if (editError()) {
-            <p class="error">{{ editError() }}</p>
+            <p class="error">{{ editError() | tryT }}</p>
           }
           <div class="row">
-            <span class="spacer"></span><p-button type="submit" label="Save" [loading]="saving()" />
+            <span class="spacer"></span><p-button type="submit" [label]="'Save' | t" [loading]="saving()" />
           </div>
         </form>
       </p-dialog>
     } @else if (missing()) {
-      <app-page-header [back]="true" title="Profile" />
+      <app-page-header [back]="true" [title]="'Profile' | t" />
       <div class="profile-banner"></div>
       <div class="empty">
-        <h2>This account doesn’t exist</h2>
-        <p>Try searching for another.</p>
+        <h2>{{ 'This account doesn’t exist' | t }}</h2>
+        <p>{{ 'Try searching for another.' | t }}</p>
       </div>
     } @else {
-      <app-page-header [back]="true" title="Profile" />
+      <app-page-header [back]="true" [title]="'Profile' | t" />
       <div class="feed-loading"><p-progress-spinner strokeWidth="4" styleClass="spinner" /></div>
     }
   `,
@@ -156,7 +161,9 @@ export class ProfilePage {
   protected readonly activeTab = computed(() => this.tab());
   protected readonly menuItems = computed<MenuItem[]>(() => {
     const username = this.profile()?.username ?? '';
-    return [{ label: `Report @${username}`, icon: 'pi pi-flag', command: () => reportUser(username) }];
+    return [
+      { label: t('Report @{name}', { name: username }), icon: 'pi pi-flag', command: () => reportUser(username) },
+    ];
   });
   protected readonly loader = computed<FeedLoader>(() => {
     const username = this.username();
@@ -176,6 +183,8 @@ export class ProfilePage {
 
   protected name = displayName;
   protected count = compactNumber;
+  protected posts = (n: number) => counted('{n} post|{n} posts', n);
+  protected followers = (n: number) => counted('Follower|Followers', n);
   protected joinedAt = joined;
 
   private readonly seo = inject(SeoService);
@@ -195,8 +204,8 @@ export class ProfilePage {
         error: (err: HttpErrorResponse) => {
           if (err.status === 404) {
             this.missing.set(true);
-            this.seo.notFound('Account not found');
-          } else this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+            this.seo.notFound(t('Account not found'));
+          } else this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
         },
       });
     });
@@ -206,8 +215,8 @@ export class ProfilePage {
     const who = displayName(p);
     const path = `/${p.username}` + (tab === 'replies' ? '/with_replies' : '');
     this.seo.set({
-      title: `${who} (@${p.username})` + (tab === 'replies' ? ' · Replies' : ''),
-      description: p.bio || `Stories by ${who} on Erkek.`,
+      title: `${who} (@${p.username})` + (tab === 'replies' ? ` · ${t('Replies')}` : ''),
+      description: p.bio || t('Stories by {name} on Erkek.', { name: who }),
       path,
       type: 'profile',
       jsonLd: {
@@ -251,7 +260,7 @@ export class ProfilePage {
       },
       error: (err) => {
         this.followBusy.set(false);
-        this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+        this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
       },
     });
   }
@@ -282,20 +291,20 @@ export class ProfilePage {
   }
 
   protected emptyTitle(p: Profile): string {
-    const who = p.isMe ? 'You' : `@${p.username}`;
+    const name = p.username;
     switch (this.tab()) {
       case 'likes':
-        return 'You don’t have any likes yet';
+        return t('You don’t have any likes yet');
       case 'replies':
-        return `${who} ${p.isMe ? 'haven’t' : 'hasn’t'} replied yet`;
+        return p.isMe ? t('You haven’t replied yet') : t('@{name} hasn’t replied yet', { name });
       default:
-        return `${who} ${p.isMe ? 'haven’t' : 'hasn’t'} posted yet`;
+        return p.isMe ? t('You haven’t posted yet') : t('@{name} hasn’t posted yet', { name });
     }
   }
 
   protected emptyText(p: Profile): string {
     if (this.tab() === 'likes')
-      return 'Tap the heart on any post to show it some love. When you do, it’ll show up here.';
-    return p.isMe ? 'When you post, it’ll show up here.' : 'When they do, their posts will show up here.';
+      return t('Tap the heart on any post to show it some love. When you do, it’ll show up here.');
+    return t(p.isMe ? 'When you post, it’ll show up here.' : 'When they do, their posts will show up here.');
   }
 }

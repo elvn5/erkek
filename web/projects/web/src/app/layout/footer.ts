@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Logo } from '@erkek/shared';
+import { AuthService, Logo } from '@erkek/shared';
 import { CONTACT_EMAIL } from '../core/contact';
+import { TPipe } from '../core/i18n/i18n';
+import { Preferences } from '../ui/preferences';
 
 /** Site footer: contact address, About and the legal pages. */
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink, Logo],
+  imports: [RouterLink, Logo, Preferences, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer>
@@ -14,14 +16,18 @@ import { CONTACT_EMAIL } from '../core/contact';
         <app-logo />
         <span>© {{ year }} Erkek</span>
       </div>
-      <nav aria-label="Footer">
-        <a routerLink="/about">About project</a>
-        <a href="/privacy.html">Privacy Policy</a>
-        <a href="/child-safety.html">Child safety</a>
+      <nav [attr.aria-label]="'Footer' | t">
+        <a routerLink="/about">{{ 'About project' | t }}</a>
+        <a href="/privacy.html">{{ 'Privacy Policy' | t }}</a>
+        <a href="/child-safety.html">{{ 'Child safety' | t }}</a>
       </nav>
       <address>
-        Contact: <a href="mailto:{{ email }}">{{ email }}</a>
+        {{ 'Contact:' | t }} <a href="mailto:{{ email }}">{{ email }}</a>
       </address>
+      <!-- Members have these in the profile menu. -->
+      @if (!auth.user()) {
+        <app-preferences />
+      }
     </footer>
   `,
   styles: `
@@ -65,6 +71,7 @@ import { CONTACT_EMAIL } from '../core/contact';
   `,
 })
 export class Footer {
+  protected readonly auth = inject(AuthService);
   protected readonly year = new Date().getFullYear();
   protected readonly email = CONTACT_EMAIL;
 }

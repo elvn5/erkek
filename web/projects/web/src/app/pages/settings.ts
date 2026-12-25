@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -18,32 +17,36 @@ import { MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Password } from 'primeng/password';
+import { fullTime, shortDate } from '../core/format';
+import { TPipe, TryTPipe, t, tryT } from '../core/i18n/i18n';
+import { Message } from '../core/i18n/messages';
 import { describeUserAgent } from '../core/user-agent';
 import { Avatar } from '../ui/avatar';
 import { PageHeader } from '../ui/page-header';
+import { Preferences } from '../ui/preferences';
 
 interface SettingsLink {
   link: string;
-  title: string;
-  text: string;
+  title: Message;
+  text: Message;
   icon: string;
 }
 
 /** Settings frame: the list of sections on the left, the open section on the right. */
 @Component({
   selector: 'app-settings',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, PageHeader],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, PageHeader, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="settings">
       <section class="settings-list">
-        <app-page-header title="Settings" />
+        <app-page-header [title]="'Settings' | t" />
         @for (s of sections; track s.link) {
           <a class="settings-link" [routerLink]="s.link" routerLinkActive="active">
             <i [class]="s.icon"></i>
             <span class="grow">
-              <b>{{ s.title }}</b>
-              <span class="muted">{{ s.text }}</span>
+              <b>{{ s.title | t }}</b>
+              <span class="muted">{{ s.text | t }}</span>
             </span>
             <i class="pi pi-angle-right muted"></i>
           </a>
@@ -76,7 +79,7 @@ export class SettingsPage {
       text: 'Get account notifications in Telegram.',
       icon: 'pi pi-bell',
     },
-    { link: 'display', title: 'Display', text: 'Colour theme and accent colour.', icon: 'pi pi-palette' },
+    { link: 'display', title: 'Display', text: 'Language, colour theme and accent colour.', icon: 'pi pi-palette' },
   ];
 }
 
@@ -84,44 +87,48 @@ export class SettingsPage {
 
 @Component({
   selector: 'app-settings-account',
-  imports: [ReactiveFormsModule, DatePipe, PageHeader, Button, InputText],
+  imports: [ReactiveFormsModule, PageHeader, Button, InputText, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Account information" />
+    <app-page-header [title]="'Account information' | t" />
     @if (auth.user(); as u) {
       <form class="settings-body stack" [formGroup]="form" (ngSubmit)="save()">
         <label
-          >Username
+          >{{ 'Username' | t }}
           <span class="input-prefix"
             ><span class="muted">&#64;</span><input pInputText formControlName="username" maxlength="15"
           /></span>
         </label>
         <p class="hint muted">
-          3–15 characters: letters, digits and underscores. Your profile is at /{{ form.value.username || u.username }}.
+          {{
+            '3–15 characters: letters, digits and underscores. Your profile is at /{name}.'
+              | t: { name: form.value.username || u.username }
+          }}
         </p>
         @if (msg()) {
-          <p [class]="ok() ? 'success' : 'error'">{{ msg() }}</p>
+          <p [class]="ok() ? 'success' : 'error'">{{ msg() | tryT }}</p>
         }
         <div class="row">
-          <span class="spacer"></span><p-button type="submit" label="Save" [disabled]="form.invalid || form.pristine" />
+          <span class="spacer"></span
+          ><p-button type="submit" [label]="'Save' | t" [disabled]="form.invalid || form.pristine" />
         </div>
       </form>
       <dl class="settings-facts">
-        <dt>Email</dt>
+        <dt>{{ 'Email' | t }}</dt>
         <dd>
           {{ u.email }}
           @if (u.emailVerifiedAt) {
-            <span class="badge">verified</span>
+            <span class="badge">{{ 'verified' | t }}</span>
           } @else {
-            <span class="badge">not verified</span>
-            <button type="button" class="link-btn" (click)="resend()">Resend confirmation</button>
+            <span class="badge">{{ 'not verified' | t }}</span>
+            <button type="button" class="link-btn" (click)="resend()">{{ 'Resend confirmation' | t }}</button>
           }
         </dd>
-        <dt>Account created</dt>
-        <dd>{{ u.createdAt | date: 'medium' }}</dd>
+        <dt>{{ 'Account created' | t }}</dt>
+        <dd>{{ dateTime(u.createdAt) }}</dd>
         @if (u.role === 'admin') {
-          <dt>Role</dt>
-          <dd>Administrator</dd>
+          <dt>{{ 'Role' | t }}</dt>
+          <dd>{{ 'Administrator' | t }}</dd>
         }
       </dl>
     }
@@ -129,6 +136,7 @@ export class SettingsPage {
 })
 export class AccountSettings {
   protected readonly auth = inject(AuthService);
+  protected readonly dateTime = fullTime;
   private readonly api = inject(SocialApi);
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE);
@@ -156,20 +164,20 @@ export class AccountSettings {
 
   protected resend(): void {
     this.http.post(`${this.base}/auth/resend-verification`, {}).subscribe({
-      next: () => this.toast.add({ severity: 'info', summary: 'Confirmation email sent', life: 3000 }),
-      error: (err) => this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 }),
+      next: () => this.toast.add({ severity: 'info', summary: t('Confirmation email sent'), life: 3000 }),
+      error: (err) => this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 }),
     });
   }
 }
 
 @Component({
   selector: 'app-settings-password',
-  imports: [ReactiveFormsModule, PageHeader, Button, Password],
+  imports: [ReactiveFormsModule, PageHeader, Button, Password, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Change your password" />
+    <app-page-header [title]="'Change your password' | t" />
     <form class="settings-body stack" [formGroup]="form" (ngSubmit)="save()">
-      <label for="current-password">Current password</label>
+      <label for="current-password">{{ 'Current password' | t }}</label>
       <p-password
         inputId="current-password"
         formControlName="currentPassword"
@@ -179,7 +187,7 @@ export class AccountSettings {
         styleClass="w-full"
         inputStyleClass="w-full"
       />
-      <label for="new-password">New password (at least 8 characters)</label>
+      <label for="new-password">{{ 'New password (at least 8 characters)' | t }}</label>
       <p-password
         inputId="new-password"
         formControlName="newPassword"
@@ -189,12 +197,12 @@ export class AccountSettings {
         styleClass="w-full"
         inputStyleClass="w-full"
       />
-      <p class="hint muted">Changing your password will sign you out of all your other devices.</p>
+      <p class="hint muted">{{ 'Changing your password will sign you out of all your other devices.' | t }}</p>
       @if (msg()) {
-        <p [class]="ok() ? 'success' : 'error'">{{ msg() }}</p>
+        <p [class]="ok() ? 'success' : 'error'">{{ msg() | tryT }}</p>
       }
       <div class="row">
-        <span class="spacer"></span><p-button type="submit" label="Save" [disabled]="form.invalid" />
+        <span class="spacer"></span><p-button type="submit" [label]="'Save' | t" [disabled]="form.invalid" />
       </div>
     </form>
   `,
@@ -226,12 +234,12 @@ export class PasswordSettings {
 
 @Component({
   selector: 'app-settings-devices',
-  imports: [DatePipe, PageHeader],
+  imports: [PageHeader, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Sessions" subtitle="Devices signed in to your account" />
+    <app-page-header [title]="'Sessions' | t" [subtitle]="'Devices signed in to your account' | t" />
     @if (error()) {
-      <p class="settings-body error">{{ error() }}</p>
+      <p class="settings-body error">{{ error() | tryT }}</p>
     }
     @for (s of sessions(); track s.id) {
       <div class="session">
@@ -239,22 +247,22 @@ export class PasswordSettings {
         <div class="grow">
           <b>{{ device(s.userAgent) }}</b>
           @if (s.current) {
-            <span class="badge">this device</span>
+            <span class="badge">{{ 'this device' | t }}</span>
           }
           <div class="muted">
-            {{ s.ip || 'unknown IP' }} · signed in {{ s.createdAt | date: 'mediumDate' }} · active
-            {{ s.lastUsedAt | date: 'short' }}
+            {{ s.ip || ('unknown IP' | t) }} · {{ 'signed in {date}' | t: { date: date(s.createdAt) } }} ·
+            {{ 'active {date}' | t: { date: dateTime(s.lastUsedAt) } }}
           </div>
         </div>
         @if (!s.current) {
-          <button type="button" class="pill-btn pill-outline" (click)="revoke(s)">Sign out</button>
+          <button type="button" class="pill-btn pill-outline" (click)="revoke(s)">{{ 'Sign out' | t }}</button>
         }
       </div>
     }
     @if (sessions().length > 1) {
       <div class="settings-body">
         <button type="button" class="pill-btn pill-danger-text" (click)="revokeOthers()">
-          Sign out of all other sessions
+          {{ 'Sign out of all other sessions' | t }}
         </button>
       </div>
     }
@@ -273,6 +281,8 @@ export class DevicesSettings {
   }
 
   protected device = describeUserAgent;
+  protected date = shortDate;
+  protected dateTime = fullTime;
 
   protected isMobile(ua: string): boolean {
     return /Android|iPhone|iPad|erkek-mobile/i.test(ua);
@@ -295,32 +305,38 @@ export class DevicesSettings {
 
 @Component({
   selector: 'app-settings-telegram',
-  imports: [PageHeader, Button],
+  imports: [PageHeader, Button, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Notifications" subtitle="Telegram" />
+    <app-page-header [title]="'Notifications' | t" subtitle="Telegram" />
     <div class="settings-body stack">
       @if (auth.user()?.telegramChatId) {
         <p>
-          Telegram is linked{{ auth.user()?.telegramUsername ? ' as @' + auth.user()?.telegramUsername : '' }}. Account
-          alerts (like password changes) are sent there.
+          @if (auth.user()?.telegramUsername; as name) {
+            {{ 'Telegram is linked as @{name}.' | t: { name } }}
+          } @else {
+            {{ 'Telegram is linked.' | t }}
+          }
+          {{ 'Account alerts (like password changes) are sent there.' | t }}
         </p>
-        <div class="row"><p-button label="Unlink" severity="secondary" [outlined]="true" (onClick)="unlink()" /></div>
+        <div class="row">
+          <p-button [label]="'Unlink' | t" severity="secondary" [outlined]="true" (onClick)="unlink()" />
+        </div>
       } @else if (link(); as l) {
         @if (l.url) {
           <p>
-            Open the bot and press <b>Start</b>: <a [href]="l.url" target="_blank" rel="noopener">{{ l.url }}</a>
+            {{ 'Open the bot and press Start:' | t }} <a [href]="l.url" target="_blank" rel="noopener">{{ l.url }}</a>
           </p>
         } @else {
           <p>
-            Send <code>/start {{ l.code }}</code> to the bot.
+            {{ 'Send this to the bot:' | t }} <code>/start {{ l.code }}</code>
           </p>
         }
-        <p class="muted">The code expires in {{ l.expiresIn / 60 }} minutes.</p>
-        <div class="row"><p-button label="I’ve linked it" (onClick)="refresh()" /></div>
+        <p class="muted">{{ 'The code expires in {n} minutes.' | t: { n: l.expiresIn / 60 } }}</p>
+        <div class="row"><p-button [label]="'I’ve linked it' | t" (onClick)="refresh()" /></div>
       } @else {
-        <p class="muted">Get account alerts in Telegram.</p>
-        <div class="row"><p-button label="Link Telegram" (onClick)="start()" /></div>
+        <p class="muted">{{ 'Get account alerts in Telegram.' | t }}</p>
+        <div class="row"><p-button [label]="'Link Telegram' | t" (onClick)="start()" /></div>
       }
     </div>
   `,
@@ -346,27 +362,32 @@ export class TelegramSettings {
 
 @Component({
   selector: 'app-settings-display',
-  imports: [FormsModule, PageHeader, Avatar],
+  imports: [FormsModule, PageHeader, Avatar, Preferences, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Display" />
+    <app-page-header [title]="'Display' | t" />
     <div class="settings-body stack">
       <p class="muted">
-        Manage your colour and background. These settings affect all the Erkek accounts on this browser.
+        {{
+          'Manage your language, colour and background. These settings affect all the Erkek accounts on this browser.'
+            | t
+        }}
       </p>
+      <app-preferences class="settings-preferences" />
       <div class="display-preview">
         <app-avatar [user]="sample" [link]="false" />
         <div>
           <div><b>Erkek</b> <span class="muted">&#64;erkek · 1h</span></div>
           <p>
-            At the heart of Erkek are short messages called posts — just like this one — which can include
-            <span class="accent">#hashtags</span> and <span class="accent">&#64;mentions</span>.
+            {{ 'At the heart of Erkek are short messages called posts — just like this one — which can include' | t }}
+            <span class="accent">{{ '#hashtags' | t }}</span> {{ 'and' | t }}
+            <span class="accent">{{ '@mentions' | t }}</span>.
           </p>
         </div>
       </div>
 
-      <h3 class="settings-h">Colour</h3>
-      <div class="accent-picker" role="radiogroup" aria-label="Accent colour">
+      <h3 class="settings-h">{{ 'Colour' | t }}</h3>
+      <div class="accent-picker" role="radiogroup" [attr.aria-label]="'Accent colour' | t">
         @for (a of accents; track a.id) {
           <button
             type="button"
@@ -374,7 +395,7 @@ export class TelegramSettings {
             class="accent-swatch"
             [style.background]="a.color"
             [attr.aria-checked]="theme.accent() === a.id"
-            [attr.aria-label]="a.id"
+            [attr.aria-label]="a.id | t"
             (click)="theme.accent.set(a.id)"
           >
             @if (theme.accent() === a.id) {
@@ -384,12 +405,12 @@ export class TelegramSettings {
         }
       </div>
 
-      <h3 class="settings-h">Background</h3>
-      <div class="bg-picker" role="radiogroup" aria-label="Background">
+      <h3 class="settings-h">{{ 'Background' | t }}</h3>
+      <div class="bg-picker" role="radiogroup" [attr.aria-label]="'Background' | t">
         @for (b of backgrounds; track b.id) {
           <label class="bg-option" [class]="'bg-option bg-' + b.id" [class.active]="theme.theme() === b.id">
             <input type="radio" name="bg" [value]="b.id" [ngModel]="theme.theme()" (ngModelChange)="pick($event)" />
-            <span>{{ b.label }}</span>
+            <span>{{ b.label | t }}</span>
           </label>
         }
       </div>
@@ -399,7 +420,7 @@ export class TelegramSettings {
 export class DisplaySettings {
   protected readonly theme = inject(ThemeService);
   protected readonly accents = ACCENTS;
-  protected readonly backgrounds: { id: DisplayTheme; label: string }[] = [
+  protected readonly backgrounds: { id: DisplayTheme; label: Message }[] = [
     { id: 'light', label: 'Default' },
     { id: 'dim', label: 'Dim' },
     { id: 'dark', label: 'Lights out' },

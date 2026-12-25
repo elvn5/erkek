@@ -18,7 +18,8 @@ import { AuthService, Post, PostDetail, SocialApi, apiError } from '@erkek/share
 import { MessageService } from 'primeng/api';
 import { ProgressSpinner } from 'primeng/progressspinner';
 import { ComposeService } from '../core/compose.service';
-import { compactNumber, displayName, fullTime } from '../core/format';
+import { compactNumber, counted, displayName, fullTime, shortDate } from '../core/format';
+import { TPipe, t, tryT } from '../core/i18n/i18n';
 import { SeoService } from '../core/seo.service';
 import { Avatar } from '../ui/avatar';
 import { Composer } from '../ui/composer';
@@ -30,10 +31,10 @@ import { RichText } from '../ui/rich-text';
 /** A post on its own page: the thread above it, the post in large type, the reply box and replies. */
 @Component({
   selector: 'app-post-detail',
-  imports: [RouterLink, PageHeader, PostCard, Avatar, RichText, Composer, FeedList, ProgressSpinner],
+  imports: [RouterLink, PageHeader, PostCard, Avatar, RichText, Composer, FeedList, ProgressSpinner, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [back]="true" [title]="detail()?.post?.title ? 'Story' : 'Post'" />
+    <app-page-header [back]="true" [title]="(detail()?.post?.title ? 'Story' : 'Post') | t" />
     @if (detail(); as d) {
       @for (a of d.ancestors; track a.id) {
         <app-post [post]="a" [threadLine]="true" [showReplyingTo]="false" />
@@ -51,10 +52,11 @@ import { RichText } from '../ui/rich-text';
               <div class="grow">
                 <a class="post-name" rel="author" [routerLink]="['/', p.author.username]">{{ name(p.author) }}</a>
                 <div class="muted">
-                  {{ p.readingMinutes }} min read ·
+                  {{ '{n} min read' | t: { n: p.readingMinutes } }} ·
                   <time [attr.datetime]="p.createdAt">{{ date(p.createdAt) }}</time>
                   @if (p.updatedAt) {
-                    · Edited <time class="sr-only" [attr.datetime]="p.updatedAt">{{ date(p.updatedAt) }}</time>
+                    · {{ 'Edited' | t }}
+                    <time class="sr-only" [attr.datetime]="p.updatedAt">{{ date(p.updatedAt) }}</time>
                   }
                 </div>
               </div>
@@ -63,7 +65,7 @@ import { RichText } from '../ui/rich-text';
                   class="p-button p-button-sm p-button-outlined p-button-secondary story-edit"
                   [routerLink]="['/write', p.id]"
                 >
-                  <i class="pi pi-pencil"></i> Edit
+                  <i class="pi pi-pencil"></i> {{ 'Edit' | t }}
                 </a>
               }
             </div>
@@ -78,7 +80,7 @@ import { RichText } from '../ui/rich-text';
             <p class="post-focus-time muted">
               <time [attr.datetime]="p.createdAt">{{ time(p.createdAt) }}</time> ·
               <b class="text">{{ count(p.viewCount) }}</b>
-              {{ p.viewCount === 1 ? 'View' : 'Views' }}
+              {{ views(p.viewCount) }}
             </p>
             <div class="post-focus-actions">
               <app-post [post]="p" class="actions-only" (deleted)="gone()" />
@@ -87,7 +89,7 @@ import { RichText } from '../ui/rich-text';
         </article>
       } @else {
         <article class="post-focus">
-          <h1 class="sr-only">Post by {{ name(p.author) }}</h1>
+          <h1 class="sr-only">{{ 'Post by {name}' | t: { name: name(p.author) } }}</h1>
           <header class="post-focus-head">
             <app-avatar [user]="p.author" />
             <div class="grow">
@@ -99,7 +101,7 @@ import { RichText } from '../ui/rich-text';
           </header>
           @if (p.replyToUsername && !d.ancestors.length) {
             <div class="post-replying">
-              Replying to <a [routerLink]="['/', p.replyToUsername]">&#64;{{ p.replyToUsername }}</a>
+              {{ 'Replying to' | t }} <a [routerLink]="['/', p.replyToUsername]">&#64;{{ p.replyToUsername }}</a>
             </div>
           }
           <p class="post-focus-text"><app-rich-text [text]="p.body" /></p>
@@ -107,7 +109,7 @@ import { RichText } from '../ui/rich-text';
             <p class="post-focus-time muted">
               <time [attr.datetime]="p.createdAt">{{ time(p.createdAt) }}</time> ·
               <b class="text">{{ count(p.viewCount) }}</b>
-              {{ p.viewCount === 1 ? 'View' : 'Views' }}
+              {{ views(p.viewCount) }}
             </p>
             <div class="post-focus-actions">
               <app-post [post]="p" class="actions-only" (deleted)="gone()" />
@@ -115,23 +117,25 @@ import { RichText } from '../ui/rich-text';
           </footer>
         </article>
       }
-      <section aria-label="Replies">
+      <section [attr.aria-label]="'Replies' | t">
         @if (me()) {
           <div class="inline-composer reply-composer">
             <app-composer [replyTo]="d.post" [compact]="true" />
           </div>
         } @else {
           <p class="signin-prompt">
-            <a class="pill-btn pill-accent" routerLink="/login" [queryParams]="{ returnUrl: here() }">Sign in</a>
-            to reply, like and follow.
+            <a class="pill-btn pill-accent" routerLink="/login" [queryParams]="{ returnUrl: here() }">{{
+              'Sign in' | t
+            }}</a>
+            {{ 'to reply, like and follow.' | t }}
           </p>
         }
         <app-feed [loader]="replies()" emptyTitle="" />
       </section>
     } @else if (missing()) {
       <div class="empty">
-        <h2>Hmm…this page doesn’t exist.</h2>
-        <p>The post may have been deleted.</p>
+        <h2>{{ 'Hmm…this page doesn’t exist.' | t }}</h2>
+        <p>{{ 'The post may have been deleted.' | t }}</p>
       </div>
     } @else {
       <div class="feed-loading"><p-progress-spinner strokeWidth="4" styleClass="spinner" /></div>
@@ -156,11 +160,10 @@ export class PostDetailPage {
   protected name = displayName;
   protected time = fullTime;
   protected count = compactNumber;
+  protected views = (n: number) => counted('View|Views', n);
   private readonly auth = inject(AuthService);
   protected readonly me = computed(() => this.auth.user()?.id);
-  protected date(iso: string): string {
-    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-  }
+  protected date = shortDate;
 
   private readonly seo = inject(SeoService);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -183,8 +186,8 @@ export class PostDetailPage {
         error: (err: HttpErrorResponse) => {
           if (err.status === 404) {
             this.missing.set(true);
-            this.seo.notFound('Post not found');
-          } else this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+            this.seo.notFound(t('Post not found'));
+          } else this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
         },
       });
     });

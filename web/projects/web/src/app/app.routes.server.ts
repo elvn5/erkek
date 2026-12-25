@@ -13,6 +13,7 @@ export const serverRoutes: ServerRoute[] = [
     'reset-password',
     'verify-email',
     'quests',
+    'level-up',
     'write',
     'write/:id',
     'home',

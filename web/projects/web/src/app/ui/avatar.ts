@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { avatarColor, displayName } from '../core/format';
+import { TPipe } from '../core/i18n/i18n';
 
 /** Round avatar with the user's initial on a colour derived from their id. */
 @Component({
   selector: 'app-avatar',
-  imports: [RouterLink],
+  imports: [RouterLink, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (link()) {
@@ -16,7 +17,7 @@ import { avatarColor, displayName } from '../core/format';
         [style.height.px]="size()"
         [style.font-size.px]="size() * 0.42"
         [style.background]="color()"
-        [attr.aria-label]="user().username + ' profile'"
+        [attr.aria-label]="'{name} profile' | t: { name: user().username }"
         (click)="$event.stopPropagation()"
         >{{ initial() }}</a
       >

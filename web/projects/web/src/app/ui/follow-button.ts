@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { TPipe } from '../core/i18n/i18n';
 
 /** "Follow" (inverse pill) / "Following" (outlined) that turns into a red "Unfollow" on hover. */
 @Component({
   selector: 'app-follow-button',
+  imports: [TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
@@ -15,7 +17,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       (mouseleave)="hover.set(false)"
       (click)="$event.stopPropagation(); toggled.emit()"
     >
-      {{ following() ? (hover() ? 'Unfollow' : 'Following') : 'Follow' }}
+      {{ (following() ? (hover() ? 'Unfollow' : 'Following##button') : 'Follow') | t }}
     </button>
   `,
 })

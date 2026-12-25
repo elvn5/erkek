@@ -17,6 +17,16 @@
         document.documentElement.dataset.accent = d.accent || 'blue';
         if (t !== 'light') document.documentElement.classList.add('x-dark');
       } catch (e) {}
+      // The saved language or the browser's, as in core/i18n/i18n.ts.
+      try {
+        var l = [localStorage.getItem('erkek.lang')].concat(navigator.languages || []).map(function (x) {
+          return (x || '').slice(0, 2).toLowerCase();
+        });
+        document.documentElement.lang =
+          l.filter(function (x) {
+            return ['ru', 'en', 'tr', 'ky'].indexOf(x) >= 0;
+          })[0] || 'en';
+      } catch (e) {}
     </script>
   </head>
   <body>

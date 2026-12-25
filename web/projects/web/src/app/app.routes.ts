@@ -1,7 +1,11 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from '@erkek/shared';
+import { Message } from './core/i18n/messages';
 import { AuthLayout } from './layout/auth-layout';
 import { Shell } from './layout/shell';
+
+/** Checks that a route's title has translations; TranslatedTitle shows it. */
+const title = (message: Message) => message;
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -14,28 +18,28 @@ export const routes: Routes = [
         path: 'login',
         loadComponent: () => import('./pages/auth').then((m) => m.LoginPage),
         canActivate: [guestGuard],
-        title: 'Sign in · Erkek',
+        title: title('Sign in'),
       },
       {
         path: 'register',
         loadComponent: () => import('./pages/auth').then((m) => m.RegisterPage),
         canActivate: [guestGuard],
-        title: 'Create account · Erkek',
+        title: title('Create account'),
       },
       {
         path: 'forgot-password',
         loadComponent: () => import('./pages/auth').then((m) => m.ForgotPasswordPage),
-        title: 'Forgot password · Erkek',
+        title: title('Forgot password'),
       },
       {
         path: 'reset-password',
         loadComponent: () => import('./pages/auth').then((m) => m.ResetPasswordPage),
-        title: 'Reset password · Erkek',
+        title: title('Reset password'),
       },
       {
         path: 'verify-email',
         loadComponent: () => import('./pages/auth').then((m) => m.VerifyEmailPage),
-        title: 'Verify email · Erkek',
+        title: title('Verify email'),
       },
     ],
   },
@@ -45,7 +49,7 @@ export const routes: Routes = [
     path: 'quests',
     loadComponent: () => import('./pages/quests').then((m) => m.QuestsPage),
     canActivate: [authGuard],
-    title: 'Quests · Erkek',
+    title: title('Quests'),
   },
 
   // The story editor takes the whole screen too: /write is a new story, /write/:id edits one.
@@ -53,13 +57,13 @@ export const routes: Routes = [
     path: 'write',
     loadComponent: () => import('./pages/write').then((m) => m.WritePage),
     canActivate: [authGuard],
-    title: 'Write a story · Erkek',
+    title: title('Write a story'),
   },
   {
     path: 'write/:id',
     loadComponent: () => import('./pages/write').then((m) => m.WritePage),
     canActivate: [authGuard],
-    title: 'Edit story · Erkek',
+    title: title('Edit story'),
   },
 
   // The app. Home, About, stories and profiles are public (all but Home server-rendered for search engines,
@@ -71,25 +75,31 @@ export const routes: Routes = [
       {
         path: 'home',
         loadComponent: () => import('./pages/home').then((m) => m.HomePage),
-        title: 'Home · Erkek',
+        title: title('Home'),
       },
       {
         path: 'explore',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/explore').then((m) => m.ExplorePage),
-        title: 'Explore · Erkek',
+        title: title('Explore'),
       },
       {
         path: 'notifications',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/notifications').then((m) => m.NotificationsPage),
-        title: 'Notifications · Erkek',
+        title: title('Notifications'),
+      },
+      {
+        path: 'level-up',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/level').then((m) => m.LevelPage),
+        title: title('Level up'),
       },
       {
         path: 'settings',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/settings').then((m) => m.SettingsPage),
-        title: 'Settings · Erkek',
+        title: title('Settings'),
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'account' },
           { path: 'account', loadComponent: () => import('./pages/settings').then((m) => m.AccountSettings) },
@@ -135,7 +145,7 @@ export const routes: Routes = [
       {
         path: ':username/status/:id',
         loadComponent: () => import('./pages/post-detail').then((m) => m.PostDetailPage),
-        title: 'Post · Erkek',
+        title: title('Post'),
       },
     ],
   },

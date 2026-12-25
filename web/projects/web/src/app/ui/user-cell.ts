@@ -3,13 +3,14 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService, SocialApi, UserSummary, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
 import { displayName } from '../core/format';
+import { TPipe, tryT } from '../core/i18n/i18n';
 import { Avatar } from './avatar';
 import { FollowButton } from './follow-button';
 
 /** A person in a list (search, followers, who to follow) with a Follow button. */
 @Component({
   selector: 'app-user-cell',
-  imports: [RouterLink, Avatar, FollowButton],
+  imports: [RouterLink, Avatar, FollowButton, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let u = state();
@@ -22,7 +23,7 @@ import { FollowButton } from './follow-button';
             <div class="post-handle">
               &#64;{{ u.username }}
               @if (u.followsYou) {
-                <span class="follows-you">Follows you</span>
+                <span class="follows-you">{{ 'Follows you' | t }}</span>
               }
             </div>
           </div>
@@ -63,7 +64,7 @@ export class UserCell {
       },
       error: (err) => {
         this.busy.set(false);
-        this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+        this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
       },
     });
   }

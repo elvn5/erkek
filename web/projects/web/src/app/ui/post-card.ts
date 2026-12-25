@@ -6,6 +6,7 @@ import { Menu } from 'primeng/menu';
 import { Tooltip } from 'primeng/tooltip';
 import { ComposeService } from '../core/compose.service';
 import { compactNumber, displayName, fullTime, relativeTime } from '../core/format';
+import { TPipe, t, tryT } from '../core/i18n/i18n';
 import { reportPost } from '../core/report';
 import { Avatar } from './avatar';
 import { RichText } from './rich-text';
@@ -13,7 +14,7 @@ import { RichText } from './rich-text';
 /** One post in a timeline: header, text (or a story's title card) and the reply / repost / like / views / share row. */
 @Component({
   selector: 'app-post',
-  imports: [RouterLink, Avatar, RichText, Menu, Tooltip],
+  imports: [RouterLink, Avatar, RichText, Menu, Tooltip, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let p = state();
@@ -27,9 +28,9 @@ import { RichText } from './rich-text';
       @if (repostedBy(); as r) {
         <div class="post-context">
           <i class="pi pi-sync"></i>
-          <a [routerLink]="['/', r.username]" (click)="$event.stopPropagation()"
-            >{{ r.id === auth.user()?.id ? 'You' : name(r) }} reposted</a
-          >
+          <a [routerLink]="['/', r.username]" (click)="$event.stopPropagation()">{{
+            r.id === auth.user()?.id ? ('You reposted' | t) : ('{name} reposted' | t: { name: name(r) })
+          }}</a>
         </div>
       }
       <div class="post-row">
@@ -60,7 +61,7 @@ import { RichText } from './rich-text';
             <button
               type="button"
               class="icon-btn post-more"
-              aria-label="More"
+              [attr.aria-label]="'More' | t"
               (click)="$event.stopPropagation(); menu.toggle($event)"
             >
               <i class="pi pi-ellipsis-h"></i>
@@ -68,7 +69,7 @@ import { RichText } from './rich-text';
           </div>
           @if (p.replyToUsername && showReplyingTo()) {
             <div class="post-replying">
-              Replying to
+              {{ 'Replying to' | t }}
               <a [routerLink]="['/', p.replyToUsername]" (click)="$event.stopPropagation()"
                 >&#64;{{ p.replyToUsername }}</a
               >
@@ -79,7 +80,7 @@ import { RichText } from './rich-text';
               <div class="story-card-text">
                 <h3 class="story-card-title">{{ p.title }}</h3>
                 <p class="story-card-sub">{{ p.subtitle || p.body }}</p>
-                <span class="story-card-meta muted">{{ p.readingMinutes }} min read</span>
+                <span class="story-card-meta muted">{{ '{n} min read' | t: { n: p.readingMinutes } }}</span>
               </div>
               @if (p.coverUrl) {
                 <img class="story-card-cover" [src]="p.coverUrl" alt="" loading="lazy" />
@@ -92,7 +93,7 @@ import { RichText } from './rich-text';
             <button
               type="button"
               class="action action-reply"
-              pTooltip="Reply"
+              [pTooltip]="'Reply' | t"
               tooltipPosition="bottom"
               (click)="reply($event)"
             >
@@ -103,7 +104,7 @@ import { RichText } from './rich-text';
               type="button"
               class="action action-repost"
               [class.on]="p.reposted"
-              [pTooltip]="p.reposted ? 'Undo repost' : 'Repost'"
+              [pTooltip]="(p.reposted ? 'Undo repost' : 'Repost') | t"
               tooltipPosition="bottom"
               (click)="toggleRepost($event)"
             >
@@ -114,7 +115,7 @@ import { RichText } from './rich-text';
               type="button"
               class="action action-like"
               [class.on]="p.liked"
-              [pTooltip]="p.liked ? 'Unlike' : 'Like'"
+              [pTooltip]="(p.liked ? 'Unlike' : 'Like') | t"
               tooltipPosition="bottom"
               (click)="toggleLike($event)"
             >
@@ -124,7 +125,7 @@ import { RichText } from './rich-text';
             <a
               class="action action-views"
               [routerLink]="permalink()"
-              pTooltip="Views"
+              [pTooltip]="'Views' | t"
               tooltipPosition="bottom"
               (click)="$event.stopPropagation()"
             >
@@ -134,7 +135,7 @@ import { RichText } from './rich-text';
             <button
               type="button"
               class="action action-share"
-              pTooltip="Copy link"
+              [pTooltip]="'Copy link' | t"
               tooltipPosition="bottom"
               (click)="share($event)"
             >
@@ -167,18 +168,23 @@ export class PostCard {
   protected readonly relative = computed(() => relativeTime(this.state().createdAt));
   protected readonly full = computed(() => fullTime(this.state().createdAt));
   protected readonly menuItems = computed<MenuItem[]>(() => {
-    const items: MenuItem[] = [{ label: 'Copy link', icon: 'pi pi-link', command: () => this.copyLink() }];
+    const items: MenuItem[] = [{ label: t('Copy link'), icon: 'pi pi-link', command: () => this.copyLink() }];
     if (this.state().author.id === this.auth.user()?.id) {
-      items.unshift({ label: 'Delete', icon: 'pi pi-trash', styleClass: 'menu-danger', command: () => this.remove() });
+      items.unshift({
+        label: t('Delete'),
+        icon: 'pi pi-trash',
+        styleClass: 'menu-danger',
+        command: () => this.remove(),
+      });
       if (this.state().title) {
         items.unshift({
-          label: 'Edit story',
+          label: t('Edit story'),
           icon: 'pi pi-pencil',
           command: () => this.router.navigate(['/write', this.state().id]),
         });
       }
     } else {
-      items.push({ label: 'Report post', icon: 'pi pi-flag', command: () => this.report() });
+      items.push({ label: t('Report post'), icon: 'pi pi-flag', command: () => this.report() });
     }
     return items;
   });
@@ -238,33 +244,34 @@ export class PostCard {
   private copyLink(): void {
     const url = this.url();
     navigator.clipboard?.writeText(url).then(
-      () => this.toast.add({ severity: 'info', summary: 'Copied to clipboard', life: 2500 }),
-      () => this.toast.add({ severity: 'error', summary: 'Could not copy the link', life: 3000 }),
+      () => this.toast.add({ severity: 'info', summary: t('Copied to clipboard'), life: 2500 }),
+      () => this.toast.add({ severity: 'error', summary: t('Could not copy the link'), life: 3000 }),
     );
   }
 
   private remove(): void {
     this.confirm.confirm({
-      header: this.state().title ? 'Delete story?' : 'Delete post?',
-      message:
+      header: t(this.state().title ? 'Delete story?' : 'Delete post?'),
+      message: t(
         'This can’t be undone and it will be removed from your profile, the timeline of any accounts that follow you, and from search results.',
-      acceptLabel: 'Delete',
-      rejectLabel: 'Cancel',
+      ),
+      acceptLabel: t('Delete'),
+      rejectLabel: t('Cancel'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-secondary p-button-outlined',
       accept: () =>
         this.api.deletePost(this.state().id).subscribe({
           next: () => {
-            this.toast.add({ severity: 'info', summary: 'Your post was deleted', life: 2500 });
+            this.toast.add({ severity: 'info', summary: t('Your post was deleted'), life: 2500 });
             this.deleted.emit(this.state());
           },
-          error: (err) => this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 }),
+          error: (err) => this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 }),
         }),
     });
   }
 
   private fail(before: Post, err: unknown): void {
     this.state.set(before);
-    this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+    this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
   }
 }

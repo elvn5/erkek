@@ -34,6 +34,7 @@ Disallow: /explore
 Disallow: /notifications
 Disallow: /settings
 Disallow: /quests
+Disallow: /level-up
 Disallow: /write
 Disallow: /login
 Disallow: /register

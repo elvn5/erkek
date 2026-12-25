@@ -2,19 +2,20 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { QuestPath, SocialApi, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
+import { TPipe, TryTPipe, t, tryT } from '../core/i18n/i18n';
 import { QuestMap } from '../ui/quest-map';
 
 /** The quest path on its own full screen: the road climbs from the bottom, one quest at a time. */
 @Component({
   selector: 'app-quests',
-  imports: [QuestMap, RouterLink],
+  imports: [QuestMap, RouterLink, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="quests-bar">
-      <a routerLink="/home" class="icon-btn" aria-label="Back to home"><i class="pi pi-arrow-left"></i></a>
+      <a routerLink="/home" class="icon-btn" [attr.aria-label]="'Back to home' | t"><i class="pi pi-arrow-left"></i></a>
       <div>
-        <h1>Quests</h1>
-        <div class="quests-sub">One quest at a time</div>
+        <h1>{{ 'Quests' | t }}</h1>
+        <div class="quests-sub">{{ 'One quest at a time' | t }}</div>
       </div>
     </header>
 
@@ -22,7 +23,7 @@ import { QuestMap } from '../ui/quest-map';
       <app-quest-map [path]="p">
         <section class="quest-window" aria-live="polite">
           @if (p.current; as q) {
-            <div class="quest-kicker">Quest {{ q.position }}</div>
+            <div class="quest-kicker">{{ 'Quest {n}' | t: { n: q.position } }}</div>
             <h2 class="quest-title">{{ q.title }}</h2>
             @if (q.description) {
               <p class="quest-text">{{ q.description }}</p>
@@ -41,16 +42,16 @@ import { QuestMap } from '../ui/quest-map';
             </div>
             <button type="button" class="pill-btn pill-inverse quest-step" [disabled]="busy()" (click)="step()">
               <i class="pi pi-plus"></i>
-              Mark one done
+              {{ 'Mark one done' | t }}
             </button>
           } @else {
-            <h2 class="quest-title">All quests done for now</h2>
-            <p class="quest-text">You’ve walked the whole road that’s open. New quests will appear here.</p>
+            <h2 class="quest-title">{{ 'All quests done for now' | t }}</h2>
+            <p class="quest-text">{{ 'You’ve walked the whole road that’s open. New quests will appear here.' | t }}</p>
           }
         </section>
       </app-quest-map>
     } @else if (error()) {
-      <p class="quest-error">{{ error() }}</p>
+      <p class="quest-error">{{ error() | tryT }}</p>
     }
   `,
   styles: `
@@ -167,15 +168,15 @@ export class QuestsPage {
         if (p.completed.length > before) {
           this.toast.add({
             severity: 'success',
-            summary: 'Quest complete!',
-            detail: p.current ? 'A new quest is open.' : undefined,
+            summary: t('Quest complete!'),
+            detail: p.current ? t('A new quest is open.') : undefined,
             life: 4000,
           });
         }
       },
       error: (err) => {
         this.busy.set(false);
-        this.toast.add({ severity: 'error', summary: apiError(err), life: 4000 });
+        this.toast.add({ severity: 'error', summary: tryT(apiError(err)), life: 4000 });
       },
     });
   }

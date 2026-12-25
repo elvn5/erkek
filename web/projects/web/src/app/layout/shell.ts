@@ -7,19 +7,21 @@ import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
 import { filter, map } from 'rxjs';
 import { displayName } from '../core/format';
+import { TPipe, t } from '../core/i18n/i18n';
 import { UnreadService } from '../core/unread.service';
 import { Avatar } from '../ui/avatar';
 import { ComposeDialog } from '../ui/compose-dialog';
+import { Preferences } from '../ui/preferences';
 import { Footer } from './footer';
 
 /** App frame: a sticky top bar (logo left; notifications and the profile menu, or a sign-in icon, right) and the page column, with the footer below. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, Menu, ComposeDialog, Footer, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, Menu, ComposeDialog, Footer, Logo, Preferences, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="topbar">
-      <a routerLink="/home" class="topbar-logo" aria-label="Erkek home">
+      <a routerLink="/home" class="topbar-logo" [attr.aria-label]="'Erkek home' | t">
         <app-logo />
       </a>
       <span class="spacer"></span>
@@ -28,21 +30,24 @@ import { Footer } from './footer';
           class="topbar-btn"
           routerLink="/login"
           [queryParams]="{ returnUrl: url() }"
-          aria-label="Sign in"
-          title="Sign in"
+          [attr.aria-label]="'Sign in' | t"
+          [title]="'Sign in' | t"
         >
           <i class="pi pi-sign-in" aria-hidden="true"></i>
         </a>
       } @else {
-        <a class="pill-btn pill-accent topbar-write" routerLink="/write" aria-label="Write a story">
-          <i class="pi pi-pen-to-square" aria-hidden="true"></i><span class="topbar-write-label">Write</span>
+        <a class="pill-btn pill-accent topbar-write" routerLink="/write" [attr.aria-label]="'Write a story' | t">
+          <i class="pi pi-pen-to-square" aria-hidden="true"></i
+          ><span class="topbar-write-label">{{ 'Write' | t }}</span>
         </a>
         <a
           routerLink="/notifications"
           routerLinkActive="active"
           class="topbar-btn"
           [class.topbar-alert]="unread.count() > 0"
-          [attr.aria-label]="unread.count() > 0 ? 'Notifications, ' + unread.count() + ' unread' : 'Notifications'"
+          [attr.aria-label]="
+            unread.count() > 0 ? ('Notifications, {n} unread' | t: { n: unread.count() }) : ('Notifications' | t)
+          "
         >
           <i class="pi pi-bell"></i>
         </a>
@@ -52,7 +57,7 @@ import { Footer } from './footer';
           type="button"
           class="topbar-avatar"
           (click)="profile.toggle($event)"
-          aria-label="Profile menu"
+          [attr.aria-label]="'Profile menu' | t"
           aria-haspopup="menu"
         >
           <app-avatar [user]="me" [link]="false" [size]="36" />
@@ -66,6 +71,9 @@ import { Footer } from './footer';
                 <span class="muted ellipsis">&#64;{{ me.username }}</span>
               </span>
             </a>
+          </ng-template>
+          <ng-template #end>
+            <app-preferences class="profile-menu-end" />
           </ng-template>
         </p-menu>
       }
@@ -100,15 +108,16 @@ export class Shell {
     const unread = this.unread.count();
     return [
       {
-        label: 'Notifications',
+        label: t('Notifications'),
         icon: 'pi pi-bell',
         routerLink: '/notifications',
         badge: unread > 0 ? (unread > 99 ? '99+' : String(unread)) : undefined,
       },
-      { label: 'Quests', icon: 'pi pi-map', routerLink: '/quests' },
-      { label: 'Settings', icon: 'pi pi-cog', routerLink: '/settings' },
+      { label: t('Level up'), icon: 'pi pi-chart-line', routerLink: '/level-up' },
+      { label: t('Quests'), icon: 'pi pi-map', routerLink: '/quests' },
+      { label: t('Settings'), icon: 'pi pi-cog', routerLink: '/settings' },
       { separator: true },
-      { label: 'Log out', icon: 'pi pi-sign-out', command: () => this.logout() },
+      { label: t('Log out'), icon: 'pi pi-sign-out', command: () => this.logout() },
     ];
   });
 
