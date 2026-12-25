@@ -159,7 +159,13 @@ data class QuestPath(
     val completed: List<CompletedQuest> = emptyList(),
     /** Null when every quest available so far is done. */
     val current: CurrentQuest? = null,
-)
+) {
+    /** Starts at 1 and grows with every finished quest. */
+    val level: Int get() = completed.size + 1
+
+    /** Every action marked done, in the finished quests and the current one. */
+    val actions: Int get() = completed.sumOf { it.target } + (current?.progress ?: 0)
+}
 
 @Serializable
 data class CompletedQuest(

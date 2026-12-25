@@ -52,10 +52,15 @@ import com.erkek.app.resources.tab_notifications
 import com.erkek.app.resources.tab_profile
 import com.erkek.app.resources.tab_quests
 import com.erkek.app.ui.ErkekTheme
+import com.erkek.app.ui.LocalLanguage
+import com.erkek.app.ui.SystemAppearance
 import com.erkek.app.ui.auth.AuthViewModel
 import com.erkek.app.ui.auth.ForgotPasswordScreen
 import com.erkek.app.ui.auth.LoginScreen
 import com.erkek.app.ui.auth.RegisterScreen
+import com.erkek.app.ui.isDark
+import com.erkek.app.ui.quests.LevelScreen
+import com.erkek.app.ui.quests.LevelViewModel
 import com.erkek.app.ui.quests.QuestsScreen
 import com.erkek.app.ui.quests.QuestsViewModel
 import com.erkek.app.ui.settings.SettingsScreen
@@ -92,6 +97,7 @@ import org.jetbrains.compose.resources.stringResource
 @Serializable private data class ExploreRoute(val q: String = "")
 @Serializable private data object NotificationsRoute
 @Serializable private data object QuestsRoute
+@Serializable private data object LevelRoute
 @Serializable private data object MyProfileRoute
 @Serializable private data class ProfileRoute(val username: String)
 @Serializable private data class PostRoute(val id: String)
@@ -106,11 +112,17 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun App(container: AppContainer, appVersion: String = "") {
-    ErkekTheme {
-        Surface(Modifier.fillMaxSize()) {
-            val signedIn by container.api.signedIn.collectAsStateWithLifecycle()
-            LaunchedEffect(signedIn) { if (!signedIn) container.clearUserData() }
-            if (signedIn) MainGraph(container, appVersion) else AuthGraph(container)
+    val language by container.preferences.language.collectAsStateWithLifecycle()
+    val chosenTheme by container.preferences.darkTheme.collectAsStateWithLifecycle()
+    val dark = container.preferences.isDark()
+    SystemAppearance(chosenTheme, dark)
+    CompositionLocalProvider(LocalLanguage provides language, LocalContainer provides container) {
+        ErkekTheme(dark) {
+            Surface(Modifier.fillMaxSize()) {
+                val signedIn by container.api.signedIn.collectAsStateWithLifecycle()
+                LaunchedEffect(signedIn) { if (!signedIn) container.clearUserData() }
+                if (signedIn) MainGraph(container, appVersion) else AuthGraph(container)
+            }
         }
     }
 }
@@ -175,13 +187,15 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
             override fun write(story: Post?) = nav.navigate(WriteRoute(story?.id))
             override fun follows(username: String, followers: Boolean) = nav.navigate(FollowsRoute(username, followers))
             override fun settings() = nav.navigate(SettingsRoute) { launchSingleTop = true }
+            override fun level() = nav.navigate(LevelRoute) { launchSingleTop = true }
+            override fun quests() = nav.navigate(QuestsRoute) { launchSingleTop = true }
             override fun back() {
                 nav.popBackStack()
             }
         }
     }
 
-    CompositionLocalProvider(LocalNavigator provides navigator, LocalContainer provides container, LocalSnackbar provides snackbar) {
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalSnackbar provides snackbar) {
         Scaffold(
             bottomBar = { BottomBar(nav, container) },
             snackbarHost = {
@@ -200,6 +214,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                 }
                 composable<NotificationsRoute> { NotificationsScreen(viewModel { NotificationsViewModel(container) }) }
                 composable<QuestsRoute> { QuestsScreen(viewModel { QuestsViewModel(container) }, onBack = { nav.popBackStack() }) }
+                composable<LevelRoute> { LevelScreen(viewModel { LevelViewModel(container) }) }
                 composable<MyProfileRoute> {
                     val username = me?.username
                     if (username == null) {

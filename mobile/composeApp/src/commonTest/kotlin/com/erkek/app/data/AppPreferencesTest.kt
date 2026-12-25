@@ -1,0 +1,58 @@
+package com.erkek.app.data
+
+import com.russhwolf.settings.MapSettings
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class AppPreferencesTest {
+    private val settings = MapSettings()
+
+    @Test
+    fun followsTheSystemUntilTheUserChooses() {
+        assertEquals(Language.Kyrgyz, AppPreferences(settings, "ky-KG").language.value)
+        assertEquals(Language.Turkish, AppPreferences(settings, "tr").language.value)
+        assertEquals(Language.English, AppPreferences(settings, "de-DE").language.value)
+        assertEquals(Language.English, AppPreferences(settings, null).language.value)
+        assertNull(AppPreferences(settings, "ru").darkTheme.value)
+    }
+
+    @Test
+    fun choicesReachThePlatformAndSurviveARestart() {
+        val languages = mutableListOf<Language>()
+        val themes = mutableListOf<Boolean>()
+        val preferences = AppPreferences(settings, "en", languages::add, themes::add)
+        preferences.setLanguage(Language.Turkish)
+        preferences.setDarkTheme(false)
+        assertEquals(listOf(Language.Turkish), languages)
+        assertEquals(listOf(false), themes)
+
+        val restarted = AppPreferences(settings, "ru")
+        assertEquals(Language.Turkish, restarted.language.value)
+        assertEquals(false, restarted.darkTheme.value)
+    }
+
+    @Test
+    fun takesOverTheLanguageFromTheSystemSettings() {
+        val preferences = AppPreferences(settings, "en")
+        preferences.setLanguage(Language.Turkish)
+        preferences.syncLanguage("ru", keepChoice = true)
+        assertEquals(Language.Turkish, preferences.language.value)
+        preferences.syncLanguage("ky")
+        assertEquals(Language.Kyrgyz, preferences.language.value)
+        assertEquals(Language.Russian, AppPreferences(settings, "ru").language.value)
+    }
+
+    @Test
+    fun levelGrowsWithFinishedQuests() {
+        assertEquals(1, QuestPath().level)
+        assertEquals(0, QuestPath().actions)
+        val path = QuestPath(
+            completed = listOf(CompletedQuest(1, "a", target = 10), CompletedQuest(2, "b", target = 3)),
+            current = CurrentQuest(3, "c", target = 5, progress = 2),
+        )
+        assertEquals(3, path.level)
+        assertEquals(15, path.actions)
+        assertEquals(13, path.copy(current = null).actions)
+    }
+}

@@ -240,4 +240,22 @@
     <string name="write_image">Изображение</string>
     <string name="write_rule">Разделитель</string>
     <string name="write_help">Каждая строка — абзац. ## заголовок, **жирный**, _курсив_, > цитата, - список.</string>
+
+    <!-- level, theme and language -->
+    <string name="level_title">Прокачка</string>
+    <string name="level_subtitle">Каждый пройденный квест повышает уровень</string>
+    <string name="level_label">Уровень</string>
+    <string name="level_until">До уровня %1$d</string>
+    <string name="level_go_to_quest">Перейти к квесту</string>
+    <string name="level_quests_completed">Квестов пройдено</string>
+    <string name="level_actions_done">Действий выполнено</string>
+    <string name="level_completed_quests">Пройденные квесты</string>
+    <string name="level_none_completed">Пройденных квестов пока нет. Завершите первый, чтобы получить уровень 2.</string>
+    <string name="menu_open">Меню профиля</string>
+    <string name="settings_appearance">Тема и язык</string>
+    <string name="settings_dark_theme">Тёмная тема</string>
+    <string name="error_username_reserved">Это имя пользователя зарезервировано</string>
+    <string name="error_website">Сайт должен быть ссылкой http(s)</string>
+    <string name="date_day_month">%1$d %2$s</string>
+    <string name="date_day_month_year">%1$d %2$s %3$d</string>
 </resources>

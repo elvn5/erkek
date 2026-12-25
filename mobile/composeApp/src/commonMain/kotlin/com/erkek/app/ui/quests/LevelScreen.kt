@@ -1,0 +1,197 @@
+package com.erkek.app.ui.quests
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.viewModelScope
+import com.erkek.app.data.AppContainer
+import com.erkek.app.data.CompletedQuest
+import com.erkek.app.data.QuestPath
+import com.erkek.app.resources.Res
+import com.erkek.app.resources.action_retry
+import com.erkek.app.resources.level_actions_done
+import com.erkek.app.resources.level_completed_quests
+import com.erkek.app.resources.level_go_to_quest
+import com.erkek.app.resources.level_label
+import com.erkek.app.resources.level_none_completed
+import com.erkek.app.resources.level_quests_completed
+import com.erkek.app.resources.level_subtitle
+import com.erkek.app.resources.level_title
+import com.erkek.app.resources.level_until
+import com.erkek.app.resources.quests_done_text
+import com.erkek.app.resources.quests_done_title
+import com.erkek.app.ui.CenteredMessage
+import com.erkek.app.ui.UiError
+import com.erkek.app.ui.social.BackButton
+import com.erkek.app.ui.social.LocalNavigator
+import com.erkek.app.ui.social.dayHeading
+import com.erkek.app.ui.text
+import com.erkek.app.ui.toUiError
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+
+class LevelViewModel(private val container: AppContainer) : ViewModel() {
+    var path by mutableStateOf<QuestPath?>(null)
+        private set
+    var error by mutableStateOf<UiError?>(null)
+        private set
+
+    fun load() {
+        error = null
+        viewModelScope.launch {
+            runCatching { container.api.quests() }
+                .onSuccess { path = it }
+                .onFailure { error = it.toUiError() }
+        }
+    }
+}
+
+/** "Level up": the member's level, which grows by one with every finished quest, and what it is made of. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LevelScreen(vm: LevelViewModel) {
+    // Also on the way back from the quest, where the progress may have changed.
+    LifecycleStartEffect(vm) {
+        vm.load()
+        onStopOrDispose {}
+    }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                navigationIcon = { BackButton() },
+                title = {
+                    Column {
+                        Text(stringResource(Res.string.level_title), fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(Res.string.level_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            )
+        },
+        contentWindowInsets = WindowInsets(0),
+    ) { padding ->
+        val path = vm.path
+        val error = vm.error
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            when {
+                path != null -> LevelContent(path)
+                error != null -> CenteredMessage(error.text()) {
+                    TextButton(onClick = vm::load) { Text(stringResource(Res.string.action_retry)) }
+                }
+                else -> CircularProgressIndicator()
+            }
+        }
+    }
+}
+
+@Composable
+private fun LevelContent(path: QuestPath) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        item { Box(Modifier.padding(top = 16.dp)) { LevelCard(path) } }
+        item {
+            Row(Modifier.padding(top = 12.dp, bottom = 28.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Stat(stringResource(Res.string.level_quests_completed), path.completed.size, Modifier.weight(1f))
+                Stat(stringResource(Res.string.level_actions_done), path.actions, Modifier.weight(1f))
+            }
+        }
+        item {
+            Text(stringResource(Res.string.level_completed_quests), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+        }
+        if (path.completed.isEmpty()) {
+            item {
+                Text(
+                    stringResource(Res.string.level_none_completed),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+            }
+        }
+        items(path.completed.asReversed(), key = { it.position }) { CompletedRow(it) }
+    }
+}
+
+@Composable
+private fun LevelCard(path: QuestPath) = CardFrame {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        Modifier.align(Alignment.CenterHorizontally).size(120.dp).border(4.dp, QuestGold, CircleShape),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(stringResource(Res.string.level_label), style = MaterialTheme.typography.bodySmall, color = muted)
+        Text(path.level.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+    }
+    val quest = path.current
+    if (quest != null) {
+        Text(
+            stringResource(Res.string.level_until, path.level + 1),
+            style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.padding(top = 16.dp),
+        )
+        Text(quest.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp))
+        QuestProgress(quest, Modifier.padding(top = 12.dp))
+        val nav = LocalNavigator.current
+        Button(onClick = nav::quests, modifier = Modifier.padding(top = 14.dp)) {
+            Text(stringResource(Res.string.level_go_to_quest), fontWeight = FontWeight.Bold)
+        }
+    } else {
+        Text(
+            stringResource(Res.string.quests_done_title),
+            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 16.dp),
+        )
+        Text(stringResource(Res.string.quests_done_text), color = muted, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+private fun Stat(label: String, value: Int, modifier: Modifier) = CardFrame(modifier) {
+    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(value.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+}
+
+@Composable
+private fun CompletedRow(quest: CompletedQuest) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.CheckCircle, null, tint = QuestGold)
+        Text(quest.title, Modifier.weight(1f))
+        Text(dayHeading(quest.completedAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}

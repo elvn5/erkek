@@ -66,6 +66,7 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.multiplatform.settings)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
@@ -77,13 +78,13 @@ kotlin {
             kotlin.srcDir(generateIosBuildConfig)
             dependencies {
                 implementation(libs.ktor.client.darwin)
-                implementation(libs.multiplatform.settings)
             }
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
+            implementation(libs.multiplatform.settings.test)
         }
     }
 }

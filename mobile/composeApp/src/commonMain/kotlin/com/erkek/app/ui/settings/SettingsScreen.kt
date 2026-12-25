@@ -51,9 +51,11 @@ import com.erkek.app.resources.action_save
 import com.erkek.app.resources.action_sign_out
 import com.erkek.app.resources.field_current_password
 import com.erkek.app.resources.field_username
+import com.erkek.app.resources.settings_appearance
 import com.erkek.app.resources.settings_resend_verification
 import com.erkek.app.resources.settings_title
 import com.erkek.app.resources.settings_username_hint
+import com.erkek.app.ui.social.LocalContainer
 import com.erkek.app.ui.social.isValidUsername
 import com.erkek.app.resources.field_new_password
 import com.erkek.app.resources.hint_password_length
@@ -86,6 +88,7 @@ import com.erkek.app.resources.profile_version
 import com.erkek.app.ui.DeviceLabel
 import com.erkek.app.ui.ErrorText
 import com.erkek.app.ui.PasswordField
+import com.erkek.app.ui.PreferencesRow
 import com.erkek.app.ui.PrimaryButton
 import com.erkek.app.ui.describeUserAgent
 import com.erkek.app.ui.formatTimestamp
@@ -122,6 +125,8 @@ fun SettingsScreen(vm: SettingsViewModel, appVersion: String) {
                 .verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            Section(stringResource(Res.string.settings_appearance)) { PreferencesRow(LocalContainer.current.preferences) }
+
             val u = user
             if (u == null) {
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))

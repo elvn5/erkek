@@ -58,8 +58,10 @@ import com.erkek.app.ui.EmailField
 import com.erkek.app.ui.ErkekLogo
 import com.erkek.app.ui.ErrorText
 import com.erkek.app.ui.PasswordField
+import com.erkek.app.ui.PreferencesRow
 import com.erkek.app.ui.PrimaryButton
 import com.erkek.app.ui.looksLikeEmail
+import com.erkek.app.ui.social.LocalContainer
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -74,6 +76,7 @@ private fun AuthForm(title: String, subtitle: String? = null, content: @Composab
             Text(title, style = MaterialTheme.typography.headlineMedium)
             subtitle?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             content()
+            PreferencesRow(LocalContainer.current.preferences, Modifier.align(Alignment.CenterHorizontally).padding(top = 12.dp))
         }
     }
 }

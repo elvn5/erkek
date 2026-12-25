@@ -232,4 +232,22 @@
     <string name="write_image">Image</string>
     <string name="write_rule">Divider</string>
     <string name="write_help">One paragraph per line. ## heading, **bold**, _italic_, > quote, - list.</string>
+
+    <!-- level, theme and language -->
+    <string name="level_title">Level up</string>
+    <string name="level_subtitle">Every finished quest raises your level</string>
+    <string name="level_label">Level</string>
+    <string name="level_until">Until level %1$d</string>
+    <string name="level_go_to_quest">Go to the quest</string>
+    <string name="level_quests_completed">Quests completed</string>
+    <string name="level_actions_done">Actions done</string>
+    <string name="level_completed_quests">Completed quests</string>
+    <string name="level_none_completed">No completed quests yet. Finish the first one to reach level 2.</string>
+    <string name="menu_open">Profile menu</string>
+    <string name="settings_appearance">Theme and language</string>
+    <string name="settings_dark_theme">Dark theme</string>
+    <string name="error_username_reserved">This username is reserved</string>
+    <string name="error_website">The website must be an http(s) link</string>
+    <string name="date_day_month">%1$d %2$s</string>
+    <string name="date_day_month_year">%1$d %2$s %3$d</string>
 </resources>

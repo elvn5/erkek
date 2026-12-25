@@ -25,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -86,7 +85,6 @@ import com.erkek.app.resources.profile_tab_replies
 import com.erkek.app.resources.profile_updated
 import com.erkek.app.resources.report_subject_user
 import com.erkek.app.resources.report_user
-import com.erkek.app.resources.settings_title
 import com.erkek.app.ui.ErrorText
 import com.erkek.app.ui.UiError
 import com.erkek.app.ui.resolve
@@ -120,7 +118,7 @@ fun ProfileScreen(vm: ProfileViewModel, isTab: Boolean) {
                 navigationIcon = { if (!isTab) BackButton() },
                 actions = {
                     if (p?.isMe == true) {
-                        IconButton(onClick = nav::settings) { Icon(Icons.Filled.Settings, stringResource(Res.string.settings_title)) }
+                        AccountMenu()
                     } else if (p != null) {
                         ProfileMenu(p.username)
                     }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -116,6 +117,8 @@ class QuestsViewModel(private val container: AppContainer) : ViewModel() {
     }
 }
 
+internal val QuestGold = Color(0xFFF5B301)
+
 /** The quest path: the current quest's card on top, the map below with the road ahead in fog. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -204,10 +207,10 @@ private fun QuestsContent(path: QuestPath, busy: Boolean, modifier: Modifier, on
 }
 
 @Composable
-private fun CardFrame(content: @Composable () -> Unit) {
+internal fun CardFrame(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerLow, shape)
             .border(1.dp, MaterialTheme.colorScheme.outline, shape)
@@ -233,19 +236,7 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = 
             modifier = Modifier.padding(top = 8.dp),
         )
     }
-    Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        LinearProgressIndicator(
-            progress = { (quest.progress.toFloat() / quest.target).coerceIn(0f, 1f) },
-            modifier = Modifier.weight(1f).height(10.dp),
-            color = Color(0xFFF5B301),
-            trackColor = MaterialTheme.colorScheme.outline,
-            strokeCap = StrokeCap.Round,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-        )
-        Spacer(Modifier.width(12.dp))
-        Text("${quest.progress} / ${quest.target}", fontWeight = FontWeight.Bold)
-    }
+    QuestProgress(quest, Modifier.padding(top = 14.dp))
     Button(
         onClick = onStep,
         enabled = !busy,
@@ -258,6 +249,24 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = 
         Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.quest_step), fontWeight = FontWeight.Bold)
+    }
+}
+
+/** The bar with "2 / 5" of a quest. */
+@Composable
+internal fun QuestProgress(quest: CurrentQuest, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        LinearProgressIndicator(
+            progress = { (quest.progress.toFloat() / quest.target).coerceIn(0f, 1f) },
+            modifier = Modifier.weight(1f).height(10.dp),
+            color = QuestGold,
+            trackColor = MaterialTheme.colorScheme.outline,
+            strokeCap = StrokeCap.Round,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
+        Spacer(Modifier.width(12.dp))
+        Text("${quest.progress} / ${quest.target}", fontWeight = FontWeight.Bold)
     }
 }
 

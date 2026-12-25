@@ -90,6 +90,8 @@ import com.erkek.app.resources.cd_reply
 import com.erkek.app.resources.cd_repost
 import com.erkek.app.resources.cd_share
 import com.erkek.app.resources.cd_views
+import com.erkek.app.resources.date_day_month
+import com.erkek.app.resources.date_day_month_year
 import com.erkek.app.resources.day_today
 import com.erkek.app.resources.day_yesterday
 import com.erkek.app.resources.follow
@@ -139,6 +141,8 @@ interface Navigator {
     fun write(story: Post? = null)
     fun follows(username: String, followers: Boolean)
     fun settings()
+    fun level()
+    fun quests()
     fun back()
 }
 
@@ -169,7 +173,7 @@ fun relativeTime(iso: String): String = when (val a = age(iso)) {
     is Age.Hours -> stringResource(Res.string.time_hours, a.n)
     is Age.Date -> {
         val month = stringArrayResource(Res.array.months_short)[a.month - 1]
-        if (a.thisYear) "${a.day} $month" else "${a.day} $month ${a.year}"
+        dayMonth(a.day, month, a.year.takeUnless { a.thisYear })
     }
 }
 
@@ -179,7 +183,7 @@ fun fullTime(iso: String): String {
     val t = localDateTime(iso) ?: return ""
     val month = stringArrayResource(Res.array.months_short)[t.month.ordinal]
     fun Int.two() = toString().padStart(2, '0')
-    return "${t.hour.two()}:${t.minute.two()} · ${t.day} $month ${t.year}"
+    return "${t.hour.two()}:${t.minute.two()} · ${dayMonth(t.day, month, t.year)}"
 }
 
 /** "December 2026". */
@@ -196,9 +200,13 @@ fun dayHeading(iso: String): String = when (val d = day(iso)) {
     Day.Yesterday -> stringResource(Res.string.day_yesterday)
     is Day.Other -> {
         val month = stringArrayResource(Res.array.months_full)[d.date.month.ordinal]
-        if (d.thisYear) "${d.date.day} $month" else "${d.date.day} $month ${d.date.year}"
+        dayMonth(d.date.day, month, d.date.year.takeUnless { d.thisYear })
     }
 }
+
+@Composable
+private fun dayMonth(day: Int, month: String, year: Int?): String =
+    if (year == null) stringResource(Res.string.date_day_month, day, month) else stringResource(Res.string.date_day_month_year, day, month, year)
 
 // ---- rich text ----
 

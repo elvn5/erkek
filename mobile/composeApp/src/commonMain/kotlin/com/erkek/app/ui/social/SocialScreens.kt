@@ -138,6 +138,7 @@ fun HomeScreen(vm: HomeViewModel) {
                     navigationIcon = {
                         me?.let { u -> Box(Modifier.padding(horizontal = 12.dp)) { Avatar(u, 32.dp) { nav.profile(u.username) } } }
                     },
+                    actions = { AccountMenu() },
                 )
                 SocialTabs(listOf(stringResource(Res.string.home_for_you), stringResource(Res.string.home_following)), tab) { tab = it }
             }

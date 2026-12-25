@@ -19,6 +19,7 @@ targets:
       path: iosApp/Info.plist
       properties:
         CFBundleDisplayName: Erkek
+        CFBundleLocalizations: [en, ru, tr, ky]   # languages offered in iOS Settings
         UILaunchScreen:
           UIColorName: LaunchBackground
           UIImageName: LaunchLogo

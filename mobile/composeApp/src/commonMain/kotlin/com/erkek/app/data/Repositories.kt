@@ -182,7 +182,7 @@ class ImageCache(private val api: ApiClient, private val budgetBytes: Long = 64L
 }
 
 /** Everything the UI needs, created once per process by the platform entry point. */
-class AppContainer(val api: ApiClient) {
+class AppContainer(val api: ApiClient, val preferences: AppPreferences) {
     val account = AccountRepository(api)
     val posts = PostsRepository(api)
     val notifications = NotificationsRepository(api)
