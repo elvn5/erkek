@@ -18,29 +18,29 @@
 
 ## Структура
 
-| Путь                | Что это                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `services/api`      | REST API на Go + gin: авторизация (JWT), регистрация, подтверждение email, сброс пароля, статьи в стиле Medium (HTML чистится на сервере, картинки загружаются в том `uploads`), заметки, admin API (дашборд, пользователи и их прогресс, посты), внутренние эндпоинты для бота. Миграции встроены (`internal/db/migrations`).                                                                                                                                                                                                                                                                                                                                                                         |
-| `services/bot`      | Telegram-бот на Go без внешних зависимостей: привязка аккаунта (`/start <код>`), `/me`, `/unlink`, `/stats` (для админов). HTTP `POST /notify` — API шлёт через него уведомления.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `web/`              | Angular workspace: `projects/web` (сайт: Home, Explore, Notifications, Profile, Quests, Level up, Settings, About), `projects/admin` (админ-панель: Dashboard, Users, Posts), `projects/shared` (общие модели, API-клиенты, auth-сервис, interceptor, guards, тема). UI-кит — PrimeNG с собственным пресетом (`shared/src/theme.ts`): цвета берутся из CSS-переменных `shared/styles/base.css` (темы Default / Dim / Lights out и шесть акцентных цветов, переключаются в Settings → Display; светлая/тёмная — ещё и в меню профиля). Сайт на четырёх языках (русский, английский, турецкий, кыргызский): тексты и переводы — в `projects/web/src/app/core/i18n/messages.ts`, ключ — английский текст. |
-| `mobile/`           | Kotlin Multiplatform + Compose Multiplatform: `composeApp` (общий UI и Ktor-клиент), `iosApp` (оболочка на SwiftUI, проект генерируется XcodeGen).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `infra/caddy`       | Caddyfile edge-прокси (HTTPS, заголовки безопасности, маршрутизация).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `infra/backup`      | Образ бэкапов: `pg_dump` по cron, проверка архива, ротация, копия вне сервера через rclone, `restore.sh`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `scripts/deploy.sh` | Выполняется на сервере при деплое (pull → backup → up --wait).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `.github/workflows` | `ci.yml` (тесты), `deploy-staging.yml`, `deploy-production.yml`, `rollback-production.yml`, переиспользуемые `_build-images.yml` и `_deploy.yml`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Путь | Что это |
+|---|---|
+| `services/api` | REST API на Go + gin: авторизация (JWT), регистрация, подтверждение email, сброс пароля, статьи в стиле Medium (HTML чистится на сервере, картинки загружаются в том `uploads`), заметки, admin API (дашборд, пользователи и их прогресс, посты), внутренние эндпоинты для бота. Миграции встроены (`internal/db/migrations`). |
+| `services/bot` | Telegram-бот на Go без внешних зависимостей: привязка аккаунта (`/start <код>`), `/me`, `/unlink`, `/stats` (для админов). HTTP `POST /notify` — API шлёт через него уведомления. |
+| `web/` | Angular workspace: `projects/web` (сайт: Home, Explore, Notifications, Profile, Quests, Level up, Settings, About), `projects/admin` (админ-панель: Dashboard, Users, Posts), `projects/shared` (общие модели, API-клиенты, auth-сервис, interceptor, guards, тема). UI-кит — PrimeNG с собственным пресетом (`shared/src/theme.ts`): цвета берутся из CSS-переменных `shared/styles/base.css` (темы Default / Dim / Lights out и шесть акцентных цветов, переключаются в Settings → Display; светлая/тёмная — ещё и в меню профиля). Сайт на четырёх языках (русский, английский, турецкий, кыргызский): тексты и переводы — в `projects/web/src/app/core/i18n/messages.ts`, ключ — английский текст. |
+| `mobile/` | Kotlin Multiplatform + Compose Multiplatform: `composeApp` (общий UI и Ktor-клиент), `iosApp` (оболочка на SwiftUI, проект генерируется XcodeGen). |
+| `infra/caddy` | Caddyfile edge-прокси (HTTPS, заголовки безопасности, маршрутизация). |
+| `infra/backup` | Образ бэкапов: `pg_dump` по cron, проверка архива, ротация, копия вне сервера через rclone, `restore.sh`. |
+| `scripts/deploy.sh` | Выполняется на сервере при деплое (pull → backup → up --wait). |
+| `.github/workflows` | `ci.yml` (тесты), `deploy-staging.yml`, `deploy-production.yml`, `rollback-production.yml`, переиспользуемые `_build-images.yml` и `_deploy.yml`. |
 
 ## Git flow
 
-- Работа ведётся в feature-ветках → Pull Request в `main`. На PR запускаются все тесты (`ci.yml`).
-- **`main` = staging.** Каждый merge в `main` → тесты → сборка образов (`:staging`, `:sha-<commit>`) → деплой на staging.
-- **Production-релиз = git-тег `vX.Y.Z` на коммите из `main`:**
+* Работа ведётся в feature-ветках → Pull Request в `main`. На PR запускаются все тесты (`ci.yml`).
+* **`main` = staging.** Каждый merge в `main` → тесты → сборка образов (`:staging`, `:sha-<commit>`) → деплой на staging.
+* **Production-релиз = git-тег `vX.Y.Z` на коммите из `main`:**
   ```bash
   git checkout main && git pull
   git tag -a v1.2.0 -m "v1.2.0"
   git push origin v1.2.0
   ```
   → проверка, что тег на `main` → тесты → образы `:v1.2.0`, `:latest` → бэкап БД → деплой на production → Android APK → GitHub Release с автоматическими release notes.
-- **Откат:** `./rollback.sh` на сервере или Actions → _Rollback production_, см. [Аварийный откат](#аварийный-откат).
+* **Откат:** `./rollback.sh` на сервере или Actions → *Rollback production*, см. [Аварийный откат](#аварийный-откат).
 
 Рекомендуется включить защиту ветки `main` (обязательный PR и зелёный CI) и required reviewers для environment `production`.
 
@@ -90,19 +90,19 @@ node scripts/dev.mjs setup
 
 Через git не переносятся:
 
-- **`.env`** — на каждом компьютере свой; копировать его не нужно, секреты локальные.
-- **База и загруженные картинки** — лежат в Docker-томах, на каждом компьютере свои.
-- **Telegram-бот** — один токен нельзя использовать на двух запущенных компьютерах сразу: заведите второго бота или оставьте `TELEGRAM_BOT_TOKEN` пустым.
+* **`.env`** — на каждом компьютере свой; копировать его не нужно, секреты локальные.
+* **База и загруженные картинки** — лежат в Docker-томах, на каждом компьютере свои.
+* **Telegram-бот** — один токен нельзя использовать на двух запущенных компьютерах сразу: заведите второго бота или оставьте `TELEGRAM_BOT_TOKEN` пустым.
 
 ### Мобильное приложение (Android)
 
 Нужны JDK 17 и Android SDK (или Android Studio). Сборки различаются бэкендом (product flavor) и ставятся рядом друг с другом:
 
-| Flavor       | applicationId           | API                                                               |
-| ------------ | ----------------------- | ----------------------------------------------------------------- |
-| `local`      | `com.erkek.app.local`   | `http://10.0.2.2:8080` — API на этой машине, видимый из эмулятора |
-| `staging`    | `com.erkek.app.staging` | `https://staging.erkek.io` (`-Papi.stagingUrl=...`)               |
-| `production` | `com.erkek.app`         | обязателен `-Papi.productionUrl=https://...`                      |
+| Flavor | applicationId | API |
+|---|---|---|
+| `local` | `com.erkek.app.local` | `http://10.0.2.2:8080` — API на этой машине, видимый из эмулятора |
+| `staging` | `com.erkek.app.staging` | `https://staging.erkek.io` (`-Papi.stagingUrl=...`) |
+| `production` | `com.erkek.app` | обязателен `-Papi.productionUrl=https://...` |
 
 ```bash
 cd mobile
@@ -125,29 +125,29 @@ iOS пока не доведён: `cd mobile/iosApp && xcodegen && open iosApp.x
 
 Полный контракт — [services/api/openapi/openapi.yaml](services/api/openapi/openapi.yaml), он же отдаётся по `GET /api/v1/openapi.yaml`.
 
-| Метод                 | Путь                                                                                                                           | Доступ                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| POST                  | `/api/v1/auth/register`, `/auth/login`                                                                                         | все (rate limit)                                                    |
-| POST                  | `/api/v1/auth/refresh` (новая пара токенов), `/auth/logout`                                                                    | все / пользователь                                                  |
-| GET/DELETE            | `/api/v1/me/sessions[/:id]` — устройства, выход на одном или на всех остальных                                                 | пользователь                                                        |
-| POST                  | `/api/v1/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password`                                                   | все                                                                 |
-| GET/PATCH             | `/api/v1/me`; POST `/me/password`; POST/DELETE `/me/telegram`                                                                  | пользователь                                                        |
-| GET/POST/PUT/DELETE   | `/api/v1/notes[/:id]`                                                                                                          | пользователь                                                        |
-| GET                   | `/api/v1/admin/dashboard`                                                                                                      | admin                                                               |
-| GET/POST/PATCH/DELETE | `/api/v1/admin/users[/:id]`, `/admin/posts[/:id]` — списки с `?q=&page=&limit=`, у постов ещё `?kind=all\|story\|short\|reply` | admin                                                               |
-| GET/PUT/DELETE        | `/api/v1/admin/users/:id/progress[/:questId]`                                                                                  | admin                                                               |
-| GET                   | `/api/v1/admin/stats`, `/admin/tables`, `/admin/tables/:table`                                                                 | admin                                                               |
-| GET/POST/PATCH/DELETE | `/api/v1/admin/tables/:table/rows[/:id]`                                                                                       | admin                                                               |
-| POST                  | `/api/v1/admin/users/:id/notify`                                                                                               | admin (сообщение в Telegram)                                        |
-| *                     | `/internal/*`                                                                                                                  | только бот, заголовок `X-Service-Token`; Caddy наружу не пропускает |
+| Метод | Путь | Доступ |
+|---|---|---|
+| POST | `/api/v1/auth/register`, `/auth/login` | все (rate limit) |
+| POST | `/api/v1/auth/refresh` (новая пара токенов), `/auth/logout` | все / пользователь |
+| GET/DELETE | `/api/v1/me/sessions[/:id]` — устройства, выход на одном или на всех остальных | пользователь |
+| POST | `/api/v1/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password` | все |
+| GET/PATCH | `/api/v1/me`; POST `/me/password`; POST/DELETE `/me/telegram` | пользователь |
+| GET/POST/PUT/DELETE | `/api/v1/notes[/:id]` | пользователь |
+| GET | `/api/v1/admin/dashboard` | admin |
+| GET/POST/PATCH/DELETE | `/api/v1/admin/users[/:id]`, `/admin/posts[/:id]` — списки с `?q=&page=&limit=`, у постов ещё `?kind=all\|story\|short\|reply` | admin |
+| GET/PUT/DELETE | `/api/v1/admin/users/:id/progress[/:questId]` | admin |
+| GET | `/api/v1/admin/stats`, `/admin/tables`, `/admin/tables/:table` | admin |
+| GET/POST/PATCH/DELETE | `/api/v1/admin/tables/:table/rows[/:id]` | admin |
+| POST | `/api/v1/admin/users/:id/notify` | admin (сообщение в Telegram) |
+| * | `/internal/*` | только бот, заголовок `X-Service-Token`; Caddy наружу не пропускает |
 
 ### Админ-панель
 
 Три раздела, работают и на телефоне:
 
-- **Dashboard** — пользователи (всего, новые, активные за 7 дней), посты, график по дням за две недели (UTC), прохождение квестов.
-- **Users** — поиск, создание, правка, удаление. На странице пользователя — его прогресс по квестам (`quest_progress`): добавить, изменить, удалить. Квест завершается сам, когда прогресс достигает цели.
-- **Posts** — истории, короткие посты и ответы: поиск, фильтр по типу, правка, удаление; публикация истории или короткого поста от имени пользователя. HTML историй чистится на сервере так же, как на сайте, упомянутые получают уведомления.
+* **Dashboard** — пользователи (всего, новые, активные за 7 дней), посты, график по дням за две недели (UTC), прохождение квестов.
+* **Users** — поиск, создание, правка, удаление. На странице пользователя — его прогресс по квестам (`quest_progress`): добавить, изменить, удалить. Квест завершается сам, когда прогресс достигает цели.
+* **Posts** — истории, короткие посты и ответы: поиск, фильтр по типу, правка, удаление; публикация истории или короткого поста от имени пользователя. HTML историй чистится на сервере так же, как на сайте, упомянутые получают уведомления.
 
 Правила, за которыми следит API: новый пароль завершает сессии пользователя; смена email отменяет ссылки, отправленные на старый адрес; свой аккаунт и аккаунт `ADMIN_EMAIL` нельзя удалить, понизить в роли или сменить им email — через него открывается вход в панель. Удаление пользователя удаляет и его посты с прогрессом.
 
@@ -161,13 +161,13 @@ Access-токен (JWT, `JWT_TTL`, по умолчанию 15 минут) при
 
 ### Контракт, кодогенерация и проверки
 
-| Что                                                         | Команда                                                | Где проверяется в CI |
-| ----------------------------------------------------------- | ------------------------------------------------------ | -------------------- |
-| OpenAPI → TypeScript (`web/projects/shared/src/api.gen.ts`) | `npm run gen:api` в `web`                              | `npm run check:api`  |
-| Все маршруты gin описаны в спеке и наоборот                 | `go test ./internal/httpapi`                           | тесты API            |
-| Валидность спеки                                            | `npx @redocly/cli lint openapi/openapi.yaml`           | job API              |
-| Go-линтер (конфиг `.golangci.yml`)                          | `golangci-lint run --config ../../.golangci.yml ./...` | job golangci-lint    |
-| ESLint / Prettier                                           | `npm run lint`, `npm run format`                       | job Web              |
+| Что | Команда | Где проверяется в CI |
+|---|---|---|
+| OpenAPI → TypeScript (`web/projects/shared/src/api.gen.ts`) | `npm run gen:api` в `web` | `npm run check:api` |
+| Все маршруты gin описаны в спеке и наоборот | `go test ./internal/httpapi` | тесты API |
+| Валидность спеки | `npx @redocly/cli lint openapi/openapi.yaml` | job API |
+| Go-линтер (конфиг `.golangci.yml`) | `golangci-lint run --config ../../.golangci.yml ./...` | job golangci-lint |
+| ESLint / Prettier | `npm run lint`, `npm run format` | job Web |
 
 Интеграционные тесты API работают с настоящим Postgres: `TEST_DATABASE_URL=postgres://... go test ./...` (на каждый тест создаётся отдельная БД с миграциями) или без своего сервера — `ERKEK_EMBEDDED_PG=1 go test ./...` (скачает встроенный Postgres). Без этих переменных интеграционные тесты пропускаются.
 
@@ -183,15 +183,15 @@ Access-токен (JWT, `JWT_TTL`, по умолчанию 15 минут) при
 4. Telegram: создайте бота у @BotFather → `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`. Для staging и production нужны **разные** боты (long polling допускает одного потребителя на токен).
 5. В GitHub → Settings → Environments создайте `staging` и `production`:
 
-| Тип                 | Имя                                                                                                 | Значение                                                                                                                                                                                |
-| ------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| secret              | `SSH_PRIVATE_KEY`                                                                                   | приватный ключ деплой-пользователя                                                                                                                                                      |
-| secret              | `SSH_KNOWN_HOSTS`                                                                                   | вывод `ssh-keyscan <host>`                                                                                                                                                              |
-| secret              | `ADMIN_PASSWORD`                                                                                    | пароль входа в админ-панель (опц.): при деплое записывается в `.env` сервера, API при старте ставит его аккаунту `ADMIN_EMAIL` и завершает его старые сессии. Без одинарной кавычки `'` |
-| var                 | `SSH_HOST`, `SSH_USER`                                                                              | адрес сервера и пользователь                                                                                                                                                            |
-| var                 | `DEPLOY_PATH`                                                                                       | например `/opt/erkek`                                                                                                                                                                   |
-| var                 | `APP_URL`                                                                                           | `https://staging.example.com` / `https://example.com` (smoke test и URL API для APK)                                                                                                    |
-| secret (prod, опц.) | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | подпись release APK                                                                                                                                                                     |
+| Тип | Имя | Значение |
+|---|---|---|
+| secret | `SSH_PRIVATE_KEY` | приватный ключ деплой-пользователя |
+| secret | `SSH_KNOWN_HOSTS` | вывод `ssh-keyscan <host>` |
+| secret | `ADMIN_PASSWORD` | пароль входа в админ-панель (опц.): при деплое записывается в `.env` сервера, API при старте ставит его аккаунту `ADMIN_EMAIL` и завершает его старые сессии. Без одинарной кавычки `'` |
+| var | `SSH_HOST`, `SSH_USER` | адрес сервера и пользователь |
+| var | `DEPLOY_PATH` | например `/opt/erkek` |
+| var | `APP_URL` | `https://staging.example.com` / `https://example.com` (smoke test и URL API для APK) |
+| secret (prod, опц.) | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | подпись release APK |
 
 ### Общий сервер: edge-Caddy
 
@@ -211,10 +211,10 @@ cp -r infra/edge /opt/edge && cd /opt/edge && docker compose up -d --build
 
 Staging живёт на общем сервере `131.222.133.200` рядом с другими проектами:
 
-- каталог `/opt/erkek-staging`, compose-проект `erkek-staging`, секреты в `/opt/erkek-staging/.env` (сгенерированы на сервере);
-- Caddy стека слушает только `127.0.0.1:8300` (`CADDY_HTTP_BIND`, `CADDY_SITE_SCHEME=http://`);
-- TLS делает общий edge-Caddy в `/opt/edge`: сайт `/opt/edge/sites/erkek-staging.caddy`, сертификаты в томе `edge_data`;
-- адреса: https://staging.erkek.io и https://admin.staging.erkek.io (DNS — A-записи `staging` и `admin.staging` в Namecheap; старые адреса `*.131.222.133.200.sslip.io` ещё работают: сайт проксируется, админка редиректит);
+* каталог `/opt/erkek-staging`, compose-проект `erkek-staging`, секреты в `/opt/erkek-staging/.env` (сгенерированы на сервере);
+* Caddy стека слушает только `127.0.0.1:8300` (`CADDY_HTTP_BIND`, `CADDY_SITE_SCHEME=http://`);
+* TLS делает общий edge-Caddy в `/opt/edge`: сайт `/opt/edge/sites/erkek-staging.caddy`, сертификаты в томе `edge_data`;
+* адреса: https://staging.erkek.io и https://admin.staging.erkek.io (DNS — A-записи `staging` и `admin.staging` в Namecheap; старые адреса `*.131.222.133.200.sslip.io` ещё работают: сайт проксируется, админка редиректит);
 
 Пароль админа: `ssh root@131.222.133.200 "grep ^ADMIN_ /opt/erkek-staging/.env"`.
 
@@ -222,12 +222,12 @@ Staging живёт на общем сервере `131.222.133.200` рядом �
 
 Production живёт на том же сервере `131.222.133.200`, отдельным стеком со своей базой и секретами:
 
-- каталог `/opt/erkek`, compose-проект `erkek`, секреты в `/opt/erkek/.env` (сгенерированы на сервере);
-- Caddy стека слушает только `127.0.0.1:8310`;
-- сайт edge-Caddy `/opt/edge/sites/erkek.caddy` (копия в `infra/edge/sites/erkek.caddy`), `www.erkek.io` редиректит на `erkek.io`;
-- адреса: https://erkek.io и https://admin.erkek.io (A-записи `@`, `www`, `admin` в Namecheap);
-- GitHub environment `production` деплоит только теги `v*.*.*`, ключ деплоя — отдельный (`github-actions erkek production` в `authorized_keys`);
-- почта (Resend) и Telegram-бот пока выключены: заполните `SMTP_*` и `TELEGRAM_*` в `/opt/erkek/.env` и выполните `docker compose --env-file .env --env-file .release up -d`.
+* каталог `/opt/erkek`, compose-проект `erkek`, секреты в `/opt/erkek/.env` (сгенерированы на сервере);
+* Caddy стека слушает только `127.0.0.1:8310`;
+* сайт edge-Caddy `/opt/edge/sites/erkek.caddy` (копия в `infra/edge/sites/erkek.caddy`), `www.erkek.io` редиректит на `erkek.io`;
+* адреса: https://erkek.io и https://admin.erkek.io (A-записи `@`, `www`, `admin` в Namecheap);
+* GitHub environment `production` деплоит только теги `v*.*.*`, ключ деплоя — отдельный (`github-actions erkek production` в `authorized_keys`);
+* почта (Resend) и Telegram-бот пока выключены: заполните `SMTP_*` и `TELEGRAM_*` в `/opt/erkek/.env` и выполните `docker compose --env-file .env --env-file .release up -d`.
 
 Пароль админа: `ssh root@131.222.133.200 "grep ^ADMIN_ /opt/erkek/.env"`.
 
@@ -241,24 +241,24 @@ Production живёт на том же сервере `131.222.133.200`, отд�
 ssh -t root@131.222.133.200 /opt/erkek/rollback.sh
 ```
 
-- Конкретная версия: `/opt/erkek/rollback.sh v0.2.2`; список сохранённых: `/opt/erkek/rollback.sh --list`. На staging то же самое в `/opt/erkek-staging`.
-- Без терминала: Actions → _Rollback production_ → _Run workflow_. В «Use workflow from» выберите **тег** последнего релиза (с ветки `main` GitHub не пустит в production), версию можно не указывать.
-- `deploy.sh` после каждого успешного деплоя сохраняет в `releases/<тег>/` `docker-compose.yml`, `Caddyfile` и адрес образов. Откат возвращает всё это вместе с образами, пересоздаёт Caddy и проверяет API, сайт и админку.
-- База не откатывается: перед откатом делается бэкап, миграции остаются. Поэтому миграции должны быть совместимы с предыдущей версией (только добавлять таблицы и колонки). Восстановление из бэкапа теряет всё, что пользователи сделали после него, — только если повреждены сами данные.
-- Android откатить нельзя: остановите раскатку в Google Play и выпустите исправление с новым номером версии.
-- После отката исправьте ошибку в `main` и выпустите новый тег; тег сломанного релиза не переиспользуйте.
+* Конкретная версия: `/opt/erkek/rollback.sh v0.2.2`; список сохранённых: `/opt/erkek/rollback.sh --list`. На staging то же самое в `/opt/erkek-staging`.
+* Без терминала: Actions → *Rollback production* → *Run workflow*. В «Use workflow from» выберите **тег** последнего релиза (с ветки `main` GitHub не пустит в production), версию можно не указывать.
+* `deploy.sh` после каждого успешного деплоя сохраняет в `releases/<тег>/` `docker-compose.yml`, `Caddyfile` и адрес образов. Откат возвращает всё это вместе с образами, пересоздаёт Caddy и проверяет API, сайт и админку.
+* База не откатывается: перед откатом делается бэкап, миграции остаются. Поэтому миграции должны быть совместимы с предыдущей версией (только добавлять таблицы и колонки). Восстановление из бэкапа теряет всё, что пользователи сделали после него, — только если повреждены сами данные.
+* Android откатить нельзя: остановите раскатку в Google Play и выпустите исправление с новым номером версии.
+* После отката исправьте ошибку в `main` и выпустите новый тег; тег сломанного релиза не переиспользуйте.
 
 ## Бэкапы
 
 Сервис `backup` по расписанию `BACKUP_SCHEDULE` (cron, UTC) делает `pg_dump` в `DEPLOY_PATH/backups` и архив картинок статей `uploads_<время>.tar.gz` (том `uploads`), проверяет архивы, удаляет файлы старше `BACKUP_RETENTION_DAYS`. Перед каждым production-деплоем делается внеочередной бэкап.
 
-- Копия вне сервера: задайте `RCLONE_REMOTE` и `RCLONE_CONFIG_<NAME>_*` (пример для S3/R2 в `.env.example`). **Настоятельно рекомендуется**: бэкап на том же диске не спасёт при потере сервера.
-- Мониторинг: `BACKUP_HEALTHCHECK_URL` (например healthchecks.io) получает `/start`, успех и `/fail`.
-- Вручную: `docker compose exec backup backup.sh`
-- Список: `docker compose exec backup restore.sh --list`
-- Восстановление (перед ним автоматически делается страховочный бэкап):
+* Копия вне сервера: задайте `RCLONE_REMOTE` и `RCLONE_CONFIG_<NAME>_*` (пример для S3/R2 в `.env.example`). **Настоятельно рекомендуется**: бэкап на том же диске не спасёт при потере сервера.
+* Мониторинг: `BACKUP_HEALTHCHECK_URL` (например healthchecks.io) получает `/start`, успех и `/fail`.
+* Вручную: `docker compose exec backup backup.sh`
+* Список: `docker compose exec backup restore.sh --list`
+* Восстановление (перед ним автоматически делается страховочный бэкап):
   `docker compose exec backup restore.sh /backups/erkek_20260101T030000Z.dump`, затем `docker compose restart api`.
-- Картинки статей (том `uploads`, файлы только добавляются, поэтому распаковка поверх безопасна):
+* Картинки статей (том `uploads`, файлы только добавляются, поэтому распаковка поверх безопасна):
   `docker compose run --rm -v ./backups:/backups -v <проект>_uploads:/data/uploads --entrypoint sh backup -c 'tar -xzf /backups/uploads_20260101T030000Z.tar.gz -C /data/uploads && chown -R 65532:65532 /data/uploads'`
 
 Проверяйте восстановление на staging хотя бы раз в месяц.
