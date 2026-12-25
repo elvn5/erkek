@@ -235,7 +235,7 @@
 
     <!-- level, theme and language -->
     <string name="level_title">Gelişim</string>
-    <string name="level_subtitle">Görevler ve şınavlar seviyeni yükseltir</string>
+    <string name="level_subtitle">Görevler ve egzersizler seviyeni yükseltir</string>
     <string name="level_label">Seviye</string>
     <string name="level_until">Seviye %1$d için</string>
     <string name="level_go_to_quest">Göreve git</string>
@@ -253,7 +253,7 @@
 
     <!-- body training -->
     <string name="body_title">Vücut antrenmanı</string>
-    <string name="body_subtitle">Her %1$d şınav seviyeni yükseltir</string>
+    <string name="pushup_per_level">Her %1$d şınav seviyeni yükseltir</string>
     <string name="pushup_title">Şınav</string>
     <string name="pushup_down">Aşağı: nefes al</string>
     <string name="pushup_up">Yukarı: nefes ver</string>
@@ -279,4 +279,15 @@
     <string name="pushup_new_level">Yeni seviye: %1$d!</string>
     <string name="pushup_pace">Sete başla ve onun temposuna uy: şınavlar kendiliğinden sayılır.</string>
     <string name="pushup_close">Kapat</string>
+    <string name="level_squats">Squat</string>
+    <string name="squat_title">Squat</string>
+    <string name="cd_squat">Animasyon: squat nasıl yapılır</string>
+    <string name="squat_per_level">Her %1$d squat seviyeni yükseltir</string>
+    <string name="squat_left">%1$d. seviyeye kalan squat: %2$d</string>
+    <string name="squat_muscles">Çalışan kaslar: uyluk ve kalça</string>
+    <string name="squat_step_stand">Ayaklarını omuz genişliğinde aç, parmak uçlarını hafifçe dışa çevir.</string>
+    <string name="squat_step_hips">Kalçanı geriye it ve dizlerini ayak uçlarının yönünde bük. Sırtını düz tut.</string>
+    <string name="squat_step_down">Uylukların yere paralel olana kadar in. Topukların yerden kalkmasın.</string>
+    <string name="squat_step_up">Tüm ayağınla yeri it ve tamamen doğrul.</string>
+    <string name="squat_pace">Sete başla ve onun temposuna uy: squatlar kendiliğinden sayılır.</string>
 </resources>

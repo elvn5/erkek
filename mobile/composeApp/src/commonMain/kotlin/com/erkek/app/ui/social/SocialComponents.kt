@@ -122,6 +122,7 @@ import com.erkek.app.ui.resolve
 import com.erkek.app.ui.story.StoryCard
 import com.erkek.app.ui.text
 import com.erkek.app.ui.toUiError
+import com.erkek.app.ui.training.Training
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -142,7 +143,7 @@ interface Navigator {
     fun follows(username: String, followers: Boolean)
     fun settings()
     fun level()
-    fun bodyTraining()
+    fun bodyTraining(training: Training)
     fun quests()
     fun back()
 }

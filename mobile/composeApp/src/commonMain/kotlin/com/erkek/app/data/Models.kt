@@ -182,22 +182,24 @@ data class CurrentQuest(
     val startedAt: String? = null,
 )
 
-/** The level starts at 1; every finished quest and every [pushUpsPerLevel] push-ups add one. */
+/** The level starts at 1; every finished quest, every [pushUpsPerLevel] push-ups and every [squatsPerLevel] squats add one. */
 @Serializable
 data class Level(
     val level: Int,
     val questsCompleted: Int = 0,
     val pushUps: Int = 0,
     val pushUpsPerLevel: Int = 100,
-) {
-    /** Push-ups done towards the next level. */
-    val towardsNext: Int get() = pushUps % pushUpsPerLevel
-}
+    val squats: Int = 0,
+    val squatsPerLevel: Int = 100,
+)
+
+/** The exercises whose sets the server keeps, with their [path]. */
+enum class TrainingSet(val path: String) { PushUps("push-ups"), Squats("squats") }
 
 // ---- requests ----
 
 @Serializable
-internal data class PushUpsRequest(val count: Int)
+internal data class SetRequest(val count: Int)
 
 @Serializable
 internal data class LoginRequest(val email: String, val password: String)

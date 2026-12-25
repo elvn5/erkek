@@ -23,11 +23,11 @@ func TestLevel(t *testing.T) {
 	check("fresh", l, err, 1, 0)
 
 	const first = "11111111-1111-4111-8111-111111111111"
-	l, err = st.AddPushUps(ctx, u.ID, first, 99)
+	l, err = st.AddSet(ctx, store.PushUps, u.ID, first, 99)
 	check("99", l, err, 1, 99)
-	l, err = st.AddPushUps(ctx, u.ID, first, 99)
+	l, err = st.AddSet(ctx, store.PushUps, u.ID, first, 99)
 	check("the same set again", l, err, 1, 99)
-	l, err = st.AddPushUps(ctx, u.ID, "22222222-2222-4222-8222-222222222222", 1)
+	l, err = st.AddSet(ctx, store.PushUps, u.ID, "22222222-2222-4222-8222-222222222222", 1)
 	check("100", l, err, 2, 100)
 
 	// Finished quests add to it.
@@ -39,17 +39,26 @@ func TestLevel(t *testing.T) {
 	l, err = st.Level(ctx, u.ID)
 	check("quest", l, err, 3, 100)
 
+	// Squats are counted apart from the push-ups: the same id is another set, and 99 do not add to the 100.
+	l, err = st.AddSet(ctx, store.Squats, u.ID, first, 99)
+	check("99 squats", l, err, 3, 100)
+	l, err = st.AddSet(ctx, store.Squats, u.ID, "22222222-2222-4222-8222-222222222222", 101)
+	check("200 squats", l, err, 5, 100)
+	if l.Squats != 200 || l.SquatsPerLevel != store.SquatsPerLevel {
+		t.Fatalf("squats: %+v", l)
+	}
+
 	// Sets are per user, even with the same id.
-	l, err = st.AddPushUps(ctx, other.ID, first, 5)
+	l, err = st.AddSet(ctx, store.PushUps, other.ID, first, 5)
 	check("other user", l, err, 1, 5)
 
 	for _, bad := range []int{-1, 0, 1001} {
 		var ve store.ValidationError
-		if _, err := st.AddPushUps(ctx, u.ID, "33333333-3333-4333-8333-333333333333", bad); !errors.As(err, &ve) {
+		if _, err := st.AddSet(ctx, store.PushUps, u.ID, "33333333-3333-4333-8333-333333333333", bad); !errors.As(err, &ve) {
 			t.Fatalf("count %d: %v", bad, err)
 		}
 	}
-	if _, err := st.AddPushUps(ctx, u.ID, "not-a-uuid", 5); err == nil {
+	if _, err := st.AddSet(ctx, store.PushUps, u.ID, "not-a-uuid", 5); err == nil {
 		t.Fatal("a bad id must fail")
 	}
 }

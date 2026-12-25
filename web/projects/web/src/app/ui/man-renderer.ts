@@ -1,8 +1,5 @@
-import { BONES, pushUpMatrices } from './push-up';
-import { PlacedView, Projection } from './push-up-views';
-
-/** Built by scripts/push-up-model.mts, which describes the format. */
-const MODEL = 'push-up-man.bin';
+import { Exercise, Projection, matrices } from './exercise';
+import { PlacedView } from './exercise-views';
 
 /** Colours of the parts, in the order of COLOR in the script; the shorts take the accent colour. */
 const PALETTE = ['#e0a478', '', '', '#282e38', '#f0f2f5', '#2c201a', '#8a5f45', '#f5f5f5', '#1e1612', '#c4786a'];
@@ -14,24 +11,24 @@ const AXES: Record<Projection, number[]> = {
   top: [1, 0, 0, 0, 0, -1, 0, 1, 0],
 };
 
-const VERTEX = `
+const vertexShader = (bones: number) => `
 attribute vec3 position;
 attribute vec2 bones;
 attribute vec3 normal;
 attribute float weight;
 attribute vec3 look; // colour, muscle, light
-uniform mat4 pose[${BONES.length}];
+uniform mat4 pose[${bones}];
 uniform vec3 palette[${PALETTE.length}];
 uniform vec3 right, up, near;
 uniform vec4 place; // centimetres to clip space: scale and offset
+uniform vec2 slant; // how far a centimetre of height throws the shadow
 uniform float shadow, effort;
 varying vec3 vNormal, vColor;
 varying float vLight;
-const vec2 SHADOW = vec2(0.12, 0.2); // how far a centimetre of height throws it
 void main() {
   mat4 m = pose[int(bones.x + 0.5)] * (1.0 - weight) + pose[int(bones.y + 0.5)] * weight;
   vec3 p = (m * vec4(position * 0.01, 1.0)).xyz;
-  p = mix(p, vec3(p.xz - SHADOW * p.y, 0.0).xzy, shadow);
+  p = mix(p, vec3(p.xz - slant * p.y, 0.0).xzy, shadow);
   vNormal = (m * vec4(normal, 0.0)).xyz;
   vColor = mix(palette[int(look.x + 0.5)], vec3(0.75, 0.012, 0.025), look.y / 255.0 * effort);
   vLight = look.z / 255.0;
@@ -58,21 +55,23 @@ void main() {
   gl_FragColor = vec4(pow(color, vec3(1.0 / 2.2)), 1.0);
 }`;
 
-/** Draws the man with WebGL on a canvas of its own. */
-export class PushUpRenderer {
-  private readonly pose = new Float32Array(BONES.length * 16);
+/** Draws the man of an exercise with WebGL on a canvas of its own. */
+export class ManRenderer {
+  private pose?: Float32Array;
   private readonly uniforms = new Map<string, WebGLUniformLocation | null>();
 
   private constructor(
+    private readonly exercise: Exercise,
     private readonly canvas: HTMLCanvasElement,
     private readonly gl: WebGLRenderingContext,
     private readonly program: WebGLProgram,
     private readonly indices: number,
   ) {}
 
-  static async load(): Promise<PushUpRenderer> {
-    const res = await fetch(new URL(MODEL, document.baseURI));
-    if (!res.ok) throw new Error(`${MODEL}: ${res.status}`);
+  /** The model is built by scripts/exercise-models.mts, which describes the format. */
+  static async load(exercise: Exercise): Promise<ManRenderer> {
+    const res = await fetch(new URL(exercise.model, document.baseURI));
+    if (!res.ok) throw new Error(`${exercise.model}: ${res.status}`);
     const file = await res.arrayBuffer();
     const [vertices, indices] = new Uint32Array(file, 0, 2);
 
@@ -81,7 +80,7 @@ export class PushUpRenderer {
     if (!gl) throw new Error('no WebGL');
     const program = gl.createProgram();
     for (const [type, source] of [
-      [gl.VERTEX_SHADER, VERTEX],
+      [gl.VERTEX_SHADER, vertexShader(exercise.frames(0).length)],
       [gl.FRAGMENT_SHADER, FRAGMENT],
     ] as const) {
       const shader = gl.createShader(type)!;
@@ -109,7 +108,7 @@ export class PushUpRenderer {
     attribute('look', 3, gl.UNSIGNED_BYTE, false, 12);
     gl.enable(gl.CULL_FACE);
     gl.enable(gl.DEPTH_TEST);
-    return new PushUpRenderer(canvas, gl, program, indices);
+    return new ManRenderer(exercise, canvas, gl, program, indices);
   }
 
   /** The man at `depth` in every view. Sizes are in pixels of the screen, `views` in CSS pixels. */
@@ -130,7 +129,9 @@ export class PushUpRenderer {
     gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniformMatrix4fv(this.at('pose'), false, pushUpMatrices(depth, this.pose));
+    this.pose = matrices(this.exercise, depth, this.pose);
+    gl.uniformMatrix4fv(this.at('pose'), false, this.pose);
+    gl.uniform2fv(this.at('slant'), this.exercise.shadow);
     gl.uniform1f(this.at('effort'), 0.25 + 0.6 * depth);
     const shorts = linear(accent);
     const band = shorts.map((c) => c * 0.35);

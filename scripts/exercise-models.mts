@@ -1,0 +1,784 @@
+// Builds the man of the body training, one model for every exercise: node scripts/exercise-models.mts
+//
+// He is sculpted from smooth shapes (signed distance functions) in the pose of the exercise's restDepth, turned into
+// triangles and written to a file that the website and the mobile app both draw:
+//
+//   uint32 vertices, uint32 indices
+//   per vertex, 16 bytes: int16 x, y, z (1/100 cm); uint8 bone A, bone B; int8 normal x, y, z; uint8 weight of B;
+//                         uint8 colour (COLOR below); uint8 how much of a working muscle it is; uint8 light that
+//                         reaches it past the rest of the body; uint8 0
+//   per index: uint16
+//
+// Numbers are little-endian.
+import { writeFileSync } from "node:fs";
+import { registerHooks } from "node:module";
+import type {
+  Exercise,
+  Frame,
+  Vec,
+} from "../web/projects/web/src/app/ui/exercise.ts";
+
+// The files of the website import each other without the extension, which Node needs.
+registerHooks({
+  resolve: (name, context, next) =>
+    next(/^\.\/[\w-]+$/.test(name) ? `${name}.ts` : name, context),
+});
+const ui = "../web/projects/web/src/app/ui";
+const { add, dot, sub, unit } = (await import(
+  `${ui}/exercise.ts`
+)) as typeof import("../web/projects/web/src/app/ui/exercise.ts");
+const { PUSH_UP } = (await import(
+  `${ui}/push-up.ts`
+)) as typeof import("../web/projects/web/src/app/ui/push-up.ts");
+const { SQUAT, TOES_OUT } = (await import(
+  `${ui}/squat.ts`
+)) as typeof import("../web/projects/web/src/app/ui/squat.ts");
+
+type Sdf = (p: Vec) => number;
+
+/** The order of the palettes in man-renderer.ts and ManModel.kt. */
+const COLOR = {
+  skin: 0,
+  shorts: 1,
+  band: 2,
+  shoe: 3,
+  sole: 4,
+  hair: 5,
+  beard: 6,
+  eye: 7,
+  dark: 8,
+  lips: 9,
+};
+
+/** The bones that every exercise starts with. */
+const [FLOOR, BODY] = [0, 1];
+
+// ---- shapes ----
+
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (x: number) => {
+  const t = clamp(x);
+  return t * t * (3 - 2 * t);
+};
+/** Joins two shapes with a fillet of about `k`. */
+const join = (a: number, b: number, k: number) => {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - (h * h * k) / 4;
+};
+const cut = (a: number, b: number, k: number) => -join(-a, -b, k);
+
+const world = (f: Frame, p: Vec): Vec =>
+  add(add(add(f.o, f.x, p[0]), f.y, p[1]), f.z, p[2]);
+const local = (f: Frame, p: Vec): Vec => {
+  const d = sub(p, f.o);
+  return [dot(d, f.x), dot(d, f.y), dot(d, f.z)];
+};
+
+/** A limb from `a` with radius `ra` to `b` with radius `rb`. */
+const limb = (a: Vec, ra: number, b: Vec, rb: number): Sdf => {
+  const ab = sub(b, a);
+  const len2 = dot(ab, ab);
+  return (p) => {
+    const t = clamp(dot(sub(p, a), ab) / len2);
+    return Math.hypot(...sub(p, add(a, ab, t))) - (ra + (rb - ra) * t);
+  };
+};
+const ball = (c: Vec, r: Vec, tilt = 0): Sdf => {
+  const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
+  return (p) => {
+    const d = sub(p, c);
+    const q: Vec = [
+      (d[0] * cos + d[1] * sin) / r[0],
+      (d[1] * cos - d[0] * sin) / r[1],
+      d[2] / r[2],
+    ];
+    const k = Math.hypot(...q);
+    if (k < 1e-6) return -Math.min(...r);
+    return (k * (k - 1)) / Math.hypot(q[0] / r[0], q[1] / r[1], q[2] / r[2]);
+  };
+};
+const all =
+  (k: number, ...shapes: Sdf[]): Sdf =>
+  (p) =>
+    shapes.reduce((d, s) => join(d, s(p), k), 1e3);
+/** The same shape on both sides. */
+const both =
+  (s: Sdf): Sdf =>
+  (p) =>
+    s([p[0], p[1], Math.abs(p[2])]);
+const inFrame =
+  (f: Frame, s: Sdf): Sdf =>
+  (p) =>
+    s(local(f, p));
+
+// ---- the body, along its line: x from the ankle to the head, y towards the back, z to the side ----
+
+const legs = both(
+  all(
+    3,
+    limb([88, 0.5, 8.6], 9, [46, 0.6, 8.8], 5.7),
+    ball([68, -2.6, 9.2], [15, 6.6, 6.8], -0.05), // the front of the thigh
+    ball([66, 3.4, 8.4], [14, 5.4, 6]), // the back of it
+    ball([50, -2.6, 7.2], [4.5, 3.4, 3]),
+    limb([46, 0.4, 8.8], 5.3, [2, 0.4, 8.6], 3.5),
+    ball([32, 3, 7.4], [10, 4.3, 3.7], 0.06), // the calf, inner and outer
+    ball([34, 2.8, 10.6], [9, 4, 3.4], 0.06),
+  ),
+);
+const hips = all(
+  5,
+  ball([94, 0, 0], [11, 9, 15]),
+  both(ball([88, 5, 7.6], [9.5, 7.6, 7.8], -0.15)),
+);
+const pecs = both(ball([128.5, -7.6, 7.6], [8.6, 5.2, 8.8], 0.12));
+const abs = both(
+  all(
+    0.7,
+    ball([119, -8.5, 3.3], [3.3, 2.5, 3.1]),
+    ball([112.4, -8.3, 3.2], [3.2, 2.3, 3]),
+    ball([105.8, -7.8, 3.1], [3.2, 2.2, 2.9]),
+    ball([98, -7.4, 2.9], [5, 2, 2.7]),
+  ),
+);
+const lats = both(ball([121, 2.2, 11.6], [15, 7.6, 5.6], 0.05));
+const frontTorso = all(
+  4,
+  hips,
+  ball([108, -0.2, 0], [15, 8.6, 13.4]), // the waist
+  ball([124, 0.4, 0], [19, 10.6, 15.6]), // the ribs
+  lats,
+  both(ball([132, 6.4, 8.2], [8, 4.4, 6])), // the shoulder blades
+  both(limb([139, 3.4, 13.5], 4.6, [150, 2.6, 2.6], 4.6)), // the trapezius
+  both(limb([139, 0, 8], 7, [140, 0, 14], 6.4)),
+);
+const spine = limb([100, 11.2, 0], 1.1, [138, 13, 0], 1.6);
+const torso: Sdf = (p) => {
+  let d = frontTorso(p);
+  d = join(d, pecs(p), 1.6);
+  d = join(d, abs(p), 1.2);
+  return cut(d, -spine(p), 3.5);
+};
+const neck = all(
+  2,
+  limb([142, 1.2, 0], 6.4, [158, 2.4, 0], 5.7),
+  both(limb([143, -4, 3], 1.6, [157, 1.6, 5.2], 1.8)),
+);
+
+// The head: x to the crown, y to the back of the head.
+const skull = all(
+  3,
+  ball([13.4, 0.6, 0], [9.6, 9.8, 7.7]),
+  ball([9, -4, 0], [8, 5, 6.2]),
+);
+const face: Sdf = (p) => {
+  let d = join(skull(p), ball([3.8, -4.2, 0], [5.6, 5.4, 5.6])(p), 3); // the jaw
+  d = join(d, both(limb([1.4, -7.4, 1.4], 1.9, [4.4, -1.2, 4.6], 1.8))(p), 1.6);
+  d = join(d, both(ball([8.6, -6.6, 4], [2, 2.4, 2.2]))(p), 1.6); // the cheekbones
+  d = join(d, both(limb([13.4, -8.6, 1.2], 1, [13.2, -7.2, 5], 1))(p), 1.4); // the brows
+  d = cut(d, -both(ball([11.3, -10, 3.1], [1.5, 1.6, 1.9]))(p), 1); // the eye sockets
+  d = join(d, limb([12.6, -8.9, 0], 0.8, [8.8, -10.7, 0], 1.25)(p), 0.9); // the nose
+  d = join(d, both(ball([8.3, -9.4, 1.2], [0.8, 1.1, 0.8]))(p), 0.6);
+  d = join(d, ball([5.4, -8.9, 0], [0.8, 1, 2.3])(p), 0.4);
+  d = join(d, ball([4.2, -8.8, 0], [0.9, 1.1, 2])(p), 0.4);
+  d = join(d, both(ball([9.8, 0.6, 7.7], [3.1, 1.9, 0.9], -0.2))(p), 0.5); // the ears
+  return d;
+};
+
+// The arms, along the bones. In their frames y points to the outside of the elbow.
+const upperArm = all(
+  2.4,
+  limb([0, 0, 0], 6.2, [30, 0, 0], 4),
+  ball([4, 0.6, 0], [9.5, 7.4, 7.2]), // the deltoid
+  ball([17, 3, 0], [10, 4, 4.6]), // the triceps
+  ball([18, -2.8, 0], [9, 3.7, 4]), // the biceps
+);
+const forearm = all(
+  2,
+  limb([0, 0, 0], 4.1, [29, 0, 0], 2.7),
+  ball([8, 0.8, 1.6], [8.5, 3.8, 3.4]),
+  ball([9, -0.6, -1.8], [8.5, 3.6, 3.2]),
+);
+const armIn = (upper: Frame, fore: Frame) =>
+  all(2.2, inFrame(upper, upperArm), inFrame(fore, forearm));
+
+/** A flat hand with its palm at y = 0: from the wrist `w` the fingers point along x, the thumb is at -z. */
+const handFrom = (w: Vec): Sdf => {
+  const at = (x: number, y: number, z: number): Vec => [w[0] + x, y, w[2] + z];
+  const finger = (z: number, spread: number, len: number): Sdf => {
+    const knuckle = at(9, 2.2, z);
+    const middle = at(9 + len * 0.5, 2, z + spread * 0.5);
+    return all(
+      0.5,
+      limb(knuckle, 1.05, middle, 0.95),
+      limb(middle, 0.95, at(9 + len, 0.95, z + spread), 0.78),
+    );
+  };
+  return all(
+    1.1,
+    limb(w, 2.8, at(2.5, 2.8, 0), 2.6),
+    limb(at(2, 2.4, -1.6), 2, at(8.8, 1.9, -2.6), 1.35),
+    limb(at(2, 2.4, 1.6), 2, at(8.4, 1.8, 2.8), 1.25),
+    limb(at(2, 2.5, 0), 2.1, at(9, 2, 0), 1.4),
+    finger(-2.9, -1.4, 7),
+    finger(-0.95, -0.3, 8),
+    finger(1, 0.6, 7.4),
+    finger(2.9, 1.8, 5.8),
+    limb(at(2, 2, -2.2), 1.6, at(6.4, 1.3, -5.8), 1),
+    limb(at(6.4, 1.3, -5.8), 1, at(9, 1, -6.6), 0.8),
+  );
+};
+
+// Short hair: the skull a little larger, down to the hairline.
+const hair: Sdf = (p) => {
+  const front = 19.2 - p[0] - Math.max(0, p[1] + 6.8) * 1.5;
+  const nape = 5.2 - p[0];
+  return cut(
+    skull(p) - 0.35 - 0.5 * smooth((p[0] - 9) / 9),
+    Math.max(front, nape),
+    1.2,
+  );
+};
+// A short beard: a moustache, and low on the cheeks along the jaw.
+const beard: Sdf = (p) => {
+  const edge = 7.3 - 2.8 * smooth((Math.abs(p[2]) - 1.9) / 1.8);
+  return cut(
+    cut(face(p) - 0.22, (p[0] - edge) * 0.7, 0.6),
+    Math.max(p[1] - 0.2, -2.2 - p[0]),
+    0.9,
+  );
+};
+const lips = all(
+  0.2,
+  ball([5.5, -9.2, 0], [0.75, 1.05, 2.3]),
+  ball([4.2, -9.1, 0], [0.85, 1.15, 2]),
+);
+const eyes = both(ball([11.4, -7.7, 3.1], [0.95, 1, 1.35]));
+const irises = both(ball([11.3, -8.35, 3], [0.6, 0.5, 0.6]));
+const brows = both(limb([13.6, -9.5, 1.7], 0.42, [13.5, -8.5, 4.9], 0.34));
+
+// ---- triangles ----
+
+interface Vertex {
+  p: Vec;
+  n: Vec;
+  a: number;
+  b: number;
+  w: number;
+  color: number;
+  heat: number;
+  light: number;
+}
+let vertices: Vertex[] = [];
+let indices: number[] = [];
+/** All of the model being built, with the floor: what keeps light away. */
+let everything: Sdf;
+
+const gradient = (s: Sdf, p: Vec, e = 0.15): Vec =>
+  unit([
+    s([p[0] + e, p[1], p[2]]) - s([p[0] - e, p[1], p[2]]),
+    s([p[0], p[1] + e, p[2]]) - s([p[0], p[1] - e, p[2]]),
+    s([p[0], p[1], p[2] + e]) - s([p[0], p[1], p[2] - e]),
+  ]);
+
+/** Naive surface nets: one vertex in every cell of the grid that the surface crosses. */
+function mesh(
+  s: Sdf,
+  lo: Vec,
+  hi: Vec,
+  step: number,
+  look: (p: Vec) => Omit<Vertex, "p" | "n" | "light">,
+) {
+  const n = lo.map((v, i) => Math.ceil((hi[i] - v) / step) + 1);
+  const at = (i: number, j: number, k: number) => (k * n[1] + j) * n[0] + i;
+  const value = new Float32Array(n[0] * n[1] * n[2]);
+  for (let k = 0; k < n[2]; k++)
+    for (let j = 0; j < n[1]; j++)
+      for (let i = 0; i < n[0]; i++)
+        value[at(i, j, k)] = s([
+          lo[0] + i * step,
+          lo[1] + j * step,
+          lo[2] + k * step,
+        ]);
+
+  const cell = new Int32Array(value.length).fill(-1);
+  for (let k = 0; k < n[2] - 1; k++)
+    for (let j = 0; j < n[1] - 1; j++)
+      for (let i = 0; i < n[0] - 1; i++) {
+        const sum = [0, 0, 0];
+        let crossings = 0;
+        for (let c = 0; c < 8; c++)
+          for (let axis = 0; axis < 3; axis++) {
+            if (c & (1 << axis)) continue;
+            const d = c | (1 << axis);
+            const va = value[at(i + (c & 1), j + ((c >> 1) & 1), k + (c >> 2))];
+            const vb = value[at(i + (d & 1), j + ((d >> 1) & 1), k + (d >> 2))];
+            if (va < 0 === vb < 0) continue;
+            const t = va / (va - vb);
+            for (let x = 0; x < 3; x++)
+              sum[x] += ((c >> x) & 1) + (x === axis ? t : 0);
+            crossings++;
+          }
+        if (!crossings) continue;
+        let p: Vec = [
+          lo[0] + (i + sum[0] / crossings) * step,
+          lo[1] + (j + sum[1] / crossings) * step,
+          lo[2] + (k + sum[2] / crossings) * step,
+        ];
+        // Pull it onto the surface.
+        for (let r = 0; r < 3; r++)
+          p = add(p, gradient(s, p), -clamp(s(p), -step / 3, step / 3));
+        const normal = gradient(s, p);
+        // How open the place is: compares the distance to the body with the distance walked away from it.
+        let shade = 0;
+        for (const h of [1.5, 3, 6, 10])
+          shade += Math.max(0, h - everything(add(p, normal, h))) / h / 4;
+        cell[at(i, j, k)] = vertices.length;
+        vertices.push({ p, n: normal, light: 1 - 0.85 * shade, ...look(p) });
+      }
+
+  for (let k = 1; k < n[2] - 1; k++)
+    for (let j = 1; j < n[1] - 1; j++)
+      for (let i = 1; i < n[0] - 1; i++) {
+        const here = value[at(i, j, k)] < 0;
+        for (let axis = 0; axis < 3; axis++) {
+          const o = [0, 0, 0];
+          o[axis] = 1;
+          if (here === value[at(i + o[0], j + o[1], k + o[2])] < 0) continue;
+          const u = [0, 0, 0];
+          const v = [0, 0, 0];
+          u[(axis + 1) % 3] = 1;
+          v[(axis + 2) % 3] = 1;
+          const q = [
+            cell[at(i, j, k)],
+            cell[at(i - u[0], j - u[1], k - u[2])],
+            cell[at(i - u[0] - v[0], j - u[1] - v[1], k - u[2] - v[2])],
+            cell[at(i - v[0], j - v[1], k - v[2])],
+          ];
+          if (!here) q.reverse();
+          indices.push(q[0], q[1], q[2], q[0], q[2], q[3]);
+        }
+      }
+}
+
+const plain = (bone: number, color: number) => () => ({
+  a: bone,
+  b: bone,
+  w: 0,
+  color,
+  heat: 0,
+});
+
+/** How much a place belongs to a muscle whose shape is `s`. */
+const near = (s: Sdf, p: Vec, reach: number) => smooth(1 - s(p) / reach);
+const triceps = ball([16, 4.2, 0], [10, 4, 5]);
+const frontDelt = ball([4, -3.4, 0], [8, 5, 7]);
+
+/** The man in the pose of an exercise: his shapes in the space of the model and the bones of his arms. */
+interface Man {
+  frames: Frame[];
+  head: Frame;
+  /** The bone that carries the head. */
+  headBone: number;
+  bodyOnly: Sdf;
+  man: Sdf;
+  arms: Sdf[];
+  /** The upper arm and the forearm of each side. */
+  armBones: [number, number][];
+}
+
+function stand(
+  frames: Frame[],
+  head: Frame,
+  headBone: number,
+  trunk: Sdf,
+  armBones: [number, number][],
+): Man {
+  const arms = armBones.map(([upper, fore]) =>
+    armIn(frames[upper], frames[fore]),
+  );
+  const headShape = inFrame(head, face);
+  const bodyOnly: Sdf = (p) => join(trunk(p), headShape(p), 2.5);
+  const man: Sdf = (p) =>
+    join(bodyOnly(p), Math.min(arms[0](p), arms[1](p)), 3.2);
+  return { frames, head, headBone, bodyOnly, man, arms, armBones };
+}
+
+type Skin = Pick<Vertex, "a" | "b" | "w" | "heat">;
+
+/** The bones that move a place of the skin on the arms and the shoulders; `w` is 0 away from them. */
+function armSkin(m: Man, p: Vec): Skin & { onArm: boolean } {
+  const side = p[2] >= 0 ? 0 : 1;
+  const [upper, fore] = m.armBones[side];
+  const inUpper = local(m.frames[upper], p);
+  const armD = m.arms[side](p);
+  const bodyD = m.bodyOnly(p);
+  const heat =
+    armD < bodyD + 2
+      ? Math.max(
+          near(triceps, inUpper, 1.6),
+          near(frontDelt, inUpper, 1.4) * 0.8,
+        )
+      : 0;
+
+  // Around the elbow: by the plane that halves its angle.
+  const e = m.frames[fore];
+  const middle = unit(add(m.frames[upper].x, e.x));
+  const pastElbow = smooth(dot(sub(p, e.o), middle) / 9 + 0.5);
+  if (armD < bodyD && inUpper[0] > 14)
+    return { a: upper, b: fore, w: pastElbow, heat, onArm: true };
+  // Around the shoulder: by how close the body and the arm are.
+  const towardsArm =
+    smooth((bodyD - armD) / 9 + 0.5) *
+    (inUpper[0] > 14 && armD > bodyD ? 0 : 1);
+  return { a: BODY, b: upper, w: towardsArm, heat, onArm: false };
+}
+
+const headBox = (m: Man, r: number): [Vec, Vec] => {
+  const c = world(m.head, [11, -1, 0]);
+  return [add(c, [-r, -r, -11]), add(c, [r, r, 11])];
+};
+
+/** The skin: the head has a finer grid than the body; they overlap inside the neck. */
+function meshSkin(
+  m: Man,
+  shorts: Sdf,
+  lo: Vec,
+  hi: Vec,
+  skin: (p: Vec) => Skin,
+) {
+  const cutAt = 150;
+  const look = (p: Vec) => ({ ...skin(p), color: COLOR.skin });
+  // Towards its end each part sinks a little under the other one, which hides the seam.
+  const alongBody = (p: Vec) => local(m.frames[BODY], p)[0];
+  const bodyPart: Sdf = (p) =>
+    cut(
+      m.man(p) + 0.6 * smooth((alongBody(p) - cutAt) / 4),
+      alongBody(p) - cutAt - 4,
+      0.5,
+    );
+  const headPart: Sdf = (p) =>
+    cut(
+      m.bodyOnly(p) + 0.6 * smooth((cutAt + 4 - alongBody(p)) / 4),
+      cutAt - alongBody(p),
+      0.5,
+    );
+  // Under the shorts there is nothing to see.
+  mesh((p) => cut(bodyPart(p), -(shorts(p) + 2.2), 0.4), lo, hi, 2.15, look);
+  mesh(headPart, ...headBox(m, 17), 1.15, look);
+}
+
+function meshFace(m: Man) {
+  const part = (s: Sdf, r: number, step: number, color: number) =>
+    mesh(inFrame(m.head, s), ...headBox(m, r), step, plain(m.headBone, color));
+  part(hair, 17, 1.5, COLOR.hair);
+  part(beard, 17, 0.95, COLOR.beard);
+  part(lips, 15, 0.7, COLOR.lips);
+  part(eyes, 15, 0.65, COLOR.eye);
+  part(irises, 15, 0.45, COLOR.dark);
+  part(brows, 15, 0.5, COLOR.hair);
+}
+
+// ---- the push-up ----
+
+function buildPushUp() {
+  const frames = PUSH_UP.frames(PUSH_UP.restDepth);
+  const [UPPER, FORE, UPPER2, FORE2] = [2, 3, 4, 5];
+  // The head looks a little ahead.
+  const TILT = 0.42;
+  const b = frames[BODY];
+  const head: Frame = {
+    o: world(b, [153, 1.6, 0]),
+    x: unit(add(add([0, 0, 0], b.x, Math.cos(TILT)), b.y, Math.sin(TILT))),
+    y: unit(add(add([0, 0, 0], b.x, -Math.sin(TILT)), b.y, Math.cos(TILT))),
+    z: b.z,
+  };
+  const trunk = inFrame(b, all(3.5, legs, torso, neck));
+  const m = stand(frames, head, BODY, trunk, [
+    [UPPER, FORE],
+    [UPPER2, FORE2],
+  ]);
+
+  // Shorts to the middle of the thigh.
+  const shorts = inFrame(b, (p) => {
+    const cloth = join(
+      hips(p) - 1.1,
+      both(limb([90, 0.6, 8.8], 11.2, [62, 0.4, 9.6], 9.4))(p),
+      2.5,
+    );
+    const belly = join(cloth, ball([104, -0.2, 0], [15, 9.4, 14.3])(p), 3);
+    return cut(cut(belly, p[0] - 102, 1.6), 63 - p[0], 1.6);
+  });
+  const band = inFrame(b, (p) =>
+    cut(
+      ball([104, -0.2, 0], [15, 9.8, 14.7])(p),
+      Math.abs(p[0] - 101) - 1.7,
+      1,
+    ),
+  );
+
+  // Shoes stand on the toes, with the heels up.
+  const shoe = both(
+    all(
+      2.4,
+      limb([1.5, 14.6, 8.6], 4.4, [-2.5, 9.5, 8.7], 4.4),
+      limb([-5, 13.6, 8.6], 3.4, [-1.5, 5, 8.9], 4),
+      limb([-1, 4.6, 8.2], 3.7, [6, 3.6, 8.2], 2.9),
+      limb([-1, 4.6, 10], 3.6, [5, 3.5, 10.2], 2.7),
+    ),
+  );
+  const sole = both((p: Vec) => {
+    const d = all(
+      1.4,
+      limb([-9, 14.4, 8.6], 1.5, [-5.6, 4.4, 8.9], 1.7),
+      limb([-5.6, 4.4, 8.9], 1.7, [-1, 1.2, 9], 1.2),
+      limb([-1, 1.2, 9], 1.2, [8, 1.2, 9.2], 1.1),
+    )([
+      p[0],
+      p[1],
+      8.9 + Math.sign(p[2] - 8.9) * Math.max(0, Math.abs(p[2] - 8.9) - 2.7),
+    ]);
+    return d;
+  });
+
+  // Hands flat on the floor, fingers ahead and a little apart.
+  const wrist = add(frames[FORE].o, frames[FORE].x, 29);
+  const hand = both(handFrom(wrist));
+
+  everything = (p) => Math.min(m.man(p), shorts(p), shoe(p), hand(p), p[1]);
+  meshSkin(m, shorts, [-4, 0, -52], [170, 75, 52], (p) => {
+    const onBody = local(b, p);
+    const skin = armSkin(m, p);
+    return {
+      ...skin,
+      heat: Math.max(
+        near(pecs, onBody, 1.6),
+        near(abs, onBody, 1.2) * 0.6,
+        skin.heat,
+      ),
+    };
+  });
+  mesh(shorts, [50, 5, -26], [112, 70, 26], 2.1, plain(BODY, COLOR.shorts));
+  mesh(band, [80, 5, -26], [112, 70, 26], 1.5, plain(BODY, COLOR.band));
+  mesh(shoe, [-14, -1, -17], [14, 22, 17], 1.9, plain(FLOOR, COLOR.shoe));
+  mesh(sole, [-14, -1, -17], [14, 20, 17], 1.4, plain(FLOOR, COLOR.sole));
+  for (const side of [1, -1]) {
+    const z = wrist[2] * side;
+    mesh(
+      hand,
+      [wrist[0] - 4, -0.5, z - 9.5],
+      [wrist[0] + 20, 9.5, z + 9.5],
+      1,
+      plain(FLOOR, COLOR.skin),
+    );
+  }
+  meshFace(m);
+}
+
+// ---- the squat ----
+
+// The leg in two pieces, each along its bone: x up from the knee or the ankle, y to the back, z to the outside.
+const thigh = all(
+  3,
+  limb([42, 0.5, -0.2], 9, [0, 0.4, 0], 5.7),
+  ball([22, -2.6, 0.4], [15, 6.6, 6.8], -0.05), // the front of the thigh
+  ball([20, 3.4, -0.4], [14, 5.4, 6]), // the back of it
+  ball([3, -2.6, -0.6], [4.5, 3.4, 3.2]),
+);
+const shin = all(
+  3,
+  limb([44, 0.4, 0], 5.3, [0, 0.4, 0], 3.5),
+  ball([30, 3, -1.4], [10, 4.3, 3.7], 0.06), // the calf, inner and outer
+  ball([32, 2.8, 1.8], [9, 4, 3.4], 0.06),
+);
+
+function buildSquat() {
+  const frames = SQUAT.frames(SQUAT.restDepth);
+  const [HEAD, THIGH, SHIN, UPPER, FORE, OTHER] = [2, 3, 4, 5, 6, 4];
+  const b = frames[BODY];
+  const head: Frame = { ...frames[HEAD], o: world(frames[HEAD], [6, 0.4, 0]) };
+  const [thighF, shinF, foreF] = [frames[THIGH], frames[SHIN], frames[FORE]];
+  const legsNow = both(all(2.4, inFrame(thighF, thigh), inFrame(shinF, shin)));
+  const m = stand(
+    frames,
+    head,
+    HEAD,
+    all(3.5, legsNow, inFrame(b, torso), inFrame(b, neck)),
+    [
+      [UPPER, FORE],
+      [UPPER + OTHER, FORE + OTHER],
+    ],
+  );
+
+  // Shorts to the middle of the thigh.
+  const leg = both(
+    inFrame(thighF, (p) =>
+      cut(limb([44, 0, 0], 11.2, [14, -0.2, 0.6], 9.6)(p), 18 - p[0], 1.6),
+    ),
+  );
+  const seat = inFrame(b, (p) => hips(p) - 1.1);
+  const waist = inFrame(b, ball([104, -0.2, 0], [15, 9.4, 14.3]));
+  const shorts: Sdf = (p) =>
+    cut(
+      join(join(seat(p), leg(p), 3.5), waist(p), 3),
+      local(b, p)[0] - 102,
+      1.6,
+    );
+  const band = inFrame(b, (p) =>
+    cut(
+      ball([104, -0.2, 0], [15, 9.8, 14.7])(p),
+      Math.abs(p[0] - 101) - 1.7,
+      1,
+    ),
+  );
+
+  // Shoes flat on the floor, the toes a little out.
+  const toes = unit([1, 0, TOES_OUT]);
+  const foot: Frame = {
+    o: [shinF.o[0], 0, shinF.o[2]],
+    x: toes,
+    y: [0, 1, 0],
+    z: [-toes[2], 0, toes[0]],
+  };
+  const shoe = both(
+    inFrame(
+      foot,
+      all(
+        2.4,
+        limb([0.4, 11.5, 0], 4.5, [-1.4, 6, 0], 4.5),
+        limb([-3.2, 5, 0], 3.9, [8, 4.6, 0], 3.9),
+        limb([5, 4.2, -0.9], 3.4, [14.5, 3.5, -1], 2.7),
+        limb([5, 4, 1.1], 3.2, [12.5, 3.3, 1.5], 2.6),
+      ),
+    ),
+  );
+  const sole = both(
+    inFrame(foot, (p) =>
+      limb(
+        [-5, 1.3, 0],
+        1.4,
+        [15.6, 1.3, 0],
+        1.3,
+      )([p[0], p[1], Math.sign(p[2]) * Math.max(0, Math.abs(p[2]) - 2.9)]),
+    ),
+  );
+
+  // Hands along the forearms, the palms down when the arms are ahead.
+  const flat = handFrom([0, 2.6, 0]);
+  const hand = both(
+    inFrame(foreF, (p) => flat([p[0] - 29, 2.6 - p[1], -p[2]])),
+  );
+
+  const hip = world(b, [90, 0, 8.8]);
+  const fromHip = unit(sub([0, 0, 0], add(b.x, thighF.x)));
+  const acrossKnee = unit(add(shinF.x, thighF.x));
+  const quads = ball([19, -4, 0.4], [18, 5.6, 6.8], -0.05);
+  const hamstrings = ball([20, 3.6, -0.4], [14, 5.4, 6]);
+  const glutes = both(ball([88, 5.6, 7.6], [9, 7.6, 7.8], -0.15));
+
+  /** The legs and the hips, the same on both sides; elsewhere all of it belongs to the body. */
+  const legSkin = (p: Vec): Skin => {
+    const q: Vec = [p[0], p[1], Math.abs(p[2])];
+    const shift = p[2] >= 0 ? 0 : OTHER;
+    const onThigh = local(thighF, q);
+    const heat = Math.max(
+      near(quads, onThigh, 3.6),
+      near(hamstrings, onThigh, 3) * 0.6,
+      near(glutes, local(b, p), 2.6) * 0.9,
+    );
+    // Between the legs the skin stays with the body, so that they do not tear it apart.
+    const pastHip =
+      smooth(dot(sub(q, hip), fromHip) / 17 + 0.5) * smooth((q[2] + 0.5) / 4);
+    if (pastHip < 1) return { a: BODY, b: THIGH + shift, w: pastHip, heat };
+    return {
+      a: SHIN + shift,
+      b: THIGH + shift,
+      w: smooth(dot(sub(q, shinEnd), acrossKnee) / 10 + 0.5),
+      heat,
+    };
+  };
+  const shinEnd = thighF.o;
+
+  everything = (p) => Math.min(m.man(p), shorts(p), shoe(p), hand(p), p[1]);
+  meshSkin(m, shorts, [-42, 4, -40], [64, 136, 40], (p) => {
+    const arm = armSkin(m, p);
+    if (arm.onArm || arm.w > 0) return { ...arm, heat: 0 };
+    const up = local(b, p)[0];
+    if (up > 135)
+      return { a: BODY, b: HEAD, w: smooth((up - 143) / 13), heat: 0 };
+    return legSkin(p);
+  });
+  mesh(shorts, [-44, 30, -34], [34, 104, 34], 2, (p) => ({
+    ...legSkin(p),
+    color: COLOR.shorts,
+  }));
+  mesh(band, [-34, 60, -24], [26, 104, 24], 1.5, plain(BODY, COLOR.band));
+  for (const side of [1, -1]) {
+    const z = foot.o[2] * side + 3 * side;
+    mesh(
+      shoe,
+      [-12, -1, z - 13],
+      [24, 20, z + 13],
+      1.8,
+      plain(FLOOR, COLOR.shoe),
+    );
+    mesh(
+      sole,
+      [-12, -1, z - 13],
+      [24, 5, z + 13],
+      1.3,
+      plain(FLOOR, COLOR.sole),
+    );
+    const c = world(foreF, [36, 0, 0]);
+    const palm: Vec = [c[0], c[1], c[2] * side];
+    mesh(
+      hand,
+      add(palm, [-13, -13, -11]),
+      add(palm, [13, 13, 11]),
+      1,
+      plain(side > 0 ? FORE : FORE + OTHER, COLOR.skin),
+    );
+  }
+  meshFace(m);
+}
+
+// ---- files ----
+
+const root = new URL("..", import.meta.url);
+
+function write(exercise: Exercise, build: () => void) {
+  vertices = [];
+  indices = [];
+  build();
+  // The app draws three views and a shadow in one call, with uint16 indices.
+  if (vertices.length * 4 > 65536)
+    throw new Error(`${vertices.length} vertices are too many`);
+  const out = Buffer.alloc(8 + vertices.length * 16 + indices.length * 2);
+  out.writeUInt32LE(vertices.length, 0);
+  out.writeUInt32LE(indices.length, 4);
+  vertices.forEach((v, i) => {
+    const o = 8 + i * 16;
+    v.p.forEach((x, j) => out.writeInt16LE(Math.round(x * 100), o + j * 2));
+    out[o + 6] = v.a;
+    out[o + 7] = v.b;
+    v.n.forEach((x, j) => out.writeInt8(Math.round(x * 127), o + 8 + j));
+    out[o + 11] = Math.round(v.w * 255);
+    out[o + 12] = v.color;
+    out[o + 13] = Math.round(v.heat * 255);
+    out[o + 14] = Math.round(clamp(v.light) * 255);
+  });
+  indices.forEach((x, i) =>
+    out.writeUInt16LE(x, 8 + vertices.length * 16 + i * 2),
+  );
+  for (const dir of [
+    "web/projects/web/public/",
+    "mobile/composeApp/src/commonMain/composeResources/files/",
+  ]) {
+    writeFileSync(new URL(dir + exercise.model, root), out);
+  }
+  console.log(
+    `${exercise.model}: ${vertices.length} vertices, ${indices.length / 3} triangles, ${Math.round(out.length / 1024)} KB`,
+  );
+}
+
+write(PUSH_UP, buildPushUp);
+write(SQUAT, buildSquat);

@@ -1,27 +1,34 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Level, SocialApi, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
 import { TPipe, t, tryT } from '../core/i18n/i18n';
-import { PushUpCanvas } from '../ui/push-up-canvas';
+import { ExerciseCanvas } from '../ui/exercise-canvas';
+import { EXERCISES, ExerciseId } from './exercises';
 
 const MAX_IN_SET = 1000;
 
 /**
- * "Body training", opened from the level page: the push-up on the whole screen. A set is done at the pace of the
- * animation, which counts the push-ups; the member corrects the number if needed and saves it towards the level.
+ * "Body training", opened from the level page: one exercise on the whole screen. A set is done at the pace of the
+ * animation, which counts the repetitions; the member corrects the number if needed and saves it towards the level.
  */
 @Component({
   selector: 'app-body-training',
-  imports: [PushUpCanvas, RouterLink, TPipe],
+  imports: [ExerciseCanvas, RouterLink, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-push-up-canvas [counting]="step() === 'set'" (count)="reps.set($event)" (phase)="phase.set($event)" />
+    <app-exercise-canvas
+      [exercise]="info().exercise"
+      [label]="info().animation"
+      [counting]="step() === 'set'"
+      (count)="reps.set($event)"
+      (phase)="phase.set($event)"
+    />
 
     <header>
       <a routerLink="/level-up" class="icon-btn" [attr.aria-label]="'Back' | t"><i class="pi pi-arrow-left"></i></a>
       <div class="grow">
-        <h1>{{ 'Push-up' | t }}</h1>
+        <h1>{{ info().name | t }}</h1>
         <div class="muted">{{ 'Body training' | t }}</div>
       </div>
       <button type="button" class="pill-btn pill-outline" (click)="how.showModal()">{{ 'How to do it' | t }}</button>
@@ -37,15 +44,13 @@ const MAX_IN_SET = 1000;
                 class="bar"
                 role="progressbar"
                 aria-valuemin="0"
-                [attr.aria-label]="'Push-ups' | t"
+                [attr.aria-label]="info().plural | t"
                 [attr.aria-valuenow]="towards()"
-                [attr.aria-valuemax]="l.pushUpsPerLevel"
+                [attr.aria-valuemax]="info().target(l)"
               >
-                <div [style.width.%]="(towards() / l.pushUpsPerLevel) * 100"></div>
+                <div [style.width.%]="(towards() / info().target(l)) * 100"></div>
               </div>
-              <span class="muted">{{
-                'Push-ups left until level {n}: {left}' | t: { n: l.level + 1, left: l.pushUpsPerLevel - towards() }
-              }}</span>
+              <span class="muted">{{ info().left | t: { n: l.level + 1, left: info().target(l) - towards() } }}</span>
             </div>
           }
           <button type="button" class="pill-btn pill-accent main" (click)="start()">{{ 'Start a set' | t }}</button>
@@ -93,16 +98,13 @@ const MAX_IN_SET = 1000;
     <dialog #how closedby="any" [attr.aria-label]="'How to do it' | t">
       <div class="how">
         <h2>{{ 'How to do it' | t }}</h2>
-        <p class="muscles">{{ 'Working muscles: chest, triceps, shoulders and core' | t }}</p>
+        <p class="muscles">{{ info().muscles | t }}</p>
         <ol>
-          <li>{{ 'Place your hands slightly wider than your shoulders.' | t }}</li>
-          <li>{{ 'Keep your body in one line from head to heels.' | t }}</li>
-          <li>
-            {{ 'Lower yourself until your chest almost touches the floor, elbows at about 45° to the body.' | t }}
-          </li>
-          <li>{{ 'Push back up until your arms are straight.' | t }}</li>
+          @for (step of info().steps; track step) {
+            <li>{{ step | t }}</li>
+          }
         </ol>
-        <p class="muted">{{ 'Start a set and keep his pace: the push-ups count themselves.' | t }}</p>
+        <p class="muted">{{ info().pace | t }}</p>
         <button type="button" class="pill-btn pill-inverse" (click)="how.close()">{{ 'Close' | t }}</button>
       </div>
     </dialog>
@@ -115,7 +117,7 @@ const MAX_IN_SET = 1000;
       background: var(--x-bg);
       color: var(--x-text);
     }
-    app-push-up-canvas {
+    app-exercise-canvas {
       height: 100%;
       --stage-top: 76px;
       --stage-bottom: 196px;
@@ -247,7 +249,7 @@ const MAX_IN_SET = 1000;
     }
     /* A phone on its side: the controls stand next to the views. */
     @media (max-height: 520px) and (orientation: landscape) {
-      app-push-up-canvas {
+      app-exercise-canvas {
         --stage-top: 64px;
         --stage-right: 250px;
         --stage-bottom: 8px;
@@ -264,16 +266,20 @@ export class BodyTrainingPage {
   private readonly api = inject(SocialApi);
   private readonly toast = inject(MessageService);
 
+  /** From the route. */
+  readonly exercise = input<ExerciseId>('push-ups');
+  protected readonly info = computed(() => EXERCISES[this.exercise()]);
+
   protected readonly max = MAX_IN_SET;
   protected readonly step = signal<'idle' | 'set' | 'review'>('idle');
   protected readonly reps = signal(0);
   protected readonly phase = signal<'down' | 'up'>('down');
   protected readonly saving = signal(false);
   protected readonly level = signal<Level | null>(null);
-  /** Push-ups done towards the next level. */
+  /** Repetitions done towards the next level. */
   protected readonly towards = computed(() => {
     const l = this.level();
-    return l ? l.pushUps % l.pushUpsPerLevel : 0;
+    return l ? this.info().done(l) % this.info().target(l) : 0;
   });
   protected readonly prompt = computed(() =>
     this.phase() === 'down' ? '↓ ' + t('Down: breathe in') : '↑ ' + t('Up: breathe out'),
@@ -306,7 +312,7 @@ export class BodyTrainingPage {
     const before = this.level()?.level;
     const reps = this.reps();
     this.saving.set(true);
-    this.api.addPushUps(this.setId, reps).subscribe({
+    this.api.addSet(this.exercise(), this.setId, reps).subscribe({
       next: (l) => {
         this.level.set(l);
         this.saving.set(false);

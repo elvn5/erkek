@@ -243,7 +243,7 @@
 
     <!-- level, theme and language -->
     <string name="level_title">Прокачка</string>
-    <string name="level_subtitle">Уровень растёт за квесты и отжимания</string>
+    <string name="level_subtitle">Уровень растёт за квесты и упражнения</string>
     <string name="level_label">Уровень</string>
     <string name="level_until">До уровня %1$d</string>
     <string name="level_go_to_quest">Перейти к квесту</string>
@@ -261,7 +261,7 @@
 
     <!-- body training -->
     <string name="body_title">Тренировка тела</string>
-    <string name="body_subtitle">Каждые %1$d отжиманий повышают уровень</string>
+    <string name="pushup_per_level">Каждые %1$d отжиманий повышают уровень</string>
     <string name="pushup_title">Отжимание</string>
     <string name="pushup_down">Вниз — вдох</string>
     <string name="pushup_up">Вверх — выдох</string>
@@ -287,4 +287,15 @@
     <string name="pushup_new_level">Новый уровень: %1$d!</string>
     <string name="pushup_pace">Начните подход и отжимайтесь в его темпе: повторения посчитаются сами.</string>
     <string name="pushup_close">Закрыть</string>
+    <string name="level_squats">Приседаний</string>
+    <string name="squat_title">Приседание</string>
+    <string name="cd_squat">Анимация: как делать приседание</string>
+    <string name="squat_per_level">Каждые %1$d приседаний повышают уровень</string>
+    <string name="squat_left">Осталось приседаний до уровня %1$d: %2$d</string>
+    <string name="squat_muscles">Работают бёдра и ягодицы</string>
+    <string name="squat_step_stand">Поставьте ноги на ширину плеч, носки чуть разверните наружу.</string>
+    <string name="squat_step_hips">Отведите таз назад и сгибайте колени в сторону носков. Спину держите прямой.</string>
+    <string name="squat_step_down">Опускайтесь, пока бёдра не станут параллельны полу. Пятки не отрывайте.</string>
+    <string name="squat_step_up">Оттолкнитесь всей стопой и полностью выпрямитесь.</string>
+    <string name="squat_pace">Начните подход и приседайте в его темпе: повторения посчитаются сами.</string>
 </resources>

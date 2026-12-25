@@ -1,13 +1,6 @@
-/** The three projections of the push-up and their places on the screen. Mobile has a port, PushUpViews.kt. */
-export type Projection = 'side' | 'front' | 'top';
+import { Box, Exercise, Projection } from './exercise';
 
-/** What a view shows, in centimetres of its own axes: `left` and `top` are the coordinates of its corner. */
-export interface Box {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
+/** The places of the three projections on the screen. Mobile has a port, ExerciseViews.kt. */
 
 /** A view with its corner on the screen, in pixels. */
 export interface PlacedView {
@@ -17,11 +10,6 @@ export interface PlacedView {
   y: number;
 }
 
-const BOXES: Record<Projection, Box> = {
-  side: { left: -20, top: 96, width: 204, height: 102 },
-  front: { left: -58, top: 96, width: 116, height: 102 },
-  top: { left: -20, top: 60, width: 204, height: 120 },
-};
 const GAP = 8;
 
 /** Rows of views: one under another, as on a technical drawing, or side by side. */
@@ -33,14 +21,15 @@ const LAYOUTS: Projection[][][] = [
 
 /** Puts all three views, in one scale (pixels in a centimetre), into the given area as large as they fit. */
 export function arrange(
+  boxes: Exercise['boxes'],
   left: number,
   top: number,
   width: number,
   height: number,
 ): { scale: number; views: PlacedView[] } {
   const layouts = LAYOUTS.map((rows) => {
-    const widths = rows.map((row) => row.reduce((sum, p) => sum + BOXES[p].width + GAP, -GAP));
-    const heights = rows.map((row) => Math.max(...row.map((p) => BOXES[p].height)));
+    const widths = rows.map((row) => row.reduce((sum, p) => sum + boxes[p].width + GAP, -GAP));
+    const heights = rows.map((row) => Math.max(...row.map((p) => boxes[p].height)));
     const total = heights.reduce((sum, h) => sum + h + GAP, -GAP);
     return { rows, widths, heights, total, scale: Math.min(width / Math.max(...widths), height / total) };
   });
@@ -56,8 +45,9 @@ export function arrange(
     const align = best.rows.length === 2 ? widest : best.widths[i];
     let x = left + (width - align * scale) / 2;
     for (const projection of row) {
-      const box = BOXES[projection];
-      views.push({ projection, box, x, y });
+      const box = boxes[projection];
+      // Beside higher views, in the middle of the row.
+      views.push({ projection, box, x, y: y + ((best.heights[i] - box.height) / 2) * scale });
       x += (box.width + GAP) * scale;
     }
     y += (best.heights[i] + GAP) * scale;

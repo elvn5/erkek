@@ -235,7 +235,7 @@
 
     <!-- level, theme and language -->
     <string name="level_title">Level up</string>
-    <string name="level_subtitle">Finished quests and push-ups raise your level</string>
+    <string name="level_subtitle">Finished quests and exercises raise your level</string>
     <string name="level_label">Level</string>
     <string name="level_until">Until level %1$d</string>
     <string name="level_go_to_quest">Go to the quest</string>
@@ -253,7 +253,7 @@
 
     <!-- body training -->
     <string name="body_title">Body training</string>
-    <string name="body_subtitle">Every %1$d push-ups raise your level</string>
+    <string name="pushup_per_level">Every %1$d push-ups raise your level</string>
     <string name="pushup_title">Push-up</string>
     <string name="pushup_down">Down: breathe in</string>
     <string name="pushup_up">Up: breathe out</string>
@@ -279,4 +279,15 @@
     <string name="pushup_new_level">You reached level %1$d!</string>
     <string name="pushup_pace">Start a set and keep his pace: the push-ups count themselves.</string>
     <string name="pushup_close">Close</string>
+    <string name="level_squats">Squats</string>
+    <string name="squat_title">Squat</string>
+    <string name="cd_squat">Animation: how to do a squat</string>
+    <string name="squat_per_level">Every %1$d squats raise your level</string>
+    <string name="squat_left">Squats left until level %1$d: %2$d</string>
+    <string name="squat_muscles">Working muscles: thighs and glutes</string>
+    <string name="squat_step_stand">Stand with your feet shoulder-width apart, toes turned slightly out.</string>
+    <string name="squat_step_hips">Push your hips back and bend your knees in the direction of your toes. Keep your back straight.</string>
+    <string name="squat_step_down">Go down until your thighs are level with the floor. Your heels stay on the floor.</string>
+    <string name="squat_step_up">Push through your whole foot and stand up straight.</string>
+    <string name="squat_pace">Start a set and keep his pace: the squats count themselves.</string>
 </resources>

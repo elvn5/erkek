@@ -52,12 +52,20 @@ export const routes: Routes = [
     title: title('Quests'),
   },
 
-  // So does the push-up animation.
+  // So do the animated exercises.
   {
     path: 'level-up/body',
     loadComponent: () => import('./pages/body-training').then((m) => m.BodyTrainingPage),
     canActivate: [authGuard],
     title: title('Body training'),
+    data: { exercise: 'push-ups' },
+  },
+  {
+    path: 'level-up/squats',
+    loadComponent: () => import('./pages/body-training').then((m) => m.BodyTrainingPage),
+    canActivate: [authGuard],
+    title: title('Body training'),
+    data: { exercise: 'squats' },
   },
 
   // The story editor takes the whole screen too: /write is a new story, /write/:id edits one.

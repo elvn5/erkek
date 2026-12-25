@@ -6,7 +6,7 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-/** Colours of the parts, in the order of COLOR in scripts/push-up-model.mts; the shorts take the accent colour. */
+/** Colours of the parts, in the order of COLOR in scripts/exercise-models.mts; the shorts take the accent colour. */
 private val Palette = longArrayOf(
     0xE0A478, 0, 0, 0x282E38, 0xF0F2F5, 0x2C201A, 0x8A5F45, 0xF5F5F5, 0x1E1612, 0xC4786A,
 ).map { Color(0xFF000000 or it) }
@@ -18,10 +18,10 @@ private val Gamma = IntArray(4097) { ((it / 4096f).pow(1 / 2.2f) * 255 + 0.5f).t
 private fun byte(light: Float) = Gamma[(light * 4096).toInt().coerceIn(0, 4096)]
 
 /**
- * The man from files/push-up-man.bin, whose format scripts/push-up-model.mts describes. The website draws him with
+ * The man doing [exercise], from its model [file], whose format scripts/exercise-models.mts describes. The website draws him with
  * WebGL; here the triangles are lit and sorted from far to near in Kotlin and drawn by the canvas in one call.
  */
-class PushUpModel(file: ByteArray) {
+class ManModel(private val exercise: Exercise, file: ByteArray) {
     private fun u8(b: ByteArray, at: Int) = b[at].toInt() and 0xFF
     private fun u16(b: ByteArray, at: Int) = u8(b, at) or (u8(b, at + 1) shl 8)
 
@@ -53,7 +53,7 @@ class PushUpModel(file: ByteArray) {
         corners = IntArray(indices) { u16(file, 8 + count * 16 + it * 2) }
     }
 
-    private val matrices = FloatArray(BONES * 12)
+    private val matrices = FloatArray(exercise.bones * 12)
     private val blend = FloatArray(12)
     /** Where every vertex is now, in centimetres. */
     private val place = FloatArray(count * 3)
@@ -78,7 +78,7 @@ class PushUpModel(file: ByteArray) {
 
     /** Moves the vertices with the bones and lights them. */
     private fun pose(depth: Float, accent: Color) {
-        pushUpMatrices(depth, matrices)
+        exercise.matrices(depth, matrices)
         val effort = 0.25f + 0.6f * depth
         val palette = FloatArray(Palette.size * 3)
         Palette.forEachIndexed { i, color ->
@@ -125,12 +125,13 @@ class PushUpModel(file: ByteArray) {
     /** The shadow on the mat, which only the view from above can show. */
     private fun shadow(at: Arrangement, color: Color) {
         val corner = at.corners.getValue(Projection.Top)
+        val box = exercise.boxes.getValue(Projection.Top)
         val argb = (0xFF shl 24) or ((color.red * 255).toInt() shl 16) or ((color.green * 255).toInt() shl 8) or (color.blue * 255).toInt()
         val first = 3 * count
         for (i in 0 until count) {
             val height = place[i * 3 + 1]
-            points[(first + i) * 2] = corner.x + (place[i * 3] - 0.12f * height - Projection.Top.left) * at.scale
-            points[(first + i) * 2 + 1] = corner.y + (Projection.Top.top + place[i * 3 + 2] - 0.2f * height) * at.scale
+            points[(first + i) * 2] = corner.x + (place[i * 3] - exercise.shadowBack * height - box.left) * at.scale
+            points[(first + i) * 2 + 1] = corner.y + (box.top + place[i * 3 + 2] - exercise.shadowUp * height) * at.scale
             colors[first + i] = argb
         }
         for (t in corners.indices step 3) if (facing(first, t)) add(first, t)
@@ -138,6 +139,7 @@ class PushUpModel(file: ByteArray) {
 
     private fun view(projection: Projection, at: Arrangement) {
         val corner = at.corners.getValue(projection)
+        val box = exercise.boxes.getValue(projection)
         val first = projection.ordinal * count
         // Which coordinate goes to the right, which goes up and which comes towards the viewer.
         val right = if (projection == Projection.Front) 2 else 0
@@ -146,8 +148,8 @@ class PushUpModel(file: ByteArray) {
         val upSign = if (projection == Projection.Top) -1f else 1f
         val near = when (projection) { Projection.Side -> 2; Projection.Front -> 0; Projection.Top -> 1 }
         for (i in 0 until count) {
-            points[(first + i) * 2] = corner.x + (place[i * 3 + right] * rightSign - projection.left) * at.scale
-            points[(first + i) * 2 + 1] = corner.y + (projection.top - place[i * 3 + up] * upSign) * at.scale
+            points[(first + i) * 2] = corner.x + (place[i * 3 + right] * rightSign - box.left) * at.scale
+            points[(first + i) * 2 + 1] = corner.y + (box.top - place[i * 3 + up] * upSign) * at.scale
         }
 
         // Counting sort: the farthest shelf first.

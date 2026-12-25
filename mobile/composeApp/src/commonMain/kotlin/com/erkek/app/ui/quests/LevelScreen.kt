@@ -47,14 +47,12 @@ import com.erkek.app.data.Level
 import com.erkek.app.data.QuestPath
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.action_retry
-import com.erkek.app.resources.body_subtitle
 import com.erkek.app.resources.body_title
 import com.erkek.app.resources.level_actions_done
 import com.erkek.app.resources.level_completed_quests
 import com.erkek.app.resources.level_go_to_quest
 import com.erkek.app.resources.level_label
 import com.erkek.app.resources.level_none_completed
-import com.erkek.app.resources.level_push_ups
 import com.erkek.app.resources.level_quests_completed
 import com.erkek.app.resources.level_subtitle
 import com.erkek.app.resources.level_title
@@ -69,6 +67,7 @@ import com.erkek.app.ui.social.SocialIcons
 import com.erkek.app.ui.social.dayHeading
 import com.erkek.app.ui.text
 import com.erkek.app.ui.toUiError
+import com.erkek.app.ui.training.Training
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -97,7 +96,7 @@ class LevelViewModel(private val container: AppContainer) : ViewModel() {
     }
 }
 
-/** "Level up": the member's level, which grows with finished quests and push-ups, and what it is made of. */
+/** "Level up": the member's level, which grows with finished quests and exercises, and what it is made of. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LevelScreen(vm: LevelViewModel) {
@@ -146,12 +145,27 @@ private fun LevelContent(path: QuestPath, level: Level) {
             Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Stat(stringResource(Res.string.level_quests_completed), level.questsCompleted, Modifier.weight(1f))
                 Stat(stringResource(Res.string.level_actions_done), path.actions, Modifier.weight(1f))
-                Stat(stringResource(Res.string.level_push_ups), level.pushUps, Modifier.weight(1f))
             }
         }
-        item { TrainingCard(level) }
         item {
-            Text(stringResource(Res.string.level_completed_quests), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+            Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Training.entries.forEach { Stat(stringResource(it.plural), it.done(level), Modifier.weight(1f)) }
+            }
+        }
+        item {
+            Text(
+                stringResource(Res.string.body_title),
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
+            )
+        }
+        items(Training.entries) { TrainingCard(it, level) }
+        item {
+            Text(
+                stringResource(Res.string.level_completed_quests),
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 16.dp),
+            )
         }
         if (path.completed.isEmpty()) {
             item {
@@ -204,20 +218,20 @@ private fun Stat(label: String, value: Int, modifier: Modifier) = CardFrame(modi
     Text(value.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
 }
 
-/** Opens the body training. */
+/** Opens an exercise of the body training. */
 @Composable
-private fun TrainingCard(level: Level) {
+private fun TrainingCard(training: Training, level: Level) {
     val nav = LocalNavigator.current
-    CardFrame(Modifier.padding(bottom = 28.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = nav::bodyTraining)) {
+    CardFrame(Modifier.padding(bottom = 12.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = { nav.bodyTraining(training) })) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(SocialIcons.Dumbbell, null, Modifier.size(32.dp), tint = QuestGold)
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.body_title), fontWeight = FontWeight.Bold)
+                Text(stringResource(training.title), fontWeight = FontWeight.Bold)
                 Text(
-                    stringResource(Res.string.body_subtitle, level.pushUpsPerLevel),
+                    stringResource(training.perLevel, training.target(level)),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                GoldProgress(level.towardsNext, level.pushUpsPerLevel, Modifier.padding(top = 8.dp))
+                GoldProgress(training.towardsNext(level), training.target(level), Modifier.padding(top = 8.dp))
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }

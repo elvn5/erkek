@@ -67,24 +67,33 @@ describe('languages', () => {
     expect(theme.theme()).toBe('dim');
   });
 
-  it('shows the level with the quests and push-ups behind it', async () => {
+  it('shows the level with the quests and exercises behind it', async () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     const fixture = TestBed.createComponent(LevelPage);
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('/api/v1/me/level').flush({ level: 4, questsCompleted: 1, pushUps: 237, pushUpsPerLevel: 100 });
+    http.expectOne('/api/v1/me/level').flush({
+      level: 5,
+      questsCompleted: 1,
+      pushUps: 237,
+      pushUpsPerLevel: 100,
+      squats: 140,
+      squatsPerLevel: 100,
+    });
     http.expectOne('/api/v1/me/quests').flush({
       completed: [{ position: 1, title: 'First', target: 10, completedAt: '2026-12-01T00:00:00Z' }],
       current: { position: 2, title: 'Second', description: '', target: 5, progress: 3, startedAt: null },
     });
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.level b')!.textContent).toBe('4');
-    expect([...el.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1', '13', '237']);
+    expect(el.querySelector('.level b')!.textContent).toBe('5');
+    expect([...el.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1', '13', '237', '140']);
     setLang('ru');
     await fixture.whenStable();
-    expect(el.textContent).toContain('До уровня 5');
+    expect(el.textContent).toContain('До уровня 6');
     expect(el.textContent).toContain('37 / 100');
+    expect(el.textContent).toContain('40 / 100');
+    expect(el.querySelector('a[href="/level-up/squats"]')).toBeTruthy();
   });
 });

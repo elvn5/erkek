@@ -415,6 +415,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/squats/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Record a set of squats, which count towards the level */
+        put: operations["addSquats"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/history/{postId}": {
         parameters: {
             query?: never;
@@ -1212,14 +1232,17 @@ export interface components {
             current: components["schemas"]["CurrentQuest"] | null;
         };
         Level: {
-            /** @description Starts at 1; every finished quest and every pushUpsPerLevel push-ups add one */
+            /** @description Starts at 1; every finished quest */
             level: number;
             questsCompleted: number;
             /** @description All push-ups so far */
             pushUps: number;
             pushUpsPerLevel: number;
+            /** @description All squats so far */
+            squats: number;
+            squatsPerLevel: number;
         };
-        PushUpsRequest: {
+        SetRequest: {
             count: number;
         };
         CompletedQuest: {
@@ -2204,7 +2227,37 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PushUpsRequest"];
+                "application/json": components["schemas"]["SetRequest"];
+            };
+        };
+        responses: {
+            /** @description The level after the set */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Level"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    addSquats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRequest"];
             };
         };
         responses: {

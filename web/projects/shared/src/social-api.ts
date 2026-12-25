@@ -120,13 +120,13 @@ export class SocialApi {
   }
 
   // ---- level ----
-  /** The level and what it is made of: finished quests and push-ups. */
+  /** The level and what it is made of: finished quests and exercises. */
   level(): Observable<Level> {
     return this.http.get<Level>(`${this.base}/me/level`);
   }
-  /** Records a set of push-ups; the same `id` never counts twice. */
-  addPushUps(id: string, count: number): Observable<Level> {
-    return this.http.put<Level>(`${this.base}/me/push-ups/${enc(id)}`, { count });
+  /** Records a set of an exercise; the same `id` never counts twice. */
+  addSet(exercise: 'push-ups' | 'squats', id: string, count: number): Observable<Level> {
+    return this.http.put<Level>(`${this.base}/me/${exercise}/${enc(id)}`, { count });
   }
 
   // ---- views ----

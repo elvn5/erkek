@@ -1,5 +1,6 @@
 package com.erkek.app.data
 
+import com.erkek.app.ui.training.Training
 import com.russhwolf.settings.MapSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,7 +45,7 @@ class AppPreferencesTest {
     }
 
     @Test
-    fun actionsAddUpAndPushUpsLeadToTheNextLevel() {
+    fun actionsAddUpAndExercisesLeadToTheNextLevel() {
         assertEquals(0, QuestPath().actions)
         val path = QuestPath(
             completed = listOf(CompletedQuest(1, "a", target = 10), CompletedQuest(2, "b", target = 3)),
@@ -52,6 +53,8 @@ class AppPreferencesTest {
         )
         assertEquals(15, path.actions)
         assertEquals(13, path.copy(current = null).actions)
-        assertEquals(37, Level(4, questsCompleted = 1, pushUps = 237, pushUpsPerLevel = 100).towardsNext)
+        val level = Level(5, questsCompleted = 1, pushUps = 237, pushUpsPerLevel = 100, squats = 140, squatsPerLevel = 100)
+        assertEquals(37, Training.PushUps.towardsNext(level))
+        assertEquals(40, Training.Squats.towardsNext(level))
     }
 }

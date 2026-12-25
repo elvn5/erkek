@@ -372,7 +372,32 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/PushUpsRequest" }
+            schema: { $ref: "#/components/schemas/SetRequest" }
+      responses:
+        "200":
+          description: The level after the set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Level" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/me/squats/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Chosen by the client; sending the same set again does not count it twice
+        schema: { type: string, format: uuid }
+    put:
+      tags: [quests]
+      operationId: addSquats
+      summary: Record a set of squats, which count towards the level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetRequest" }
       responses:
         "200":
           description: The level after the set
@@ -1433,13 +1458,15 @@ components:
             - type: "null"
     Level:
       type: object
-      required: [level, questsCompleted, pushUps, pushUpsPerLevel]
+      required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel]
       properties:
-        level: { type: integer, description: Starts at 1; every finished quest and every pushUpsPerLevel push-ups add one }
+        level: { type: integer, description: Starts at 1; every finished quest, every pushUpsPerLevel push-ups and every squatsPerLevel squats add one }
         questsCompleted: { type: integer }
         pushUps: { type: integer, description: All push-ups so far }
         pushUpsPerLevel: { type: integer }
-    PushUpsRequest:
+        squats: { type: integer, description: All squats so far }
+        squatsPerLevel: { type: integer }
+    SetRequest:
       type: object
       required: [count]
       properties:

@@ -333,4 +333,8 @@ func TestLevelEndpoints(t *testing.T) {
 	if l.Level != 3 {
 		t.Fatalf("level: %+v", l)
 	}
+	h.call("PUT", "/api/v1/me/squats/11111111-1111-4111-8111-111111111111", u.AccessToken, map[string]int{"count": 100}, http.StatusOK, &l)
+	if l.Level != 4 || l.Squats != 100 || l.PushUps != 250 {
+		t.Fatalf("after the squats: %+v", l)
+	}
 }

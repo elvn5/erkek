@@ -235,7 +235,7 @@
 
     <!-- level, theme and language -->
     <string name="level_title">Өнүгүү</string>
-    <string name="level_subtitle">Квесттер жана жерден түртүнүү деңгээлиңизди көтөрөт</string>
+    <string name="level_subtitle">Квесттер жана көнүгүүлөр деңгээлиңизди көтөрөт</string>
     <string name="level_label">Деңгээл</string>
     <string name="level_until">%1$d-деңгээлге чейин</string>
     <string name="level_go_to_quest">Квестке өтүү</string>
@@ -253,7 +253,7 @@
 
     <!-- body training -->
     <string name="body_title">Дене машыгуусу</string>
-    <string name="body_subtitle">Ар бир %1$d жолу жерден түртүнүү деңгээлиңизди көтөрөт</string>
+    <string name="pushup_per_level">Ар бир %1$d жолу жерден түртүнүү деңгээлиңизди көтөрөт</string>
     <string name="pushup_title">Жерден түртүнүү</string>
     <string name="pushup_down">Ылдый — дем алыңыз</string>
     <string name="pushup_up">Өйдө — дем чыгарыңыз</string>
@@ -279,4 +279,15 @@
     <string name="pushup_new_level">Жаңы деңгээл: %1$d!</string>
     <string name="pushup_pace">Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.</string>
     <string name="pushup_close">Жабуу</string>
+    <string name="level_squats">Отуруп-туруу</string>
+    <string name="squat_title">Отуруп-туруу</string>
+    <string name="cd_squat">Анимация: кантип отуруп-туруу керек</string>
+    <string name="squat_per_level">Ар бир %1$d жолу отуруп-туруу деңгээлиңизди көтөрөт</string>
+    <string name="squat_left">%1$d-деңгээлге чейин калган отуруп-туруу: %2$d</string>
+    <string name="squat_muscles">Иштеген булчуңдар: сан жана жамбаш</string>
+    <string name="squat_step_stand">Бутуңузду ийин кеңдигинде коюп, таман учун бир аз сыртка буруңуз.</string>
+    <string name="squat_step_hips">Жамбашыңызды артка алып, тизеңизди таман учтары караган тарапка бүгүңүз. Белиңизди түз кармаңыз.</string>
+    <string name="squat_step_down">Саныңыз жерге параллель болгуча түшүңүз. Согончогуңузду жерден көтөрбөңүз.</string>
+    <string name="squat_step_up">Бүт таманыңыз менен түртүп, толук түз туруңуз.</string>
+    <string name="squat_pace">Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.</string>
 </resources>

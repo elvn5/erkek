@@ -6,14 +6,15 @@ import { forkJoin } from 'rxjs';
 import { longDate } from '../core/format';
 import { TPipe, TryTPipe } from '../core/i18n/i18n';
 import { PageHeader } from '../ui/page-header';
+import { EXERCISES } from './exercises';
 
-/** "Level up": the member's level, which grows with finished quests and push-ups, and what it is made of. */
+/** "Level up": the member's level, which grows with finished quests and exercises, and what it is made of. */
 @Component({
   selector: 'app-level',
   imports: [RouterLink, PageHeader, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Level up' | t" [subtitle]="'Finished quests and push-ups raise your level' | t" />
+    <app-page-header [title]="'Level up' | t" [subtitle]="'Finished quests and exercises raise your level' | t" />
     @if (data(); as d) {
       @let p = d.path;
       @let l = d.level;
@@ -59,32 +60,36 @@ import { PageHeader } from '../ui/page-header';
             <dt class="muted">{{ 'Actions done' | t }}</dt>
             <dd>{{ actions() }}</dd>
           </div>
-          <div class="card">
-            <dt class="muted">{{ 'Push-ups' | t }}</dt>
-            <dd>{{ l.pushUps }}</dd>
-          </div>
+          @for (e of exercises; track e.link) {
+            <div class="card">
+              <dt class="muted">{{ e.plural | t }}</dt>
+              <dd>{{ e.done(l) }}</dd>
+            </div>
+          }
         </dl>
 
-        <a class="card training" routerLink="/level-up/body">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M20.57 14.86 22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"
-            />
-          </svg>
-          <span class="grow">
-            <b>{{ 'Body training' | t }}</b>
-            <span class="muted">{{ 'Every {n} push-ups raise your level' | t: { n: l.pushUpsPerLevel } }}</span>
-            <span class="progress">
-              <span class="bar"
-                ><span [style.width.%]="((l.pushUps % l.pushUpsPerLevel) / l.pushUpsPerLevel) * 100"></span
-              ></span>
-              <b>{{ l.pushUps % l.pushUpsPerLevel }} / {{ l.pushUpsPerLevel }}</b>
+        <h3 class="section">{{ 'Body training' | t }}</h3>
+        @for (e of exercises; track e.link) {
+          @let target = e.target(l);
+          <a class="card training" [routerLink]="e.link">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.57 14.86 22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"
+              />
+            </svg>
+            <span class="grow">
+              <b>{{ e.name | t }}</b>
+              <span class="muted">{{ e.perLevel | t: { n: target } }}</span>
+              <span class="progress">
+                <span class="bar"><span [style.width.%]="((e.done(l) % target) / target) * 100"></span></span>
+                <b>{{ e.done(l) % target }} / {{ target }}</b>
+              </span>
             </span>
-          </span>
-          <i class="pi pi-chevron-right muted" aria-hidden="true"></i>
-        </a>
+            <i class="pi pi-chevron-right muted" aria-hidden="true"></i>
+          </a>
+        }
 
-        <h3>{{ 'Completed quests' | t }}</h3>
+        <h3 class="section">{{ 'Completed quests' | t }}</h3>
         @if (p.completed.length) {
           <ul>
             @for (q of recent(); track q.position) {
@@ -163,15 +168,18 @@ import { PageHeader } from '../ui/page-header';
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin: 12px 0;
+    }
+    .section {
+      margin: 28px 0 12px;
     }
     .training {
       display: flex;
       align-items: center;
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 12px;
       color: inherit;
       text-decoration: none;
       transition: background 0.2s;
@@ -220,6 +228,9 @@ import { PageHeader } from '../ui/page-header';
       .level {
         align-self: center;
       }
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
       .stats .card {
         padding: 12px;
       }
@@ -236,6 +247,7 @@ export class LevelPage {
   });
   protected readonly recent = computed(() => [...(this.data()?.path.completed ?? [])].reverse());
   protected readonly date = longDate;
+  protected readonly exercises = Object.values(EXERCISES);
 
   constructor() {
     const api = inject(SocialApi);

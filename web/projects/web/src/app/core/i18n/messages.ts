@@ -304,10 +304,10 @@ export const MESSAGES = {
     'Şu anki görev: {title}, {progress}/{target}',
     'Учурдагы квест: {title}, {progress}/{target}',
   ],
-  'Finished quests and push-ups raise your level': [
-    'Уровень растёт за квесты и отжимания',
-    'Görevler ve şınavlar seviyeni yükseltir',
-    'Квесттер жана жерден түртүнүү деңгээлиңизди көтөрөт',
+  'Finished quests and exercises raise your level': [
+    'Уровень растёт за квесты и упражнения',
+    'Görevler ve egzersizler seviyeni yükseltir',
+    'Квесттер жана көнүгүүлөр деңгээлиңизди көтөрөт',
   ],
   Level: ['Уровень', 'Seviye', 'Деңгээл'],
   'Until level {n}': ['До уровня {n}', 'Seviye {n} için', '{n}-деңгээлге чейин'],
@@ -382,6 +382,53 @@ export const MESSAGES = {
   'Start a set and keep his pace: the push-ups count themselves.': [
     'Начните подход и отжимайтесь в его темпе: повторения посчитаются сами.',
     'Sete başla ve onun temposuna uy: şınavlar kendiliğinden sayılır.',
+    'Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.',
+  ],
+  Squat: ['Приседание', 'Squat', 'Отуруп-туруу'],
+  Squats: ['Приседаний', 'Squat', 'Отуруп-туруу'],
+  'Every {n} squats raise your level': [
+    'Каждые {n} приседаний повышают уровень',
+    'Her {n} squat seviyeni yükseltir',
+    'Ар бир {n} жолу отуруп-туруу деңгээлиңизди көтөрөт',
+  ],
+  'Animation: how to do a squat': [
+    'Анимация: как делать приседание',
+    'Animasyon: squat nasıl yapılır',
+    'Анимация: кантип отуруп-туруу керек',
+  ],
+  'Working muscles: thighs and glutes': [
+    'Работают бёдра и ягодицы',
+    'Çalışan kaslar: uyluk ve kalça',
+    'Иштеген булчуңдар: сан жана жамбаш',
+  ],
+  'Stand with your feet shoulder-width apart, toes turned slightly out.': [
+    'Поставьте ноги на ширину плеч, носки чуть разверните наружу.',
+    'Ayaklarını omuz genişliğinde aç, parmak uçlarını hafifçe dışa çevir.',
+    'Бутуңузду ийин кеңдигинде коюп, таман учун бир аз сыртка буруңуз.',
+  ],
+  'Push your hips back and bend your knees in the direction of your toes. Keep your back straight.': [
+    'Отведите таз назад и сгибайте колени в сторону носков. Спину держите прямой.',
+    'Kalçanı geriye it ve dizlerini ayak uçlarının yönünde bük. Sırtını düz tut.',
+    'Жамбашыңызды артка алып, тизеңизди таман учтары караган тарапка бүгүңүз. Белиңизди түз кармаңыз.',
+  ],
+  'Go down until your thighs are level with the floor. Your heels stay on the floor.': [
+    'Опускайтесь, пока бёдра не станут параллельны полу. Пятки не отрывайте.',
+    'Uylukların yere paralel olana kadar in. Topukların yerden kalkmasın.',
+    'Саныңыз жерге параллель болгуча түшүңүз. Согончогуңузду жерден көтөрбөңүз.',
+  ],
+  'Push through your whole foot and stand up straight.': [
+    'Оттолкнитесь всей стопой и полностью выпрямитесь.',
+    'Tüm ayağınla yeri it ve tamamen doğrul.',
+    'Бүт таманыңыз менен түртүп, толук түз туруңуз.',
+  ],
+  'Squats left until level {n}: {left}': [
+    'Осталось приседаний до уровня {n}: {left}',
+    '{n}. seviyeye kalan squat: {left}',
+    '{n}-деңгээлге чейин калган отуруп-туруу: {left}',
+  ],
+  'Start a set and keep his pace: the squats count themselves.': [
+    'Начните подход и приседайте в его темпе: повторения посчитаются сами.',
+    'Sete başla ve onun temposuna uy: squatlar kendiliğinden sayılır.',
     'Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.',
   ],
 

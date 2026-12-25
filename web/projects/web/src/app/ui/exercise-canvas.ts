@@ -12,9 +12,9 @@ import {
 } from '@angular/core';
 import { TPipe, t } from '../core/i18n/i18n';
 import { Message } from '../core/i18n/messages';
-import { PushUpRenderer } from './push-up-renderer';
-import { Projection, arrange } from './push-up-views';
-import { pushUpAt, pushUpFrames, pushUpsDone } from './push-up';
+import { Exercise, Projection, momentAt, repsDone } from './exercise';
+import { arrange } from './exercise-views';
+import { ManRenderer } from './man-renderer';
 
 const LABELS: Record<Projection, Message> = {
   side: 'From the side',
@@ -23,16 +23,16 @@ const LABELS: Record<Projection, Message> = {
 };
 
 /**
- * A man doing push-ups on a canvas as large as the component, seen from the side, the front and above.
+ * A man doing an exercise on a canvas as large as the component, seen from the side, the front and above.
  * The working muscles redden as he goes down. The views stay clear of the insets --stage-top, --stage-right
  * and --stage-bottom, which are for controls over the canvas.
  */
 @Component({
-  selector: 'app-push-up-canvas',
+  selector: 'app-exercise-canvas',
   imports: [TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <canvas #canvas role="img" [attr.aria-label]="'Animation: how to do a push-up' | t"></canvas>
+    <canvas #canvas role="img" [attr.aria-label]="label() | t"></canvas>
     <div #stage class="stage"></div>
   `,
   styles: `
@@ -55,17 +55,20 @@ const LABELS: Record<Projection, Message> = {
     }
   `,
 })
-export class PushUpCanvas {
-  /** Turning it on starts the exercise again from the top; then every finished push-up is reported. */
+export class ExerciseCanvas {
+  readonly exercise = input.required<Exercise>();
+  /** What the animation shows, for those who do not see it. */
+  readonly label = input.required<Message>();
+  /** Turning it on starts the exercise again from the top; then every finished repetition is reported. */
   readonly counting = input(false);
-  /** Push-ups finished since counting started. */
+  /** Repetitions finished since counting started. */
   readonly count = output<number>();
   readonly phase = output<'down' | 'up'>();
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private ctx!: CanvasRenderingContext2D;
-  private man: PushUpRenderer | null = null;
+  private man: ManRenderer | null = null;
   private seconds = 0;
   private reported = 0;
   private lastPhase = '';
@@ -88,14 +91,14 @@ export class PushUpCanvas {
         this.seconds += Math.min(0.5, Math.max(0, now - last) / 1000);
         last = now;
         this.report();
-        // Without motion: the bottom of the push-up, the position that says most.
-        this.draw(still ? 1 : pushUpAt(this.seconds).depth);
+        // Without motion: the bottom of the movement, the position that says most.
+        this.draw(still ? 1 : momentAt(this.seconds).depth);
         frame = requestAnimationFrame(tick);
       };
 
-      PushUpRenderer.load().then(
+      ManRenderer.load(this.exercise()).then(
         (man) => (this.man = man),
-        (err) => console.error('push-up model', err),
+        (err) => console.error('exercise model', err),
       );
       const theme = new MutationObserver(() => this.readColors());
       theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
@@ -111,9 +114,9 @@ export class PushUpCanvas {
   }
 
   private report(): void {
-    const { phase } = pushUpAt(this.seconds);
+    const { phase } = momentAt(this.seconds);
     if (phase !== this.lastPhase) this.phase.emit((this.lastPhase = phase) as 'down' | 'up');
-    const done = pushUpsDone(this.seconds);
+    const done = repsDone(this.seconds);
     if (this.counting() && done > this.reported) this.count.emit((this.reported = done));
   }
 
@@ -144,7 +147,8 @@ export class PushUpCanvas {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 
-    const { scale, views } = arrange(stage.offsetLeft, stage.offsetTop, stage.clientWidth, stage.clientHeight);
+    const { boxes, mat, line, frames } = this.exercise();
+    const { scale, views } = arrange(boxes, stage.offsetLeft, stage.offsetTop, stage.clientWidth, stage.clientHeight);
     for (const view of views) {
       const x = (cm: number) => view.x + (cm - view.box.left) * scale;
       const y = (cm: number) => view.y + (view.box.top - cm) * scale;
@@ -154,29 +158,29 @@ export class PushUpCanvas {
       ctx.beginPath();
       if (view.projection === 'top') {
         ctx.globalAlpha = 0.16;
-        ctx.roundRect(x(-14), y(42), 194 * scale, 84 * scale, 5 * scale);
+        ctx.roundRect(x(mat.back), y(mat.side), (mat.front - mat.back) * scale, 2 * mat.side * scale, 5 * scale);
       } else {
-        const from = view.projection === 'side' ? -14 : -42;
+        const [from, to] = view.projection === 'side' ? [mat.back, mat.front] : [-mat.side, mat.side];
         ctx.globalAlpha = 0.45;
-        ctx.roundRect(x(from), y(0), (view.projection === 'side' ? 194 : 84) * scale, 2.2 * scale, 1.1 * scale);
+        ctx.roundRect(x(from), y(0), (to - from) * scale, 2.2 * scale, 1.1 * scale);
       }
       ctx.fill();
       ctx.globalAlpha = 1;
 
       if (view.projection === 'side') {
-        // The straight line the body keeps.
-        const body = pushUpFrames(depth)[1];
+        // The line that stays straight.
+        const body = frames(depth)[1];
         const above = (along: number): [number, number] => [
-          x(body.o[0] + body.x[0] * along + body.y[0] * 19),
-          y(body.o[1] + body.x[1] * along + body.y[1] * 19),
+          x(body.o[0] + body.x[0] * along + body.y[0] * line.behind),
+          y(body.o[1] + body.x[1] * along + body.y[1] * line.behind),
         ];
         ctx.strokeStyle = colors.accent;
         ctx.lineWidth = Math.max(1.5, 0.8 * scale);
         ctx.lineCap = 'round';
         ctx.setLineDash([5 * scale, 4 * scale]);
         ctx.beginPath();
-        ctx.moveTo(...above(2));
-        ctx.lineTo(...above(146));
+        ctx.moveTo(...above(line.from));
+        ctx.lineTo(...above(line.to));
         ctx.stroke();
         ctx.setLineDash([]);
       }

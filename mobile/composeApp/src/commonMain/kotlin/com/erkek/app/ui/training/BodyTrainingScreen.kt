@@ -70,7 +70,6 @@ import com.erkek.app.data.Level
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.action_save
 import com.erkek.app.resources.body_title
-import com.erkek.app.resources.cd_pushup
 import com.erkek.app.resources.pushup_close
 import com.erkek.app.resources.pushup_discard
 import com.erkek.app.resources.pushup_down
@@ -78,20 +77,12 @@ import com.erkek.app.resources.pushup_finish
 import com.erkek.app.resources.pushup_front
 import com.erkek.app.resources.pushup_how
 import com.erkek.app.resources.pushup_how_many
-import com.erkek.app.resources.pushup_left
 import com.erkek.app.resources.pushup_less
 import com.erkek.app.resources.pushup_more
-import com.erkek.app.resources.pushup_muscles
 import com.erkek.app.resources.pushup_new_level
-import com.erkek.app.resources.pushup_pace
 import com.erkek.app.resources.pushup_saved
 import com.erkek.app.resources.pushup_side
 import com.erkek.app.resources.pushup_start
-import com.erkek.app.resources.pushup_step_down
-import com.erkek.app.resources.pushup_step_hands
-import com.erkek.app.resources.pushup_step_line
-import com.erkek.app.resources.pushup_step_up
-import com.erkek.app.resources.pushup_title
 import com.erkek.app.resources.pushup_top
 import com.erkek.app.resources.pushup_up
 import com.erkek.app.ui.KeepScreenOn
@@ -113,7 +104,7 @@ private val Work = Color(0xFFF4212E)
 private const val MAX_IN_SET = 1000
 
 /** Doing a set at the pace of the animation, which counts it; then the number is corrected if needed and saved. */
-class BodyTrainingViewModel(private val container: AppContainer) : ViewModel() {
+class BodyTrainingViewModel(private val container: AppContainer, val training: Training) : ViewModel() {
     enum class Step { Idle, Set, Review }
 
     var step by mutableStateOf(Step.Idle)
@@ -139,7 +130,7 @@ class BodyTrainingViewModel(private val container: AppContainer) : ViewModel() {
     /** Moves the animation on. In the background there are no frames: the exercise waits. */
     fun tick(elapsed: Float) {
         seconds += min(0.5f, elapsed)
-        if (step == Step.Set) reps = min(MAX_IN_SET, pushUpsDone(seconds))
+        if (step == Step.Set) reps = min(MAX_IN_SET, repsDone(seconds))
     }
 
     @OptIn(ExperimentalUuidApi::class)
@@ -168,7 +159,7 @@ class BodyTrainingViewModel(private val container: AppContainer) : ViewModel() {
         val before = level?.level
         saving = true
         viewModelScope.launch {
-            runCatching { container.api.addPushUps(setId, reps) }
+            runCatching { container.api.addSet(training.set, setId, reps) }
                 .onSuccess {
                     level = it
                     step = Step.Idle
@@ -180,7 +171,7 @@ class BodyTrainingViewModel(private val container: AppContainer) : ViewModel() {
     }
 }
 
-/** "Body training", opened from the level page: the push-up on the whole screen, with the counter over it. */
+/** "Body training", opened from the level page: an exercise on the whole screen, with the counter over it. */
 @Composable
 fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
     LaunchedEffect(vm) {
@@ -192,7 +183,7 @@ fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
     }
     if (vm.step == BodyTrainingViewModel.Step.Set) KeepScreenOn()
     var showHow by remember { mutableStateOf(false) }
-    if (showHow) HowDialog { showHow = false }
+    if (showHow) HowDialog(vm.training) { showHow = false }
 
     val bars = WindowInsets.safeDrawing.asPaddingValues()
     val direction = LocalLayoutDirection.current
@@ -203,7 +194,7 @@ fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // On a phone on its side the controls stand next to the views.
         val beside = maxHeight < 520.dp && maxWidth > maxHeight
-        PushUpCanvas(
+        ExerciseCanvas(
             vm,
             left = left, top = top + HEADER,
             right = right + if (beside) PANEL_WIDTH else 0.dp,
@@ -215,7 +206,7 @@ fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
         ) {
             BackButton()
             Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                Text(stringResource(Res.string.pushup_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(stringResource(vm.training.title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
                     stringResource(Res.string.body_title),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -250,9 +241,11 @@ private fun ColumnScope.Controls(vm: BodyTrainingViewModel) {
         BodyTrainingViewModel.Step.Idle -> {
             Prompt(vm)
             vm.level?.let { level ->
-                GoldProgress(level.towardsNext, level.pushUpsPerLevel)
+                val towards = vm.training.towardsNext(level)
+                val target = vm.training.target(level)
+                GoldProgress(towards, target)
                 Text(
-                    stringResource(Res.string.pushup_left, level.level + 1, level.pushUpsPerLevel - level.towardsNext),
+                    stringResource(vm.training.left, level.level + 1, target - towards),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
@@ -298,7 +291,7 @@ private fun ColumnScope.Controls(vm: BodyTrainingViewModel) {
 
 @Composable
 private fun Prompt(vm: BodyTrainingViewModel) {
-    val goingDown by remember(vm) { derivedStateOf { pushUpAt(vm.seconds).goingDown } }
+    val goingDown by remember(vm) { derivedStateOf { momentAt(vm.seconds).goingDown } }
     Text(
         if (goingDown) "↓ " + stringResource(Res.string.pushup_down) else "↑ " + stringResource(Res.string.pushup_up),
         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold,
@@ -319,7 +312,7 @@ private fun Correct(sign: String, label: String, enabled: Boolean, onClick: () -
     }
 
 @Composable
-private fun HowDialog(onClose: () -> Unit) {
+private fun HowDialog(training: Training, onClose: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     AlertDialog(
         onDismissRequest = onClose,
@@ -330,33 +323,32 @@ private fun HowDialog(onClose: () -> Unit) {
                 // The dot has the colour of the working muscles on the canvas.
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(12.dp).background(Work, CircleShape))
-                    Text(stringResource(Res.string.pushup_muscles), color = muted)
+                    Text(stringResource(training.muscles), color = muted)
                 }
-                listOf(
-                    Res.string.pushup_step_hands, Res.string.pushup_step_line, Res.string.pushup_step_down, Res.string.pushup_step_up,
-                ).forEachIndexed { i, step ->
+                training.steps.forEachIndexed { i, step ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("${i + 1}.", color = muted)
                         Text(stringResource(step), color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
-                Text(stringResource(Res.string.pushup_pace), color = muted)
+                Text(stringResource(training.pace), color = muted)
             }
         },
     )
 }
 
 /**
- * A man doing push-ups on the whole screen, seen from the side, the front and above; the views stay clear of the
+ * A man doing the exercise on the whole screen, seen from the side, the front and above; the views stay clear of the
  * given edges. The working muscles redden as he goes down.
  */
 @Composable
-private fun PushUpCanvas(vm: BodyTrainingViewModel, left: Dp, top: Dp, right: Dp, bottom: Dp) {
-    val model by produceState<PushUpModel?>(null) { value = PushUpModel(Res.readBytes("files/push-up-man.bin")) }
+private fun ExerciseCanvas(vm: BodyTrainingViewModel, left: Dp, top: Dp, right: Dp, bottom: Dp) {
+    val exercise = vm.training.exercise
+    val model by produceState<ManModel?>(null, exercise) { value = ManModel(exercise, Res.readBytes("files/${exercise.model}")) }
     val scheme = MaterialTheme.colorScheme
     val background = scheme.surfaceContainerLow
     val mat = scheme.primary.copy(alpha = 0.16f).compositeOver(background)
-    val description = stringResource(Res.string.cd_pushup)
+    val description = stringResource(vm.training.animation)
     val measurer = rememberTextMeasurer()
     val labels = mapOf(
         Projection.Side to stringResource(Res.string.pushup_side),
@@ -367,24 +359,27 @@ private fun PushUpCanvas(vm: BodyTrainingViewModel, left: Dp, top: Dp, right: Dp
     Canvas(Modifier.fillMaxSize().background(background).semantics { contentDescription = description }) {
         val area = Rect(left.toPx(), top.toPx(), size.width - right.toPx(), size.height - bottom.toPx())
         if (area.width <= 0 || area.height <= 0) return@Canvas
-        val views = arrange(area)
+        val views = arrange(exercise.boxes, area)
         val scale = views.scale
-        val depth = pushUpAt(vm.seconds).depth
+        val length = exercise.mat.front - exercise.mat.back
+        val width = 2 * exercise.mat.side
+        val depth = momentAt(vm.seconds).depth
 
         views.corners.forEach { (view, corner) ->
-            fun at(x: Float, y: Float) = Offset(corner.x + (x - view.left) * scale, corner.y + (view.top - y) * scale)
+            val box = exercise.boxes.getValue(view)
+            fun at(x: Float, y: Float) = Offset(corner.x + (x - box.left) * scale, corner.y + (box.top - y) * scale)
             // The mat: its edge, or the whole of it from above.
             when (view) {
-                Projection.Top -> drawRoundRect(mat, at(-14f, 42f), Size(194f, 84f) * scale, CornerRadius(5 * scale))
-                Projection.Side -> drawRoundRect(scheme.primary, at(-14f, 0f), Size(194f, 2.2f) * scale, CornerRadius(1.1f * scale), alpha = 0.45f)
-                Projection.Front -> drawRoundRect(scheme.primary, at(-42f, 0f), Size(84f, 2.2f) * scale, CornerRadius(1.1f * scale), alpha = 0.45f)
+                Projection.Top -> drawRoundRect(mat, at(exercise.mat.back, exercise.mat.side), Size(length, width) * scale, CornerRadius(5 * scale))
+                Projection.Side -> drawRoundRect(scheme.primary, at(exercise.mat.back, 0f), Size(length, 2.2f) * scale, CornerRadius(1.1f * scale), alpha = 0.45f)
+                Projection.Front -> drawRoundRect(scheme.primary, at(-exercise.mat.side, 0f), Size(width, 2.2f) * scale, CornerRadius(1.1f * scale), alpha = 0.45f)
             }
             if (view == Projection.Side) {
-                // The straight line the body keeps.
-                val body = pushUpFrames(depth)[1]
-                fun above(along: Float) = (body.o + body.x * along + body.y * 19f).let { at(it.x, it.y) }
+                // The line that stays straight.
+                val body = exercise.frames(depth)[1]
+                fun above(along: Float) = (body.o + body.x * along + body.y * exercise.line.behind).let { at(it.x, it.y) }
                 drawLine(
-                    scheme.primary, above(2f), above(146f), max(1.5.dp.toPx(), 0.8f * scale), StrokeCap.Round,
+                    scheme.primary, above(exercise.line.from), above(exercise.line.to), max(1.5.dp.toPx(), 0.8f * scale), StrokeCap.Round,
                     PathEffect.dashPathEffect(floatArrayOf(5 * scale, 4 * scale)),
                 )
             }

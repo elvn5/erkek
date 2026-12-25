@@ -184,15 +184,15 @@ class ApiClientTest {
     }
 
     @Test
-    fun aSetOfPushUpsIsPutUnderItsId() = runTest {
+    fun aSetIsPutUnderItsExerciseAndId() = runTest {
         val engine = MockEngine { req ->
-            assertEquals("https://api.test/api/v1/me/push-ups/set-1", req.url.toString())
+            assertEquals("https://api.test/api/v1/me/squats/set-1", req.url.toString())
             assertEquals(HttpMethod.Put, req.method)
             assertEquals("{\"count\":12}", req.body.toByteArray().decodeToString())
-            respond("{\"level\":2,\"questsCompleted\":0,\"pushUps\":112,\"pushUpsPerLevel\":100}", HttpStatusCode.OK, jsonHeaders)
+            respond("{\"level\":2,\"questsCompleted\":0,\"pushUps\":0,\"pushUpsPerLevel\":100,\"squats\":112,\"squatsPerLevel\":100}", HttpStatusCode.OK, jsonHeaders)
         }
-        val level = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine).addPushUps("set-1", 12)
-        assertEquals(Level(2, 0, 112, 100), level)
+        val level = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine).addSet(TrainingSet.Squats, "set-1", 12)
+        assertEquals(Level(2, squats = 112), level)
     }
 
     @Test
