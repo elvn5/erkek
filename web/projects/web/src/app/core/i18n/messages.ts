@@ -304,10 +304,10 @@ export const MESSAGES = {
     'Şu anki görev: {title}, {progress}/{target}',
     'Учурдагы квест: {title}, {progress}/{target}',
   ],
-  'Every finished quest raises your level': [
-    'Каждый пройденный квест повышает уровень',
-    'Tamamlanan her görev seviyeni yükseltir',
-    'Ар бир аткарылган квест деңгээлиңизди көтөрөт',
+  'Finished quests and push-ups raise your level': [
+    'Уровень растёт за квесты и отжимания',
+    'Görevler ve şınavlar seviyeni yükseltir',
+    'Квесттер жана жерден түртүнүү деңгээлиңизди көтөрөт',
   ],
   Level: ['Уровень', 'Seviye', 'Деңгээл'],
   'Until level {n}': ['До уровня {n}', 'Seviye {n} için', '{n}-деңгээлге чейин'],
@@ -315,18 +315,18 @@ export const MESSAGES = {
   'Quests completed': ['Квестов пройдено', 'Tamamlanan görev', 'Аткарылган квест'],
   'Actions done': ['Действий выполнено', 'Yapılan adım', 'Жасалган аракет'],
   'Completed quests': ['Пройденные квесты', 'Tamamlanan görevler', 'Аткарылган квесттер'],
-  'No completed quests yet. Finish the first one to reach level 2.': [
-    'Пройденных квестов пока нет. Завершите первый, чтобы получить уровень 2.',
-    'Henüz tamamlanan görev yok. Seviye 2 için ilkini bitir.',
-    'Азырынча аткарылган квест жок. 2-деңгээлге жетүү үчүн биринчисин бүтүрүңүз.',
+  'No completed quests yet. Each one raises your level.': [
+    'Пройденных квестов пока нет. Каждый из них повышает уровень.',
+    'Henüz tamamlanan görev yok. Her biri seviyeni yükseltir.',
+    'Азырынча аткарылган квест жок. Ар бири деңгээлиңизди көтөрөт.',
   ],
 
   // ---- body training ----
   'Body training': ['Тренировка тела', 'Vücut antrenmanı', 'Дене машыгуусу'],
-  'Basic exercise: push-up': [
-    'Базовое упражнение: отжимание',
-    'Temel egzersiz: şınav',
-    'Негизги көнүгүү: жерден түртүнүү',
+  'Every {n} push-ups raise your level': [
+    'Каждые {n} отжиманий повышают уровень',
+    'Her {n} şınav seviyeni yükseltir',
+    'Ар бир {n} жолу жерден түртүнүү деңгээлиңизди көтөрөт',
   ],
   'Push-up': ['Отжимание', 'Şınav', 'Жерден түртүнүү'],
   'Down: breathe in': ['Вниз — вдох', 'Aşağı: nefes al', 'Ылдый — дем алыңыз'],
@@ -361,6 +361,28 @@ export const MESSAGES = {
     'Поднимитесь обратно, полностью выпрямив руки.',
     'Kolların düzleşene kadar kendini yukarı it.',
     'Колуңуз түзөлгөнчө кайра көтөрүлүңүз.',
+  ],
+  'From the side': ['Сбоку', 'Yandan', 'Капталынан'],
+  'From the front': ['Спереди', 'Önden', 'Алдынан'],
+  'From above': ['Сверху', 'Üstten', 'Үстүнөн'],
+  'Push-ups': ['Отжиманий', 'Şınav', 'Жерден түртүнүү'],
+  'Push-ups left until level {n}: {left}': [
+    'Осталось отжиманий до уровня {n}: {left}',
+    '{n}. seviyeye kalan şınav: {left}',
+    '{n}-деңгээлге чейин калган жерден түртүнүү: {left}',
+  ],
+  'Start a set': ['Начать подход', 'Sete başla', 'Көнүгүүнү баштоо'],
+  Finish: ['Закончить', 'Bitir', 'Бүтүрүү'],
+  'How many did you do?': ['Сколько получилось?', 'Kaç tane yaptın?', 'Канча жолу жасадыңыз?'],
+  'One less': ['На одно меньше', 'Bir eksik', 'Бирге азайтуу'],
+  'One more': ['На одно больше', 'Bir fazla', 'Бирге көбөйтүү'],
+  'Don’t save': ['Не сохранять', 'Kaydetme', 'Сактабоо'],
+  'Set saved': ['Подход сохранён', 'Set kaydedildi', 'Көнүгүү сакталды'],
+  'You reached level {n}!': ['Новый уровень: {n}!', 'Yeni seviye: {n}!', 'Жаңы деңгээл: {n}!'],
+  'Start a set and keep his pace: the push-ups count themselves.': [
+    'Начните подход и отжимайтесь в его темпе: повторения посчитаются сами.',
+    'Sete başla ve onun temposuna uy: şınavlar kendiliğinden sayılır.',
+    'Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.',
   ],
 
   // ---- settings ----

@@ -235,14 +235,14 @@
 
     <!-- level, theme and language -->
     <string name="level_title">Level up</string>
-    <string name="level_subtitle">Every finished quest raises your level</string>
+    <string name="level_subtitle">Finished quests and push-ups raise your level</string>
     <string name="level_label">Level</string>
     <string name="level_until">Until level %1$d</string>
     <string name="level_go_to_quest">Go to the quest</string>
     <string name="level_quests_completed">Quests completed</string>
     <string name="level_actions_done">Actions done</string>
     <string name="level_completed_quests">Completed quests</string>
-    <string name="level_none_completed">No completed quests yet. Finish the first one to reach level 2.</string>
+    <string name="level_none_completed">No completed quests yet. Each one raises your level.</string>
     <string name="menu_open">Profile menu</string>
     <string name="settings_appearance">Theme and language</string>
     <string name="settings_dark_theme">Dark theme</string>
@@ -253,7 +253,7 @@
 
     <!-- body training -->
     <string name="body_title">Body training</string>
-    <string name="body_subtitle">Basic exercise: push-up</string>
+    <string name="body_subtitle">Every %1$d push-ups raise your level</string>
     <string name="pushup_title">Push-up</string>
     <string name="pushup_down">Down: breathe in</string>
     <string name="pushup_up">Up: breathe out</string>
@@ -264,4 +264,19 @@
     <string name="pushup_step_line">Keep your body in one line from head to heels.</string>
     <string name="pushup_step_down">Lower yourself until your chest almost touches the floor, elbows at about 45° to the body.</string>
     <string name="pushup_step_up">Push back up until your arms are straight.</string>
+    <string name="level_push_ups">Push-ups</string>
+    <string name="pushup_side">From the side</string>
+    <string name="pushup_front">From the front</string>
+    <string name="pushup_top">From above</string>
+    <string name="pushup_left">Push-ups left until level %1$d: %2$d</string>
+    <string name="pushup_start">Start a set</string>
+    <string name="pushup_finish">Finish</string>
+    <string name="pushup_how_many">How many did you do?</string>
+    <string name="pushup_less">One less</string>
+    <string name="pushup_more">One more</string>
+    <string name="pushup_discard">Don’t save</string>
+    <string name="pushup_saved">Set saved</string>
+    <string name="pushup_new_level">You reached level %1$d!</string>
+    <string name="pushup_pace">Start a set and keep his pace: the push-ups count themselves.</string>
+    <string name="pushup_close">Close</string>
 </resources>

@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewModelScope
 import com.erkek.app.data.AppContainer
 import com.erkek.app.data.CompletedQuest
+import com.erkek.app.data.Level
 import com.erkek.app.data.QuestPath
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.action_retry
@@ -53,6 +54,7 @@ import com.erkek.app.resources.level_completed_quests
 import com.erkek.app.resources.level_go_to_quest
 import com.erkek.app.resources.level_label
 import com.erkek.app.resources.level_none_completed
+import com.erkek.app.resources.level_push_ups
 import com.erkek.app.resources.level_quests_completed
 import com.erkek.app.resources.level_subtitle
 import com.erkek.app.resources.level_title
@@ -67,11 +69,15 @@ import com.erkek.app.ui.social.SocialIcons
 import com.erkek.app.ui.social.dayHeading
 import com.erkek.app.ui.text
 import com.erkek.app.ui.toUiError
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 class LevelViewModel(private val container: AppContainer) : ViewModel() {
-    var path by mutableStateOf<QuestPath?>(null)
+    data class Data(val path: QuestPath, val level: Level)
+
+    var data by mutableStateOf<Data?>(null)
         private set
     var error by mutableStateOf<UiError?>(null)
         private set
@@ -79,18 +85,23 @@ class LevelViewModel(private val container: AppContainer) : ViewModel() {
     fun load() {
         error = null
         viewModelScope.launch {
-            runCatching { container.api.quests() }
-                .onSuccess { path = it }
+            runCatching {
+                coroutineScope {
+                    val level = async { container.api.level() }
+                    Data(container.api.quests(), level.await())
+                }
+            }
+                .onSuccess { data = it }
                 .onFailure { error = it.toUiError() }
         }
     }
 }
 
-/** "Level up": the member's level, which grows by one with every finished quest, and what it is made of. */
+/** "Level up": the member's level, which grows with finished quests and push-ups, and what it is made of. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LevelScreen(vm: LevelViewModel) {
-    // Also on the way back from the quest, where the progress may have changed.
+    // Also on the way back from the quest or the training, where the progress may have changed.
     LifecycleStartEffect(vm) {
         vm.load()
         onStopOrDispose {}
@@ -113,11 +124,11 @@ fun LevelScreen(vm: LevelViewModel) {
         },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
-        val path = vm.path
+        val data = vm.data
         val error = vm.error
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             when {
-                path != null -> LevelContent(path)
+                data != null -> LevelContent(data.path, data.level)
                 error != null -> CenteredMessage(error.text()) {
                     TextButton(onClick = vm::load) { Text(stringResource(Res.string.action_retry)) }
                 }
@@ -128,16 +139,17 @@ fun LevelScreen(vm: LevelViewModel) {
 }
 
 @Composable
-private fun LevelContent(path: QuestPath) {
+private fun LevelContent(path: QuestPath, level: Level) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        item { Box(Modifier.padding(top = 16.dp)) { LevelCard(path) } }
+        item { Box(Modifier.padding(top = 16.dp)) { LevelCard(path, level) } }
         item {
             Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Stat(stringResource(Res.string.level_quests_completed), path.completed.size, Modifier.weight(1f))
+                Stat(stringResource(Res.string.level_quests_completed), level.questsCompleted, Modifier.weight(1f))
                 Stat(stringResource(Res.string.level_actions_done), path.actions, Modifier.weight(1f))
+                Stat(stringResource(Res.string.level_push_ups), level.pushUps, Modifier.weight(1f))
             }
         }
-        item { TrainingCard() }
+        item { TrainingCard(level) }
         item {
             Text(stringResource(Res.string.level_completed_quests), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
         }
@@ -155,7 +167,7 @@ private fun LevelContent(path: QuestPath) {
 }
 
 @Composable
-private fun LevelCard(path: QuestPath) = CardFrame {
+private fun LevelCard(path: QuestPath, level: Level) = CardFrame {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         Modifier.align(Alignment.CenterHorizontally).size(120.dp).border(4.dp, QuestGold, CircleShape),
@@ -163,12 +175,12 @@ private fun LevelCard(path: QuestPath) = CardFrame {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(stringResource(Res.string.level_label), style = MaterialTheme.typography.bodySmall, color = muted)
-        Text(path.level.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+        Text(level.level.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
     }
     val quest = path.current
     if (quest != null) {
         Text(
-            stringResource(Res.string.level_until, path.level + 1),
+            stringResource(Res.string.level_until, level.level + 1),
             style = MaterialTheme.typography.bodyMedium, color = muted, modifier = Modifier.padding(top = 16.dp),
         )
         Text(quest.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp))
@@ -194,7 +206,7 @@ private fun Stat(label: String, value: Int, modifier: Modifier) = CardFrame(modi
 
 /** Opens the body training. */
 @Composable
-private fun TrainingCard() {
+private fun TrainingCard(level: Level) {
     val nav = LocalNavigator.current
     CardFrame(Modifier.padding(bottom = 28.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = nav::bodyTraining)) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -202,9 +214,10 @@ private fun TrainingCard() {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Res.string.body_title), fontWeight = FontWeight.Bold)
                 Text(
-                    stringResource(Res.string.body_subtitle),
+                    stringResource(Res.string.body_subtitle, level.pushUpsPerLevel),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                GoldProgress(level.towardsNext, level.pushUpsPerLevel, Modifier.padding(top = 8.dp))
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }

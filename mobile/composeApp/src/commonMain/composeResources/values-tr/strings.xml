@@ -235,14 +235,14 @@
 
     <!-- level, theme and language -->
     <string name="level_title">Gelişim</string>
-    <string name="level_subtitle">Tamamlanan her görev seviyeni yükseltir</string>
+    <string name="level_subtitle">Görevler ve şınavlar seviyeni yükseltir</string>
     <string name="level_label">Seviye</string>
     <string name="level_until">Seviye %1$d için</string>
     <string name="level_go_to_quest">Göreve git</string>
     <string name="level_quests_completed">Tamamlanan görev</string>
     <string name="level_actions_done">Yapılan adım</string>
     <string name="level_completed_quests">Tamamlanan görevler</string>
-    <string name="level_none_completed">Henüz tamamlanan görev yok. Seviye 2 için ilkini bitir.</string>
+    <string name="level_none_completed">Henüz tamamlanan görev yok. Her biri seviyeni yükseltir.</string>
     <string name="menu_open">Profil menüsü</string>
     <string name="settings_appearance">Tema ve dil</string>
     <string name="settings_dark_theme">Koyu tema</string>
@@ -253,7 +253,7 @@
 
     <!-- body training -->
     <string name="body_title">Vücut antrenmanı</string>
-    <string name="body_subtitle">Temel egzersiz: şınav</string>
+    <string name="body_subtitle">Her %1$d şınav seviyeni yükseltir</string>
     <string name="pushup_title">Şınav</string>
     <string name="pushup_down">Aşağı: nefes al</string>
     <string name="pushup_up">Yukarı: nefes ver</string>
@@ -264,4 +264,19 @@
     <string name="pushup_step_line">Vücudunu baştan topuğa düz bir çizgide tut.</string>
     <string name="pushup_step_down">Göğsün neredeyse yere değene kadar in; dirsekler gövdeye yaklaşık 45° açıda olsun.</string>
     <string name="pushup_step_up">Kolların düzleşene kadar kendini yukarı it.</string>
+    <string name="level_push_ups">Şınav</string>
+    <string name="pushup_side">Yandan</string>
+    <string name="pushup_front">Önden</string>
+    <string name="pushup_top">Üstten</string>
+    <string name="pushup_left">%1$d. seviyeye kalan şınav: %2$d</string>
+    <string name="pushup_start">Sete başla</string>
+    <string name="pushup_finish">Bitir</string>
+    <string name="pushup_how_many">Kaç tane yaptın?</string>
+    <string name="pushup_less">Bir eksik</string>
+    <string name="pushup_more">Bir fazla</string>
+    <string name="pushup_discard">Kaydetme</string>
+    <string name="pushup_saved">Set kaydedildi</string>
+    <string name="pushup_new_level">Yeni seviye: %1$d!</string>
+    <string name="pushup_pace">Sete başla ve onun temposuna uy: şınavlar kendiliğinden sayılır.</string>
+    <string name="pushup_close">Kapat</string>
 </resources>

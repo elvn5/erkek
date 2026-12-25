@@ -254,10 +254,13 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = 
 
 /** The bar with "2 / 5" of a quest. */
 @Composable
-internal fun QuestProgress(quest: CurrentQuest, modifier: Modifier = Modifier) {
+internal fun QuestProgress(quest: CurrentQuest, modifier: Modifier = Modifier) = GoldProgress(quest.progress, quest.target, modifier)
+
+@Composable
+internal fun GoldProgress(value: Int, target: Int, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         LinearProgressIndicator(
-            progress = { (quest.progress.toFloat() / quest.target).coerceIn(0f, 1f) },
+            progress = { (value.toFloat() / target).coerceIn(0f, 1f) },
             modifier = Modifier.weight(1f).height(10.dp),
             color = QuestGold,
             trackColor = MaterialTheme.colorScheme.outline,
@@ -266,7 +269,7 @@ internal fun QuestProgress(quest: CurrentQuest, modifier: Modifier = Modifier) {
             drawStopIndicator = {},
         )
         Spacer(Modifier.width(12.dp))
-        Text("${quest.progress} / ${quest.target}", fontWeight = FontWeight.Bold)
+        Text("$value / $target", fontWeight = FontWeight.Bold)
     }
 }
 

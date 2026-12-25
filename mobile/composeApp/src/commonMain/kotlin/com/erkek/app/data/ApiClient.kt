@@ -323,6 +323,18 @@ class ApiClient(
     /** Counts one more action on the current quest; at its target the next quest opens. */
     suspend fun advanceQuest(): QuestPath = authorized { http.post("me/quests/progress") { bearerAuth(it) } }.bodyOrThrow()
 
+    // ---- level ----
+
+    suspend fun level(): Level = authGet("me/level")
+
+    /** Records a set of push-ups; the same [id] never counts twice. */
+    suspend fun addPushUps(id: String, count: Int): Level = authorized {
+        http.put("me/push-ups/${id.encodeURLPathPart()}") {
+            bearerAuth(it)
+            setBody(PushUpsRequest(count))
+        }
+    }.bodyOrThrow()
+
     // ---- views ----
 
     suspend fun recordView(postId: String) {

@@ -1,28 +1,31 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { QuestPath, SocialApi, apiError } from '@erkek/shared';
+import { Level, QuestPath, SocialApi, apiError } from '@erkek/shared';
 import { ProgressSpinner } from 'primeng/progressspinner';
+import { forkJoin } from 'rxjs';
 import { longDate } from '../core/format';
 import { TPipe, TryTPipe } from '../core/i18n/i18n';
 import { PageHeader } from '../ui/page-header';
 
-/** "Level up": the member's level, which grows by one with every finished quest, and what it is made of. */
+/** "Level up": the member's level, which grows with finished quests and push-ups, and what it is made of. */
 @Component({
   selector: 'app-level',
   imports: [RouterLink, PageHeader, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Level up' | t" [subtitle]="'Every finished quest raises your level' | t" />
-    @if (path(); as p) {
+    <app-page-header [title]="'Level up' | t" [subtitle]="'Finished quests and push-ups raise your level' | t" />
+    @if (data(); as d) {
+      @let p = d.path;
+      @let l = d.level;
       <div class="body">
         <section class="card level-card">
           <div class="level">
             <span class="muted">{{ 'Level' | t }}</span>
-            <b>{{ level() }}</b>
+            <b>{{ l.level }}</b>
           </div>
           <div class="grow">
             @if (p.current; as q) {
-              <div class="muted">{{ 'Until level {n}' | t: { n: level() + 1 } }}</div>
+              <div class="muted">{{ 'Until level {n}' | t: { n: l.level + 1 } }}</div>
               <h3>{{ q.title }}</h3>
               <div class="progress">
                 <div
@@ -50,11 +53,15 @@ import { PageHeader } from '../ui/page-header';
         <dl class="stats">
           <div class="card">
             <dt class="muted">{{ 'Quests completed' | t }}</dt>
-            <dd>{{ p.completed.length }}</dd>
+            <dd>{{ l.questsCompleted }}</dd>
           </div>
           <div class="card">
             <dt class="muted">{{ 'Actions done' | t }}</dt>
             <dd>{{ actions() }}</dd>
+          </div>
+          <div class="card">
+            <dt class="muted">{{ 'Push-ups' | t }}</dt>
+            <dd>{{ l.pushUps }}</dd>
           </div>
         </dl>
 
@@ -66,7 +73,13 @@ import { PageHeader } from '../ui/page-header';
           </svg>
           <span class="grow">
             <b>{{ 'Body training' | t }}</b>
-            <span class="muted">{{ 'Basic exercise: push-up' | t }}</span>
+            <span class="muted">{{ 'Every {n} push-ups raise your level' | t: { n: l.pushUpsPerLevel } }}</span>
+            <span class="progress">
+              <span class="bar"
+                ><span [style.width.%]="((l.pushUps % l.pushUpsPerLevel) / l.pushUpsPerLevel) * 100"></span
+              ></span>
+              <b>{{ l.pushUps % l.pushUpsPerLevel }} / {{ l.pushUpsPerLevel }}</b>
+            </span>
           </span>
           <i class="pi pi-chevron-right muted" aria-hidden="true"></i>
         </a>
@@ -83,7 +96,7 @@ import { PageHeader } from '../ui/page-header';
             }
           </ul>
         } @else {
-          <p class="muted">{{ 'No completed quests yet. Finish the first one to reach level 2.' | t }}</p>
+          <p class="muted">{{ 'No completed quests yet. Each one raises your level.' | t }}</p>
         }
       </div>
     } @else if (error()) {
@@ -142,14 +155,15 @@ import { PageHeader } from '../ui/page-header';
       background: var(--x-border-strong);
       overflow: hidden;
     }
-    .bar div {
+    .bar > * {
+      display: block;
       height: 100%;
       border-radius: inherit;
       background: #f5b301;
     }
     .stats {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
       margin: 12px 0;
     }
@@ -171,9 +185,12 @@ import { PageHeader } from '../ui/page-header';
       height: 32px;
       fill: #f5b301;
     }
-    .training b,
+    .training .grow > b,
     .training .muted {
       display: block;
+    }
+    .training .progress {
+      margin: 8px 0 0;
     }
     .stats dd {
       margin: 4px 0 0;
@@ -203,27 +220,28 @@ import { PageHeader } from '../ui/page-header';
       .level {
         align-self: center;
       }
+      .stats .card {
+        padding: 12px;
+      }
     }
   `,
 })
 export class LevelPage {
-  protected readonly path = signal<QuestPath | null>(null);
+  protected readonly data = signal<{ path: QuestPath; level: Level } | null>(null);
   protected readonly error = signal('');
-  protected readonly level = computed(() => (this.path()?.completed.length ?? 0) + 1);
   /** Every action marked done, in finished quests and the current one. */
   protected readonly actions = computed(() => {
-    const p = this.path();
+    const p = this.data()?.path;
     return p ? p.completed.reduce((sum, q) => sum + q.target, p.current?.progress ?? 0) : 0;
   });
-  protected readonly recent = computed(() => [...(this.path()?.completed ?? [])].reverse());
+  protected readonly recent = computed(() => [...(this.data()?.path.completed ?? [])].reverse());
   protected readonly date = longDate;
 
   constructor() {
-    inject(SocialApi)
-      .quests()
-      .subscribe({
-        next: (p) => this.path.set(p),
-        error: (err) => this.error.set(apiError(err)),
-      });
+    const api = inject(SocialApi);
+    forkJoin({ path: api.quests(), level: api.level() }).subscribe({
+      next: (d) => this.data.set(d),
+      error: (err) => this.error.set(apiError(err)),
+    });
   }
 }

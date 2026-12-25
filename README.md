@@ -27,6 +27,7 @@
 | `infra/caddy` | Caddyfile edge-прокси (HTTPS, заголовки безопасности, маршрутизация). |
 | `infra/backup` | Образ бэкапов: `pg_dump` по cron, проверка архива, ротация, копия вне сервера через rclone, `restore.sh`. |
 | `scripts/deploy.sh` | Выполняется на сервере при деплое (pull → backup → up --wait). |
+| `scripts/push-up-model.mts` | Лепит 3D-модель для «Тренировки тела» и кладёт `push-up-man.bin` в сайт и приложения: `node scripts/push-up-model.mts`. |
 | `.github/workflows` | `ci.yml` (тесты), `deploy-staging.yml`, `deploy-production.yml`, `rollback-production.yml`, переиспользуемые `_build-images.yml` и `_deploy.yml`. |
 
 ## Git flow

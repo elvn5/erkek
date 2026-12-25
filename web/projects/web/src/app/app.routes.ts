@@ -52,6 +52,14 @@ export const routes: Routes = [
     title: title('Quests'),
   },
 
+  // So does the push-up animation.
+  {
+    path: 'level-up/body',
+    loadComponent: () => import('./pages/body-training').then((m) => m.BodyTrainingPage),
+    canActivate: [authGuard],
+    title: title('Body training'),
+  },
+
   // The story editor takes the whole screen too: /write is a new story, /write/:id edits one.
   {
     path: 'write',
@@ -94,12 +102,6 @@ export const routes: Routes = [
         canActivate: [authGuard],
         loadComponent: () => import('./pages/level').then((m) => m.LevelPage),
         title: title('Level up'),
-      },
-      {
-        path: 'level-up/body',
-        canActivate: [authGuard],
-        loadComponent: () => import('./pages/body-training').then((m) => m.BodyTrainingPage),
-        title: title('Body training'),
       },
       {
         path: 'settings',

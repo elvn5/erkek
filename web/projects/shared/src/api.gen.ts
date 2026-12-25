@@ -378,6 +378,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/level": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The user's level and what it is made of */
+        get: operations["getLevel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/push-ups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Record a set of push-ups, which count towards the level */
+        put: operations["addPushUps"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/history/{postId}": {
         parameters: {
             query?: never;
@@ -1173,6 +1210,17 @@ export interface components {
             completed: components["schemas"]["CompletedQuest"][];
             /** @description Null when every quest available so far is done */
             current: components["schemas"]["CurrentQuest"] | null;
+        };
+        Level: {
+            /** @description Starts at 1; every finished quest and every pushUpsPerLevel push-ups add one */
+            level: number;
+            questsCompleted: number;
+            /** @description All push-ups so far */
+            pushUps: number;
+            pushUpsPerLevel: number;
+        };
+        PushUpsRequest: {
+            count: number;
         };
         CompletedQuest: {
             position: number;
@@ -2121,6 +2169,57 @@ export interface operations {
             };
             400: components["responses"]["Error"];
             401: components["responses"]["Error"];
+        };
+    };
+    getLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The level */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Level"];
+                };
+            };
+            401: components["responses"]["Error"];
+        };
+    };
+    addPushUps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushUpsRequest"];
+            };
+        };
+        responses: {
+            /** @description The level after the set */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Level"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
     recordView: {

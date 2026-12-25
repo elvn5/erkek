@@ -184,6 +184,18 @@ class ApiClientTest {
     }
 
     @Test
+    fun aSetOfPushUpsIsPutUnderItsId() = runTest {
+        val engine = MockEngine { req ->
+            assertEquals("https://api.test/api/v1/me/push-ups/set-1", req.url.toString())
+            assertEquals(HttpMethod.Put, req.method)
+            assertEquals("{\"count\":12}", req.body.toByteArray().decodeToString())
+            respond("{\"level\":2,\"questsCompleted\":0,\"pushUps\":112,\"pushUpsPerLevel\":100}", HttpStatusCode.OK, jsonHeaders)
+        }
+        val level = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine).addPushUps("set-1", 12)
+        assertEquals(Level(2, 0, 112, 100), level)
+    }
+
+    @Test
     fun storiesDecodeAndPublish() = runTest {
         val story = """{"id":"s1","body":"Excerpt","title":"T","subtitle":"","coverUrl":"/api/v1/uploads/a.jpg","readingMinutes":3,""" +
             """"updatedAt":null,"contentHtml":"<p>Hi</p>","author":{"id":"u1","username":"alice"},"replyToId":null,""" +

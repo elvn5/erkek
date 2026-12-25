@@ -4,99 +4,117 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  effect,
   inject,
+  input,
+  output,
   viewChild,
 } from '@angular/core';
 import { TPipe, t } from '../core/i18n/i18n';
-import { Point, pushUpAt, pushUpPose } from './push-up';
+import { Message } from '../core/i18n/messages';
+import { PushUpRenderer } from './push-up-renderer';
+import { Projection, arrange } from './push-up-views';
+import { pushUpAt, pushUpFrames, pushUpsDone } from './push-up';
 
-const SKIN = '#d9986a';
-const SKIN_FAR = '#a86f49';
-const HAIR = '#3a2a20';
-const SHORTS_FAR = '#0f5f94';
-const WORK = '244, 33, 46';
-/** What the canvas shows, in centimetres: from behind the feet to past the head, and the height above the floor. */
-const LEFT = -22;
-const SPAN = 212;
-const ABOVE = 104;
-const BELOW = 16;
+const LABELS: Record<Projection, Message> = {
+  side: 'From the side',
+  front: 'From the front',
+  top: 'From above',
+};
 
-/** A man doing push-ups, seen from the side. The working muscles redden as he goes down. */
+/**
+ * A man doing push-ups on a canvas as large as the component, seen from the side, the front and above.
+ * The working muscles redden as he goes down. The views stay clear of the insets --stage-top, --stage-right
+ * and --stage-bottom, which are for controls over the canvas.
+ */
 @Component({
   selector: 'app-push-up-canvas',
   imports: [TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<canvas #canvas role="img" [attr.aria-label]="'Animation: how to do a push-up' | t"></canvas>`,
+  template: `
+    <canvas #canvas role="img" [attr.aria-label]="'Animation: how to do a push-up' | t"></canvas>
+    <div #stage class="stage"></div>
+  `,
   styles: `
     :host {
       display: block;
-      border-bottom: 1px solid var(--x-border);
-      background: var(--x-surface);
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, var(--x-surface), var(--x-hover));
     }
     canvas {
       display: block;
+      position: absolute;
       width: 100%;
-      /* SPAN / (ABOVE + BELOW) */
-      aspect-ratio: 212 / 120;
+      height: 100%;
+    }
+    .stage {
+      position: absolute;
+      inset: var(--stage-top, 0) var(--stage-right, 0) var(--stage-bottom, 0) 0;
+      pointer-events: none;
     }
   `,
 })
 export class PushUpCanvas {
+  /** Turning it on starts the exercise again from the top; then every finished push-up is reported. */
+  readonly counting = input(false);
+  /** Push-ups finished since counting started. */
+  readonly count = output<number>();
+  readonly phase = output<'down' | 'up'>();
+
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private ctx!: CanvasRenderingContext2D;
-  /** Pixels in a centimetre. */
-  private scale = 0;
+  private man: PushUpRenderer | null = null;
+  private seconds = 0;
+  private reported = 0;
+  private lastPhase = '';
   private colors = { text: '', muted: '', line: '', accent: '', font: '' };
 
   constructor() {
     const destroy = inject(DestroyRef);
+    effect(() => {
+      if (this.counting()) this.seconds = this.reported = 0;
+    });
     afterNextRender(() => {
       const ctx = this.canvas().nativeElement.getContext('2d');
       if (!ctx) return;
       this.ctx = ctx;
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const start = performance.now();
       let frame = 0;
-      // Without motion: the bottom of the push-up, the position that says most.
-      const draw = (now: number) => this.draw(still ? 2 : (now - start) / 1000);
-
-      const resize = new ResizeObserver(() => {
-        this.layout();
-        draw(performance.now());
-      });
-      resize.observe(this.host.nativeElement);
-      const theme = new MutationObserver(() => {
-        this.readColors();
-        draw(performance.now());
-      });
-      theme.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme', 'data-accent', 'lang'],
-      });
-      this.readColors();
-      this.layout();
+      let last = performance.now();
       const tick = (now: number) => {
-        draw(now);
-        if (!still) frame = requestAnimationFrame(tick);
+        // A page in the background gets no frames: the exercise waits for it.
+        this.seconds += Math.min(0.5, Math.max(0, now - last) / 1000);
+        last = now;
+        this.report();
+        // Without motion: the bottom of the push-up, the position that says most.
+        this.draw(still ? 1 : pushUpAt(this.seconds).depth);
+        frame = requestAnimationFrame(tick);
       };
+
+      PushUpRenderer.load().then(
+        (man) => (this.man = man),
+        (err) => console.error('push-up model', err),
+      );
+      const theme = new MutationObserver(() => this.readColors());
+      theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
+      this.readColors();
       frame = requestAnimationFrame(tick);
       destroy.onDestroy(() => {
         cancelAnimationFrame(frame);
-        resize.disconnect();
         theme.disconnect();
+        this.man?.dispose();
+        this.man = null;
       });
     });
   }
 
-  private layout(): void {
-    const canvas = this.canvas().nativeElement;
-    const width = this.host.nativeElement.clientWidth;
-    const dpr = window.devicePixelRatio || 1;
-    this.scale = width / SPAN;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(this.scale * (ABOVE + BELOW) * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  private report(): void {
+    const { phase } = pushUpAt(this.seconds);
+    if (phase !== this.lastPhase) this.phase.emit((this.lastPhase = phase) as 'down' | 'up');
+    const done = pushUpsDone(this.seconds);
+    if (this.counting() && done > this.reported) this.count.emit((this.reported = done));
   }
 
   private readColors(): void {
@@ -111,147 +129,67 @@ export class PushUpCanvas {
     };
   }
 
-  private draw(seconds: number): void {
+  private draw(depth: number): void {
     const { ctx, colors } = this;
-    const { depth, phase } = pushUpAt(seconds);
-    const { ankle, knee, hip, shoulder, elbow, wrist, head } = pushUpPose(depth);
-    const width = SPAN * this.scale;
-    ctx.clearRect(0, 0, width, (ABOVE + BELOW) * this.scale);
+    const canvas = this.canvas().nativeElement;
+    const stage = this.stage().nativeElement;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const width = Math.round(canvas.clientWidth * dpr);
+    const height = Math.round(canvas.clientHeight * dpr);
+    if (!width || !height) return;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 
-    // The floor and the shadow, darker as the body comes closer.
-    this.line(
-      [
-        { x: LEFT, y: 0 },
-        { x: LEFT + SPAN, y: 0 },
-      ],
-      1,
-      colors.line,
-    );
-    ctx.fillStyle = colors.muted;
-    ctx.globalAlpha = 0.12 + 0.16 * depth;
-    this.ellipse({ x: 82, y: -5 }, 88, 4);
-    ctx.globalAlpha = 1;
+    const { scale, views } = arrange(stage.offsetLeft, stage.offsetTop, stage.clientWidth, stage.clientHeight);
+    for (const view of views) {
+      const x = (cm: number) => view.x + (cm - view.box.left) * scale;
+      const y = (cm: number) => view.y + (view.box.top - cm) * scale;
 
-    // The straight line the body keeps.
-    ctx.setLineDash([5 * this.scale, 4 * this.scale]);
-    const up = 21;
-    this.line(
-      [
-        { x: ankle.x, y: ankle.y + up },
-        { x: head.x, y: head.y + up },
-      ],
-      0.8,
-      colors.accent,
-    );
-    ctx.setLineDash([]);
+      // The mat: its edge, or the whole of it from above.
+      ctx.fillStyle = colors.accent;
+      ctx.beginPath();
+      if (view.projection === 'top') {
+        ctx.globalAlpha = 0.16;
+        ctx.roundRect(x(-14), y(42), 194 * scale, 84 * scale, 5 * scale);
+      } else {
+        const from = view.projection === 'side' ? -14 : -42;
+        ctx.globalAlpha = 0.45;
+        ctx.roundRect(x(from), y(0), (view.projection === 'side' ? 194 : 84) * scale, 2.2 * scale, 1.1 * scale);
+      }
+      ctx.fill();
+      ctx.globalAlpha = 1;
 
-    const mix = (a: Point, b: Point, k: number): Point => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
-    const move = (p: Point, x: number, y: number): Point => ({ x: p.x + x, y: p.y + y });
-    const thigh = mix(knee, hip, 0.35);
-    const waist = mix(hip, shoulder, 0.16);
-    const chest = mix(hip, shoulder, 0.85);
+      if (view.projection === 'side') {
+        // The straight line the body keeps.
+        const body = pushUpFrames(depth)[1];
+        const above = (along: number): [number, number] => [
+          x(body.o[0] + body.x[0] * along + body.y[0] * 19),
+          y(body.o[1] + body.x[1] * along + body.y[1] * 19),
+        ];
+        ctx.strokeStyle = colors.accent;
+        ctx.lineWidth = Math.max(1.5, 0.8 * scale);
+        ctx.lineCap = 'round';
+        ctx.setLineDash([5 * scale, 4 * scale]);
+        ctx.beginPath();
+        ctx.moveTo(...above(2));
+        ctx.lineTo(...above(146));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
-    // The far side of the body, a little ahead and darker.
-    const far = (p: Point): Point => move(p, 5, 1.5);
-    this.taper(far(shoulder), 5.5, far(elbow), 4.2, SKIN_FAR);
-    this.taper(far(elbow), 4.2, far(wrist), 3, SKIN_FAR);
-    this.line([far(wrist), move(wrist, 14, -1)], 5, SKIN_FAR);
-    this.taper(far(ankle), 3.6, far(knee), 5.5, SKIN_FAR);
-    this.taper(far(thigh), 7.5, far(hip), 9, SHORTS_FAR);
+      ctx.fillStyle = colors.muted;
+      ctx.font = `700 ${Math.max(11, Math.min(16, 7 * scale))}px ${colors.font}`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(t(LABELS[view.projection]), view.x + 12, view.y);
+    }
 
-    // Legs, shoes, trunk, neck, shorts.
-    this.taper(ankle, 4, knee, 6, SKIN);
-    this.taper(knee, 6, hip, 8.5, SKIN);
-    this.taper(move(ankle, -3, 1), 4.2, move(ankle, 3, -7), 3, colors.text);
-    this.taper(shoulder, 8.5, head, 4.5, SKIN);
-    this.taper(hip, 8.5, chest, 12, SKIN);
-    // The working chest and core redden, within the outline of the trunk.
-    const effort = 0.25 + 0.6 * depth;
-    ctx.save();
-    this.taperPath(hip, 8.5, chest, 12);
-    ctx.clip();
-    this.glow(move(chest, 0, -7), 17, effort);
-    this.glow(move(mix(hip, shoulder, 0.42), 0, -7), 14, effort * 0.6);
-    ctx.restore();
-    this.taper(thigh, 8, hip, 9.5, colors.accent);
-    this.taper(hip, 9.5, waist, 9.8, colors.accent);
-
-    // The head looks at the floor: hair on the back of it, the nose below.
-    ctx.fillStyle = SKIN;
-    this.ellipse(move(head, 4, -10), 2.4, 2.4);
-    ctx.fillStyle = HAIR;
-    this.ellipse(move(head, 1.5, 1.8), 10.8, 10.8);
-    ctx.fillStyle = SKIN;
-    this.ellipse(move(head, 0.5, -1.8), 9.4, 9.4);
-    ctx.fillStyle = SKIN_FAR;
-    this.ellipse(move(head, -1, 0), 1.8, 2.4);
-
-    // The near arm on top, with its triceps and shoulder.
-    this.taper(shoulder, 7, elbow, 5, SKIN);
-    this.taper(elbow, 5, wrist, 3.4, SKIN);
-    this.line([wrist, move(wrist, 10, -1.2)], 5.4, SKIN);
-    this.taper(mix(shoulder, elbow, 0.25), 3.4, mix(shoulder, elbow, 0.85), 2.4, `rgb(${WORK})`, effort);
-    this.glow(shoulder, 7, effort);
-
-    ctx.fillStyle = colors.text;
-    ctx.font = `800 ${Math.max(16, Math.min(24, width / 22))}px ${colors.font}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(phase === 'down' ? '↓ ' + t('Down: breathe in') : '↑ ' + t('Up: breathe out'), width / 2, 16);
-  }
-
-  // ---- drawing in centimetres ----
-
-  private x = (x: number) => (x - LEFT) * this.scale;
-  private y = (y: number) => (ABOVE - y) * this.scale;
-
-  private line(points: Point[], width: number, color: string): void {
-    const { ctx } = this;
-    ctx.beginPath();
-    for (const p of points) ctx.lineTo(this.x(p.x), this.y(p.y));
-    ctx.lineWidth = width * this.scale;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = color;
-    ctx.stroke();
-  }
-
-  private ellipse(c: Point, rx: number, ry: number): void {
-    const { ctx } = this;
-    ctx.beginPath();
-    ctx.ellipse(this.x(c.x), this.y(c.y), rx * this.scale, ry * this.scale, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  /** A limb that grows from radius `ra` at `a` to `rb` at `b`. */
-  private taper(a: Point, ra: number, b: Point, rb: number, color: string, alpha = 1): void {
-    const { ctx } = this;
-    this.taperPath(a, ra, b, rb);
-    ctx.fillStyle = color;
-    ctx.globalAlpha = alpha;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
-  /** Its outline: round ends joined by their common tangents. */
-  private taperPath(a: Point, ra: number, b: Point, rb: number): void {
-    const { ctx } = this;
-    // The canvas has y down, hence the mirrored angle.
-    const angle = Math.atan2(a.y - b.y, b.x - a.x);
-    const side = Math.acos((ra - rb) / Math.hypot(b.x - a.x, b.y - a.y));
-    ctx.beginPath();
-    ctx.arc(this.x(a.x), this.y(a.y), ra * this.scale, angle + side, angle - side + Math.PI * 2);
-    ctx.arc(this.x(b.x), this.y(b.y), rb * this.scale, angle - side, angle + side);
-    ctx.closePath();
-  }
-
-  private glow(c: Point, radius: number, alpha: number): void {
-    const { ctx } = this;
-    const x = this.x(c.x);
-    const y = this.y(c.y);
-    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius * this.scale);
-    gradient.addColorStop(0, `rgba(${WORK}, ${alpha})`);
-    gradient.addColorStop(1, `rgba(${WORK}, 0)`);
-    ctx.fillStyle = gradient;
-    this.ellipse(c, radius, radius);
+    if (this.man) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(this.man.render(width, height, dpr, scale, views, depth, colors.accent), 0, 0);
+    }
   }
 }

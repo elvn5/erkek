@@ -345,6 +345,43 @@ paths:
               schema: { $ref: "#/components/schemas/QuestPath" }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
+  /api/v1/me/level:
+    get:
+      tags: [quests]
+      operationId: getLevel
+      summary: The user's level and what it is made of
+      responses:
+        "200":
+          description: The level
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Level" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/me/push-ups/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Chosen by the client; sending the same set again does not count it twice
+        schema: { type: string, format: uuid }
+    put:
+      tags: [quests]
+      operationId: addPushUps
+      summary: Record a set of push-ups, which count towards the level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PushUpsRequest" }
+      responses:
+        "200":
+          description: The level after the set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Level" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/v1/me/history/{postId}:
     parameters:
       - $ref: "#/components/parameters/PostId"
@@ -1394,6 +1431,19 @@ components:
           oneOf:
             - $ref: "#/components/schemas/CurrentQuest"
             - type: "null"
+    Level:
+      type: object
+      required: [level, questsCompleted, pushUps, pushUpsPerLevel]
+      properties:
+        level: { type: integer, description: Starts at 1; every finished quest and every pushUpsPerLevel push-ups add one }
+        questsCompleted: { type: integer }
+        pushUps: { type: integer, description: All push-ups so far }
+        pushUpsPerLevel: { type: integer }
+    PushUpsRequest:
+      type: object
+      required: [count]
+      properties:
+        count: { type: integer, minimum: 1, maximum: 1000 }
     CompletedQuest:
       type: object
       required: [position, title, target, completedAt]

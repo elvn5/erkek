@@ -44,15 +44,14 @@ class AppPreferencesTest {
     }
 
     @Test
-    fun levelGrowsWithFinishedQuests() {
-        assertEquals(1, QuestPath().level)
+    fun actionsAddUpAndPushUpsLeadToTheNextLevel() {
         assertEquals(0, QuestPath().actions)
         val path = QuestPath(
             completed = listOf(CompletedQuest(1, "a", target = 10), CompletedQuest(2, "b", target = 3)),
             current = CurrentQuest(3, "c", target = 5, progress = 2),
         )
-        assertEquals(3, path.level)
         assertEquals(15, path.actions)
         assertEquals(13, path.copy(current = null).actions)
+        assertEquals(37, Level(4, questsCompleted = 1, pushUps = 237, pushUpsPerLevel = 100).towardsNext)
     }
 }

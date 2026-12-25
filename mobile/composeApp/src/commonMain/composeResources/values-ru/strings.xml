@@ -243,14 +243,14 @@
 
     <!-- level, theme and language -->
     <string name="level_title">Прокачка</string>
-    <string name="level_subtitle">Каждый пройденный квест повышает уровень</string>
+    <string name="level_subtitle">Уровень растёт за квесты и отжимания</string>
     <string name="level_label">Уровень</string>
     <string name="level_until">До уровня %1$d</string>
     <string name="level_go_to_quest">Перейти к квесту</string>
     <string name="level_quests_completed">Квестов пройдено</string>
     <string name="level_actions_done">Действий выполнено</string>
     <string name="level_completed_quests">Пройденные квесты</string>
-    <string name="level_none_completed">Пройденных квестов пока нет. Завершите первый, чтобы получить уровень 2.</string>
+    <string name="level_none_completed">Пройденных квестов пока нет. Каждый из них повышает уровень.</string>
     <string name="menu_open">Меню профиля</string>
     <string name="settings_appearance">Тема и язык</string>
     <string name="settings_dark_theme">Тёмная тема</string>
@@ -261,7 +261,7 @@
 
     <!-- body training -->
     <string name="body_title">Тренировка тела</string>
-    <string name="body_subtitle">Базовое упражнение: отжимание</string>
+    <string name="body_subtitle">Каждые %1$d отжиманий повышают уровень</string>
     <string name="pushup_title">Отжимание</string>
     <string name="pushup_down">Вниз — вдох</string>
     <string name="pushup_up">Вверх — выдох</string>
@@ -272,4 +272,19 @@
     <string name="pushup_step_line">Держите тело прямой линией от головы до пяток.</string>
     <string name="pushup_step_down">Опускайтесь, пока грудь почти не коснётся пола; локти — под углом около 45° к корпусу.</string>
     <string name="pushup_step_up">Поднимитесь обратно, полностью выпрямив руки.</string>
+    <string name="level_push_ups">Отжиманий</string>
+    <string name="pushup_side">Сбоку</string>
+    <string name="pushup_front">Спереди</string>
+    <string name="pushup_top">Сверху</string>
+    <string name="pushup_left">Осталось отжиманий до уровня %1$d: %2$d</string>
+    <string name="pushup_start">Начать подход</string>
+    <string name="pushup_finish">Закончить</string>
+    <string name="pushup_how_many">Сколько получилось?</string>
+    <string name="pushup_less">На одно меньше</string>
+    <string name="pushup_more">На одно больше</string>
+    <string name="pushup_discard">Не сохранять</string>
+    <string name="pushup_saved">Подход сохранён</string>
+    <string name="pushup_new_level">Новый уровень: %1$d!</string>
+    <string name="pushup_pace">Начните подход и отжимайтесь в его темпе: повторения посчитаются сами.</string>
+    <string name="pushup_close">Закрыть</string>
 </resources>

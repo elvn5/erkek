@@ -67,23 +67,24 @@ describe('languages', () => {
     expect(theme.theme()).toBe('dim');
   });
 
-  it('counts the level from finished quests', async () => {
+  it('shows the level with the quests and push-ups behind it', async () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     const fixture = TestBed.createComponent(LevelPage);
-    TestBed.inject(HttpTestingController)
-      .expectOne('/api/v1/me/quests')
-      .flush({
-        completed: [{ position: 1, title: 'First', target: 10, completedAt: '2026-12-01T00:00:00Z' }],
-        current: { position: 2, title: 'Second', description: '', target: 5, progress: 3, startedAt: null },
-      });
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/me/level').flush({ level: 4, questsCompleted: 1, pushUps: 237, pushUpsPerLevel: 100 });
+    http.expectOne('/api/v1/me/quests').flush({
+      completed: [{ position: 1, title: 'First', target: 10, completedAt: '2026-12-01T00:00:00Z' }],
+      current: { position: 2, title: 'Second', description: '', target: 5, progress: 3, startedAt: null },
+    });
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.level b')!.textContent).toBe('2');
-    expect([...el.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1', '13']);
+    expect(el.querySelector('.level b')!.textContent).toBe('4');
+    expect([...el.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1', '13', '237']);
     setLang('ru');
     await fixture.whenStable();
-    expect(el.textContent).toContain('До уровня 3');
+    expect(el.textContent).toContain('До уровня 5');
+    expect(el.textContent).toContain('37 / 100');
   });
 });

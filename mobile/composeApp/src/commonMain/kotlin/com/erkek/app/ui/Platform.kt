@@ -8,3 +8,7 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 expect fun SystemAppearance(chosen: Boolean?, dark: Boolean)
+
+/** The screen does not turn off while this is shown. */
+@Composable
+expect fun KeepScreenOn()

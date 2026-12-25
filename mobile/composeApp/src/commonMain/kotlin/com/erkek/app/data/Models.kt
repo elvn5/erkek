@@ -160,9 +160,6 @@ data class QuestPath(
     /** Null when every quest available so far is done. */
     val current: CurrentQuest? = null,
 ) {
-    /** Starts at 1 and grows with every finished quest. */
-    val level: Int get() = completed.size + 1
-
     /** Every action marked done, in the finished quests and the current one. */
     val actions: Int get() = completed.sumOf { it.target } + (current?.progress ?: 0)
 }
@@ -185,7 +182,22 @@ data class CurrentQuest(
     val startedAt: String? = null,
 )
 
+/** The level starts at 1; every finished quest and every [pushUpsPerLevel] push-ups add one. */
+@Serializable
+data class Level(
+    val level: Int,
+    val questsCompleted: Int = 0,
+    val pushUps: Int = 0,
+    val pushUpsPerLevel: Int = 100,
+) {
+    /** Push-ups done towards the next level. */
+    val towardsNext: Int get() = pushUps % pushUpsPerLevel
+}
+
 // ---- requests ----
+
+@Serializable
+internal data class PushUpsRequest(val count: Int)
 
 @Serializable
 internal data class LoginRequest(val email: String, val password: String)

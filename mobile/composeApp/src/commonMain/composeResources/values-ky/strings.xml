@@ -235,14 +235,14 @@
 
     <!-- level, theme and language -->
     <string name="level_title">Өнүгүү</string>
-    <string name="level_subtitle">Ар бир аткарылган квест деңгээлиңизди көтөрөт</string>
+    <string name="level_subtitle">Квесттер жана жерден түртүнүү деңгээлиңизди көтөрөт</string>
     <string name="level_label">Деңгээл</string>
     <string name="level_until">%1$d-деңгээлге чейин</string>
     <string name="level_go_to_quest">Квестке өтүү</string>
     <string name="level_quests_completed">Аткарылган квест</string>
     <string name="level_actions_done">Жасалган аракет</string>
     <string name="level_completed_quests">Аткарылган квесттер</string>
-    <string name="level_none_completed">Азырынча аткарылган квест жок. 2-деңгээлге жетүү үчүн биринчисин бүтүрүңүз.</string>
+    <string name="level_none_completed">Азырынча аткарылган квест жок. Ар бири деңгээлиңизди көтөрөт.</string>
     <string name="menu_open">Профиль менюсу</string>
     <string name="settings_appearance">Тема жана тил</string>
     <string name="settings_dark_theme">Караңгы тема</string>
@@ -253,7 +253,7 @@
 
     <!-- body training -->
     <string name="body_title">Дене машыгуусу</string>
-    <string name="body_subtitle">Негизги көнүгүү: жерден түртүнүү</string>
+    <string name="body_subtitle">Ар бир %1$d жолу жерден түртүнүү деңгээлиңизди көтөрөт</string>
     <string name="pushup_title">Жерден түртүнүү</string>
     <string name="pushup_down">Ылдый — дем алыңыз</string>
     <string name="pushup_up">Өйдө — дем чыгарыңыз</string>
@@ -264,4 +264,19 @@
     <string name="pushup_step_line">Денеңизди баштан согончокко чейин түз кармаңыз.</string>
     <string name="pushup_step_down">Көкүрөгүңүз жерге тийер-тийбес болгуча түшүңүз; чыканактар денеге болжол менен 45° бурчта болсун.</string>
     <string name="pushup_step_up">Колуңуз түзөлгөнчө кайра көтөрүлүңүз.</string>
+    <string name="level_push_ups">Жерден түртүнүү</string>
+    <string name="pushup_side">Капталынан</string>
+    <string name="pushup_front">Алдынан</string>
+    <string name="pushup_top">Үстүнөн</string>
+    <string name="pushup_left">%1$d-деңгээлге чейин калган жерден түртүнүү: %2$d</string>
+    <string name="pushup_start">Көнүгүүнү баштоо</string>
+    <string name="pushup_finish">Бүтүрүү</string>
+    <string name="pushup_how_many">Канча жолу жасадыңыз?</string>
+    <string name="pushup_less">Бирге азайтуу</string>
+    <string name="pushup_more">Бирге көбөйтүү</string>
+    <string name="pushup_discard">Сактабоо</string>
+    <string name="pushup_saved">Көнүгүү сакталды</string>
+    <string name="pushup_new_level">Жаңы деңгээл: %1$d!</string>
+    <string name="pushup_pace">Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.</string>
+    <string name="pushup_close">Жабуу</string>
 </resources>

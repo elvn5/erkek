@@ -308,3 +308,29 @@ func TestSitemap(t *testing.T) {
 		t.Errorf("story should be listed first:\n%s", body)
 	}
 }
+
+func TestLevelEndpoints(t *testing.T) {
+	h := newHarness(t)
+	u := h.register("athlete@example.com", "athlete")
+	const set = "/api/v1/me/push-ups/11111111-1111-4111-8111-111111111111"
+
+	h.call("GET", "/api/v1/me/level", "", nil, http.StatusUnauthorized, nil)
+	h.call("PUT", set, "", map[string]int{"count": 5}, http.StatusUnauthorized, nil)
+	for _, bad := range []any{map[string]any{}, map[string]any{"count": "x"}, map[string]any{"count": 1001}} {
+		h.call("PUT", set, u.AccessToken, bad, http.StatusBadRequest, nil)
+	}
+	h.call("PUT", "/api/v1/me/push-ups/not-a-uuid", u.AccessToken, map[string]int{"count": 5}, http.StatusNotFound, nil)
+
+	var l store.Level
+	// The second request is a repeat of the first, so it adds nothing.
+	for range 2 {
+		h.call("PUT", set, u.AccessToken, map[string]int{"count": 250}, http.StatusOK, &l)
+	}
+	if l.Level != 3 || l.PushUps != 250 || l.PushUpsPerLevel != 100 {
+		t.Fatalf("after the set: %+v", l)
+	}
+	h.call("GET", "/api/v1/me/level", u.AccessToken, nil, http.StatusOK, &l)
+	if l.Level != 3 {
+		t.Fatalf("level: %+v", l)
+	}
+}

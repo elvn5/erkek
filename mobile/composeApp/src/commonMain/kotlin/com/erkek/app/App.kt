@@ -60,6 +60,7 @@ import com.erkek.app.ui.auth.LoginScreen
 import com.erkek.app.ui.auth.RegisterScreen
 import com.erkek.app.ui.isDark
 import com.erkek.app.ui.training.BodyTrainingScreen
+import com.erkek.app.ui.training.BodyTrainingViewModel
 import com.erkek.app.ui.quests.LevelScreen
 import com.erkek.app.ui.quests.LevelViewModel
 import com.erkek.app.ui.quests.QuestsScreen
@@ -218,7 +219,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                 composable<NotificationsRoute> { NotificationsScreen(viewModel { NotificationsViewModel(container) }) }
                 composable<QuestsRoute> { QuestsScreen(viewModel { QuestsViewModel(container) }, onBack = { nav.popBackStack() }) }
                 composable<LevelRoute> { LevelScreen(viewModel { LevelViewModel(container) }) }
-                composable<BodyTrainingRoute> { BodyTrainingScreen() }
+                composable<BodyTrainingRoute> { BodyTrainingScreen(viewModel { BodyTrainingViewModel(container) }) }
                 composable<MyProfileRoute> {
                     val username = me?.username
                     if (username == null) {
@@ -253,9 +254,10 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
     }
 }
 
-/** Writing a post or story and the quest path take the whole screen, without the bottom bar. */
+/** Writing a post or story, the quest path and the body training take the whole screen, without the bottom bar. */
 private fun NavDestination?.isFullScreen(): Boolean =
-    this?.hasRoute(ComposeRoute::class) == true || this?.hasRoute(WriteRoute::class) == true || this?.hasRoute(QuestsRoute::class) == true
+    this?.hasRoute(ComposeRoute::class) == true || this?.hasRoute(WriteRoute::class) == true ||
+        this?.hasRoute(QuestsRoute::class) == true || this?.hasRoute(BodyTrainingRoute::class) == true
 
 private fun switchTab(nav: NavHostController, route: Any) {
     nav.navigate(route) {

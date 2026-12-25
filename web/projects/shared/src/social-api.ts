@@ -7,6 +7,7 @@ import {
   FeedPage,
   NotificationPage,
   Post,
+  Level,
   PostDetail,
   Profile,
   QuestPath,
@@ -116,6 +117,16 @@ export class SocialApi {
   /** Counts one more action on the current quest. */
   advanceQuest(): Observable<QuestPath> {
     return this.http.post<QuestPath>(`${this.base}/me/quests/progress`, null);
+  }
+
+  // ---- level ----
+  /** The level and what it is made of: finished quests and push-ups. */
+  level(): Observable<Level> {
+    return this.http.get<Level>(`${this.base}/me/level`);
+  }
+  /** Records a set of push-ups; the same `id` never counts twice. */
+  addPushUps(id: string, count: number): Observable<Level> {
+    return this.http.put<Level>(`${this.base}/me/push-ups/${enc(id)}`, { count });
   }
 
   // ---- views ----

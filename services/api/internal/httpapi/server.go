@@ -92,6 +92,8 @@ func (s *Server) Router() *gin.Engine {
 	me.DELETE("/history/:postId", s.deleteView)
 	me.GET("/quests", s.questPath)
 	me.POST("/quests/progress", s.advanceQuest)
+	me.GET("/level", s.level)
+	me.PUT("/push-ups/:id", s.addPushUps)
 
 	// Article images: public so <img> tags load without a token; names are random.
 	v1.GET("/uploads/:name", s.serveUpload)
