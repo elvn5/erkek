@@ -2,15 +2,10 @@ name: Deploy production
 
 # git flow: a production release is a GitHub tag vX.Y.Z on main.
 #   git tag -a v1.2.0 -m "v1.2.0" && git push origin v1.2.0
-# Rollback: run this workflow manually with an older tag (images are reused, nothing is rebuilt).
+# Rollback: the "Rollback production" workflow, or ./rollback.sh on the server.
 on:
   push:
     tags: ["v*.*.*"]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing release tag to (re)deploy, e.g. v1.1.0
-        required: true
 
 permissions:
   contents: write
@@ -32,7 +27,7 @@ jobs:
           fetch-depth: 0
       - id: tag
         run: |
-          tag="${{ github.event_name == 'push' && github.ref_name || inputs.tag }}"
+          tag="${{ github.ref_name }}"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::bad tag $tag"; exit 1; }
           git rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "::error::tag $tag does not exist"; exit 1; }
           git merge-base --is-ancestor "$tag^{commit}" origin/main || { echo "::error::$tag is not on main (staging)"; exit 1; }
@@ -40,12 +35,10 @@ jobs:
 
   test:
     needs: guard
-    if: github.event_name == 'push'
     uses: ./.github/workflows/ci.yml
 
   build:
     needs: [guard, test]
-    if: github.event_name == 'push'
     uses: ./.github/workflows/_build-images.yml
     with:
       tags: ${{ needs.guard.outputs.tag }} latest
@@ -53,7 +46,6 @@ jobs:
 
   deploy:
     needs: [guard, build]
-    if: ${{ !cancelled() && needs.guard.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     uses: ./.github/workflows/_deploy.yml
     with:
       environment: production
@@ -64,7 +56,6 @@ jobs:
   android:
     name: Android release build
     needs: [guard, test]
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -107,7 +98,6 @@ jobs:
   release:
     name: GitHub release
     needs: [guard, deploy, android]
-    if: github.event_name == 'push' && needs.deploy.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5

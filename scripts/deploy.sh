@@ -13,6 +13,10 @@ if [[ ! -f .env ]]; then
   exit 1
 fi
 
+# rollback.sh takes the same lock.
+exec 9> .deploy.lock
+flock -w 300 9 || { echo "ERROR: another deploy or rollback is still running." >&2; exit 1; }
+
 # ADMIN_PASSWORD (the ADMIN_PASSWORD environment secret in GitHub) replaces the one in .env; the API
 # applies it to the admin account on start. Rewritten in place so .env keeps its owner and mode.
 if [[ -n "${ADMIN_PASSWORD:-}" ]]; then
@@ -57,6 +61,16 @@ if [[ "$(cat .caddyfile.sha256 2>/dev/null || true)" != "$caddy_sum" ]]; then
   echo "==> Caddyfile changed: recreating caddy"
   compose up -d --force-recreate --no-deps --wait --wait-timeout 60 caddy
   echo "$caddy_sum" > .caddyfile.sha256
+fi
+
+# Save this release for rollback.sh: old images only work with the stack definition they shipped with.
+saved="releases/${IMAGE_TAG}"
+mkdir -p "$saved"
+cp docker-compose.yml "$saved/docker-compose.yml"
+cp infra/caddy/Caddyfile "$saved/Caddyfile"
+cp .release "$saved/release"
+if [[ "$(tail -n 1 releases/history 2>/dev/null || true)" != "$IMAGE_TAG" ]]; then
+  echo "$IMAGE_TAG" >> releases/history
 fi
 
 echo "==> Status"

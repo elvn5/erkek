@@ -51,7 +51,7 @@ jobs:
       - name: Upload stack files
         run: |
           ssh "$SSH_TARGET" "mkdir -p '$DEPLOY_PATH/infra/caddy' '$DEPLOY_PATH/backups'"
-          scp docker-compose.yml .env.example scripts/deploy.sh "$SSH_TARGET:$DEPLOY_PATH/"
+          scp docker-compose.yml .env.example scripts/deploy.sh scripts/rollback.sh "$SSH_TARGET:$DEPLOY_PATH/"
           scp infra/caddy/Caddyfile "$SSH_TARGET:$DEPLOY_PATH/infra/caddy/Caddyfile"
 
       - name: Roll out
@@ -63,7 +63,7 @@ jobs:
           registry="ghcr.io/${GITHUB_REPOSITORY,,}"
           # Secrets go through stdin (one per line) so they never appear in the remote process list.
           printf '%s\n%s\n' "$GHCR_TOKEN" "$ADMIN_PASSWORD" | ssh "$SSH_TARGET" \
-            "cd '$DEPLOY_PATH' && chmod +x deploy.sh && IFS= read -r GHCR_TOKEN && IFS= read -r ADMIN_PASSWORD && \
+            "cd '$DEPLOY_PATH' && chmod +x deploy.sh rollback.sh && IFS= read -r GHCR_TOKEN && IFS= read -r ADMIN_PASSWORD && \
              export GHCR_TOKEN ADMIN_PASSWORD GHCR_USER='${{ github.actor }}' \
              IMAGE_TAG='${{ inputs.image_tag }}' REGISTRY='$registry' PRE_BACKUP='${{ inputs.pre_backup && '1' || '0' }}' && ./deploy.sh"
 
@@ -71,7 +71,8 @@ jobs:
         if: vars.APP_URL != ''
         run: |
           for i in $(seq 20); do
-            if curl -fsS "${{ vars.APP_URL }}/api/v1/health"; then echo; echo "healthy"; exit 0; fi
+            # The page too: the API can be healthy while the site is down.
+            if curl -fsS "${{ vars.APP_URL }}/api/v1/health" && curl -fsSL -o /dev/null "${{ vars.APP_URL }}/"; then echo; echo "healthy"; exit 0; fi
             sleep 5
           done
           echo "::error::${{ vars.APP_URL }} is not healthy after deploy"

@@ -27,7 +27,7 @@
 | `infra/caddy` | Caddyfile edge-прокси (HTTPS, заголовки безопасности, маршрутизация). |
 | `infra/backup` | Образ бэкапов: `pg_dump` по cron, проверка архива, ротация, копия вне сервера через rclone, `restore.sh`. |
 | `scripts/deploy.sh` | Выполняется на сервере при деплое (pull → backup → up --wait). |
-| `.github/workflows` | `ci.yml` (тесты), `deploy-staging.yml`, `deploy-production.yml`, переиспользуемые `_build-images.yml` и `_deploy.yml`. |
+| `.github/workflows` | `ci.yml` (тесты), `deploy-staging.yml`, `deploy-production.yml`, `rollback-production.yml`, переиспользуемые `_build-images.yml` и `_deploy.yml`. |
 
 ## Git flow
 
@@ -40,7 +40,7 @@
   git push origin v1.2.0
   ```
   → проверка, что тег на `main` → тесты → образы `:v1.2.0`, `:latest` → бэкап БД → деплой на production → Android APK → GitHub Release с автоматическими release notes.
-* **Откат:** Actions → *Deploy production* → *Run workflow* → указать старый тег. Образы не пересобираются.
+* **Откат:** `./rollback.sh` на сервере или Actions → *Rollback production*, см. [Аварийный откат](#аварийный-откат).
 
 Рекомендуется включить защиту ветки `main` (обязательный PR и зелёный CI) и required reviewers для environment `production`.
 
@@ -232,6 +232,21 @@ Production живёт на том же сервере `131.222.133.200`, отд�
 Пароль админа: `ssh root@131.222.133.200 "grep ^ADMIN_ /opt/erkek/.env"`.
 
 Образы публикуются в GHCR (`ghcr.io/<owner>/<repo>/{api,bot,web,admin,backup}`); сервер логинится одноразовым `GITHUB_TOKEN` во время деплоя.
+
+## Аварийный откат
+
+Если новый релиз сломал production, верните предыдущую рабочую версию:
+
+```bash
+ssh -t root@131.222.133.200 /opt/erkek/rollback.sh
+```
+
+* Конкретная версия: `/opt/erkek/rollback.sh v0.2.2`; список сохранённых: `/opt/erkek/rollback.sh --list`. На staging то же самое в `/opt/erkek-staging`.
+* Без терминала: Actions → *Rollback production* → *Run workflow*. В «Use workflow from» выберите **тег** последнего релиза (с ветки `main` GitHub не пустит в production), версию можно не указывать.
+* `deploy.sh` после каждого успешного деплоя сохраняет в `releases/<тег>/` `docker-compose.yml`, `Caddyfile` и адрес образов. Откат возвращает всё это вместе с образами, пересоздаёт Caddy и проверяет API, сайт и админку.
+* База не откатывается: перед откатом делается бэкап, миграции остаются. Поэтому миграции должны быть совместимы с предыдущей версией (только добавлять таблицы и колонки). Восстановление из бэкапа теряет всё, что пользователи сделали после него, — только если повреждены сами данные.
+* Android откатить нельзя: остановите раскатку в Google Play и выпустите исправление с новым номером версии.
+* После отката исправьте ошибку в `main` и выпустите новый тег; тег сломанного релиза не переиспользуйте.
 
 ## Бэкапы
 
