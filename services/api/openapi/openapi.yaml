@@ -1460,7 +1460,7 @@ components:
       type: object
       required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel]
       properties:
-        level: { type: integer, description: Starts at 1; every finished quest, every pushUpsPerLevel push-ups and every squatsPerLevel squats add one }
+        level: { type: integer, description: "Starts at 1; every finished quest, every pushUpsPerLevel push-ups and every squatsPerLevel squats add one" }
         questsCompleted: { type: integer }
         pushUps: { type: integer, description: All push-ups so far }
         pushUpsPerLevel: { type: integer }

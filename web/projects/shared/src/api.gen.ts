@@ -1232,7 +1232,7 @@ export interface components {
             current: components["schemas"]["CurrentQuest"] | null;
         };
         Level: {
-            /** @description Starts at 1; every finished quest */
+            /** @description Starts at 1; every finished quest, every pushUpsPerLevel push-ups and every squatsPerLevel squats add one */
             level: number;
             questsCompleted: number;
             /** @description All push-ups so far */
