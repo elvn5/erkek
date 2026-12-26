@@ -31,6 +31,8 @@ type CurrentQuest struct {
 	Section *string `bun:"section" json:"section"`
 	// Counted by the sets of the body training, a day at a time, and not by hand.
 	Training bool `bun:"training" json:"training"`
+	// Done as soon as the measured body mass index is above this, and not by hand; nil for the other quests.
+	BMIAbove *float64 `bun:"bmi_above" json:"bmiAbove"`
 }
 
 // QuestPath is what a user may see of the path: what they finished and the current quest.
@@ -44,7 +46,7 @@ type QuestPath struct {
 // A quest without a position has left the path: it is never current, but stays among the finished ones of whoever did
 // it. So quests are numbered by the user's own path.
 const currentQuestSQL = `
-SELECT q.id, q.title, q.description, q.target, q.card, q.section, q.training,
+SELECT q.id, q.title, q.description, q.target, q.card, q.section, q.training, q.bmi_above::float8 AS bmi_above,
        (SELECT count(*) + 1 FROM quest_progress WHERE user_id = ?0 AND completed_at IS NOT NULL) AS position,
        coalesce(p.progress, 0) AS progress, p.started_at
 FROM quests q
@@ -76,7 +78,7 @@ func (s *Store) QuestPath(ctx context.Context, userID string) (QuestPath, error)
 
 // AdvanceQuest records one more completed action on the current quest and finishes the
 // quest when it reaches its target; the next quest then becomes current.
-// It returns ValidationError when there is no current quest, or when training counts it.
+// It returns ValidationError when there is no current quest, or when it is not done by hand.
 func (s *Store) AdvanceQuest(ctx context.Context, userID string) (QuestPath, error) {
 	counted, err := advanceQuest(ctx, s.db, userID, nil)
 	if err != nil {
@@ -88,6 +90,9 @@ func (s *Store) AdvanceQuest(ctx context.Context, userID string) (QuestPath, err
 	}
 	if !counted {
 		if path.Current != nil {
+			if path.Current.BMIAbove != nil {
+				return QuestPath{}, ValidationError{Msg: "the body mass index completes this quest"}
+			}
 			return QuestPath{}, ValidationError{Msg: "training counts this quest"}
 		}
 		return QuestPath{}, ValidationError{Msg: "there is no active quest"}
@@ -102,7 +107,7 @@ func advanceQuest(ctx context.Context, db bun.IDB, userID string, day *string) (
 		INSERT INTO quest_progress AS p (user_id, quest_id, progress, completed_at, trained_on)
 		SELECT ?0, c.id, 1, CASE WHEN c.target <= 1 THEN now() END, ?1::date
 		FROM (`+currentQuestSQL+`) c
-		WHERE c.training = (?1::date IS NOT NULL)
+		WHERE c.training = (?1::date IS NOT NULL) AND c.bmi_above IS NULL
 		ON CONFLICT (user_id, quest_id) DO UPDATE
 		SET progress     = p.progress + 1,
 		    completed_at = CASE WHEN p.progress + 1 >= (SELECT target FROM quests WHERE id = p.quest_id)

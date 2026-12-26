@@ -45,6 +45,17 @@ class AppPreferencesTest {
     }
 
     @Test
+    fun eatenProductsAreForgottenTheNextDay() {
+        val preferences = AppPreferences(settings, "en")
+        assertEquals(emptySet(), preferences.eatenProducts("2026-01-01"))
+        preferences.setEatenProducts("2026-01-01", setOf(0, 13))
+        assertEquals(setOf(0, 13), AppPreferences(settings, "en").eatenProducts("2026-01-01"))
+        assertEquals(emptySet(), preferences.eatenProducts("2026-01-02"))
+        preferences.setEatenProducts("2026-01-01", emptySet())
+        assertEquals(emptySet(), preferences.eatenProducts("2026-01-01"))
+    }
+
+    @Test
     fun actionsAddUpAndExercisesLeadToTheNextLevel() {
         assertEquals(0, QuestPath().actions)
         val path = QuestPath(

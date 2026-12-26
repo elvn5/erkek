@@ -186,6 +186,22 @@ class ApiClientTest {
     }
 
     @Test
+    fun aMeasurementIsPostedAndBringsTheQuests() = runTest {
+        val engine = MockEngine { req ->
+            assertEquals("https://api.test/api/v1/me/measurements", req.url.toString())
+            if (req.method == HttpMethod.Get) return@MockEngine respond("""{"measurement":null}""", HttpStatusCode.OK, jsonHeaders)
+            assertEquals("""{"bmi":20.1,"weight":63.5}""", req.body.toByteArray().decodeToString())
+            respond(
+                """{"measurement":{"bmi":20.1,"weight":63.5},"quests":{"completed":[],"current":{"position":1,"title":"Q","bmiAbove":20}}}""",
+                HttpStatusCode.OK, jsonHeaders,
+            )
+        }
+        val api = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine)
+        assertEquals(null, api.measurement())
+        assertEquals(20.0, api.addMeasurement(Measurement(20.1, 63.5)).quests.current?.bmiAbove)
+    }
+
+    @Test
     fun aSetIsPutUnderItsExerciseAndId() = runTest {
         val engine = MockEngine { req ->
             assertEquals("https://api.test/api/v1/me/squats/set-1", req.url.toString())

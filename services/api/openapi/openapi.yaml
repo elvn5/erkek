@@ -345,6 +345,48 @@ paths:
               schema: { $ref: "#/components/schemas/QuestPath" }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
+  /api/v1/me/measurements:
+    get:
+      tags: [quests]
+      operationId: getMeasurement
+      summary: The latest body mass index and weight the user entered
+      responses:
+        "200":
+          description: The latest measurement
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [measurement]
+                properties:
+                  measurement:
+                    description: Null when there is none yet
+                    oneOf:
+                      - $ref: "#/components/schemas/Measurement"
+                      - type: "null"
+        "401": { $ref: "#/components/responses/Error" }
+    post:
+      tags: [quests]
+      operationId: addMeasurement
+      summary: Record the body mass index and the weight; the current quest completes if it waits for such an index
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Measurement" }
+      responses:
+        "200":
+          description: The measurement as it was stored and the quests after it
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [measurement, quests]
+                properties:
+                  measurement: { $ref: "#/components/schemas/Measurement" }
+                  quests: { $ref: "#/components/schemas/QuestPath" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
   /api/v1/me/level:
     get:
       tags: [quests]
@@ -1621,9 +1663,15 @@ components:
         title: { type: string }
         target: { type: integer }
         completedAt: { type: string, format: date-time }
+    Measurement:
+      type: object
+      required: [bmi, weight]
+      properties:
+        bmi: { type: number, minimum: 10, maximum: 80, description: "Body mass index, kept to one decimal" }
+        weight: { type: number, minimum: 20, maximum: 400, description: "Kilograms, kept to one decimal" }
     CurrentQuest:
       type: object
-      required: [position, title, description, target, progress, startedAt, card, section, training]
+      required: [position, title, description, target, progress, startedAt, card, section, training, bmiAbove]
       properties:
         position: { type: integer }
         title: { type: string }
@@ -1634,6 +1682,7 @@ components:
         card: { type: [string, "null"], description: "The card attached to the quest; bmi tells how to calculate the body mass index" }
         section: { type: [string, "null"], description: "The section to read for the quest: nutrition or business" }
         training: { type: boolean, description: "Counted by the sets of the body training, one a day, and not by hand" }
+        bmiAbove: { type: [number, "null"], description: "Done as soon as the measured body mass index is above this, and not by hand; null for the other quests" }
     Error:
       type: object
       required: [error]

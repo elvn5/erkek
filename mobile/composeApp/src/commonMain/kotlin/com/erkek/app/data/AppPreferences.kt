@@ -19,7 +19,7 @@ enum class Language(val tag: String, val label: String) {
     }
 }
 
-/** Theme and language chosen in the app, kept on the device. Until then both follow the system. */
+/** What is kept on the device: the theme and the language, which follow the system until they are chosen, and the products eaten today. */
 class AppPreferences(
     private val settings: Settings,
     systemLanguage: String?,
@@ -59,7 +59,16 @@ class AppPreferences(
         _darkTheme.value = value
     }
 
+    /** The products ticked on [day]; another day starts from an empty list. */
+    fun eatenProducts(day: String): Set<Int> {
+        val (saved, products) = settings.getStringOrNull(KEY_PRODUCTS)?.split(':')?.takeIf { it.size == 2 } ?: return emptySet()
+        return if (saved == day) products.split(',').mapNotNull { it.toIntOrNull() }.toSet() else emptySet()
+    }
+
+    fun setEatenProducts(day: String, products: Set<Int>) = settings.putString(KEY_PRODUCTS, "$day:${products.joinToString(",")}")
+
     private companion object {
+        const val KEY_PRODUCTS = "nutrition.products"
         const val KEY_LANGUAGE = "ui.language"
         const val KEY_DARK = "ui.darkTheme"
     }

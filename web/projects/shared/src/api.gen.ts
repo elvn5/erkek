@@ -378,6 +378,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/measurements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest body mass index and weight the user entered */
+        get: operations["getMeasurement"];
+        put?: never;
+        /** Record the body mass index and the weight; the current quest completes if it waits for such an index */
+        post: operations["addMeasurement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/level": {
         parameters: {
             query?: never;
@@ -1381,6 +1399,12 @@ export interface components {
             /** Format: date-time */
             completedAt: string;
         };
+        Measurement: {
+            /** @description Body mass index, kept to one decimal */
+            bmi: number;
+            /** @description Kilograms, kept to one decimal */
+            weight: number;
+        };
         CurrentQuest: {
             position: number;
             title: string;
@@ -1396,6 +1420,8 @@ export interface components {
             section: string | null;
             /** @description Counted by the sets of the body training, one a day, and not by hand */
             training: boolean;
+            /** @description Done as soon as the measured body mass index is above this, and not by hand; null for the other quests */
+            bmiAbove: number | null;
         };
         Error: {
             error: string;
@@ -2323,6 +2349,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuestPath"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+        };
+    };
+    getMeasurement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The latest measurement */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Null when there is none yet */
+                        measurement: components["schemas"]["Measurement"] | null;
+                    };
+                };
+            };
+            401: components["responses"]["Error"];
+        };
+    };
+    addMeasurement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Measurement"];
+            };
+        };
+        responses: {
+            /** @description The measurement as it was stored and the quests after it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        measurement: components["schemas"]["Measurement"];
+                        quests: components["schemas"]["QuestPath"];
+                    };
                 };
             };
             400: components["responses"]["Error"];
