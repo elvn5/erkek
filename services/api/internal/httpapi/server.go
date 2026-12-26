@@ -92,6 +92,8 @@ func (s *Server) Router() *gin.Engine {
 	me.DELETE("/history/:postId", s.deleteView)
 	me.GET("/quests", s.questPath)
 	me.POST("/quests/progress", s.advanceQuest)
+	me.GET("/measurements", s.latestMeasurement)
+	me.POST("/measurements", s.addMeasurement)
 	me.GET("/level", s.level)
 	me.PUT("/push-ups/:id", s.addSet(store.PushUps))
 	me.PUT("/squats/:id", s.addSet(store.Squats))

@@ -10,10 +10,12 @@ export type GuideId = 'nutrition' | 'business';
 export interface Guide {
   title: Message;
   subtitle: Message;
-  /** Shows how to calculate the body mass index first. */
+  /** Shows how to calculate the body mass index first and asks for it last. */
   bmi: boolean;
   /** `from` numbers the items as steps, starting with it. */
   parts: { title: Message; from?: number; items: Message[] }[];
+  /** A list to tick off after the parts. */
+  products?: { title: Message; items: Message[] };
   note: Message;
 }
 
@@ -31,34 +33,26 @@ export const GUIDES: Record<GuideId, Guide> = {
           'If your body mass index is 25 or more, do not add calories: watch only the protein and the quality of the food.',
         ],
       },
-      {
-        title: 'Protein, fat and carbohydrates',
-        items: [
-          'Protein: about 1.6 g per kilogram, 112 g with 70 kg. Meat, fish, eggs, cottage cheese, beans.',
-          'Fat: about 1 g per kilogram. Vegetable oil, nuts, oily fish.',
-          'Carbohydrates: all the other calories. Buckwheat, rice, oats, pasta, potatoes, bread, fruit.',
-        ],
-      },
-      {
-        title: 'A sample day: about 2650 kcal and 120 g of protein',
-        items: [
-          'Breakfast: 80 g of oats in 300 ml of milk, 2 eggs, a banana, bread and butter.',
-          'Lunch: 100 g of buckwheat (dry weight), 120 g of chicken, vegetables with a spoonful of oil.',
-          'Dinner: 100 g of pasta (dry weight), 120 g of fish, a salad.',
-          'Snacks: 300 ml of kefir, 40 g of nuts, a handful of dried fruit.',
-        ],
-      },
-      {
-        title: 'How to change your diet',
-        from: 1,
-        items: [
-          'Write down everything you eat for three days: you will see how much you really get.',
-          'Eat 3–4 times a day and put protein into every meal.',
-          'Replace sweets, fast food, sugary drinks and alcohol with ordinary food.',
-          'Weigh yourself once a week in the morning. Gaining 0.25–0.5 kg a week is good. No change in two weeks: add 200 kcal.',
-        ],
-      },
     ],
+    products: {
+      title: 'Products for a day: about 2650 kcal and 120 g of protein',
+      items: [
+        'Oats, 80 g',
+        'Milk, 300 ml',
+        'Eggs, 2',
+        'Banana, 1',
+        'Bread and butter, 1 slice',
+        'Buckwheat, 100 g dry',
+        'Chicken, 120 g',
+        'Pasta, 100 g dry',
+        'Fish, 120 g',
+        'Vegetables and salad',
+        'Vegetable oil, 1 tablespoon',
+        'Kefir, 300 ml',
+        'Nuts, 40 g',
+        'Dried fruit, a handful',
+      ],
+    },
     note: 'These are rough figures for healthy adults. If you have diabetes, kidney disease or another chronic illness, talk to a doctor before you change your diet.',
   },
   business: {

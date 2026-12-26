@@ -19,7 +19,7 @@ func TestQuestPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(path.Completed) != 0 || path.Current == nil || path.Current.Position != 1 || path.Current.Progress != 0 || path.Current.Target != 14 ||
+	if len(path.Completed) != 0 || path.Current == nil || path.Current.Position != 1 || path.Current.Progress != 0 || path.Current.Target != 1 ||
 		path.Current.Card == nil || *path.Current.Card != "bmi" || path.Current.Section == nil || *path.Current.Section != "nutrition" {
 		t.Fatalf("fresh path: %+v %+v", path, path.Current)
 	}
@@ -45,19 +45,41 @@ func TestQuestPath(t *testing.T) {
 		}
 	}
 
-	// Quest 1, the diet, is done by hand, so training leaves it alone.
+	// Quest 1, the diet, waits for a body mass index above 20; neither training nor hands move it.
+	var notByHand store.ValidationError
 	train(1)
-	byHand(13)
-	if path.Current.Position != 1 || path.Current.Progress != 13 {
-		t.Fatalf("after 13 days of the diet: %+v", path.Current)
+	if _, err := st.AdvanceQuest(ctx, u.ID); !errors.As(err, &notByHand) {
+		t.Fatalf("the diet by hand: %v", err)
 	}
-	byHand(1)
+	measure := func(bmi, weight float64) {
+		t.Helper()
+		if _, path, err = st.AddMeasurement(ctx, u.ID, store.Measurement{BMI: bmi, Weight: weight}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if m, err := st.LatestMeasurement(ctx, u.ID); m != nil || err != nil {
+		t.Fatalf("nothing measured yet: %+v %v", m, err)
+	}
+	for _, bad := range []store.Measurement{{BMI: 9.9, Weight: 70}, {BMI: 81, Weight: 70}, {BMI: 22, Weight: 0}, {BMI: 22, Weight: 401}} {
+		if _, _, err := st.AddMeasurement(ctx, u.ID, bad); !errors.As(err, &notByHand) {
+			t.Fatalf("%+v: %v", bad, err)
+		}
+	}
+	measure(20.04, 63.2)
+	if len(path.Completed) != 0 || path.Current.Position != 1 || path.Current.Progress != 0 ||
+		path.Current.BMIAbove == nil || *path.Current.BMIAbove != 20 {
+		t.Fatalf("at 20: %+v %+v", path, path.Current)
+	}
+	measure(20.1, 63.66)
+	if m, err := st.LatestMeasurement(ctx, u.ID); err != nil || *m != (store.Measurement{BMI: 20.1, Weight: 63.7}) {
+		t.Fatalf("latest: %+v %v", m, err)
+	}
 	if len(path.Completed) != 1 || path.Current.Position != 2 || path.Current.Progress != 0 || !path.Current.Training {
 		t.Fatalf("after quest 1: %+v %+v", path, path.Current)
 	}
 
 	// Training counts quest 2, once a day, and nothing else does.
-	var notByHand store.ValidationError
+	measure(23, 72)
 	if _, err := st.AdvanceQuest(ctx, u.ID); !errors.As(err, &notByHand) {
 		t.Fatalf("advance by hand: %v", err)
 	}
@@ -111,13 +133,13 @@ func TestRetiredQuest(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(path.Completed) != 1 || path.Completed[0].Position != 1 || path.Completed[0].Target != 10 ||
-		path.Current == nil || path.Current.Position != 2 || path.Current.Progress != 0 || path.Current.Target != 14 {
+		path.Current == nil || path.Current.Position != 2 || path.Current.Progress != 0 || path.Current.Target != 1 {
 		t.Fatalf("finished: %+v %+v", path, path.Current)
 	}
-	if path, err = st.AdvanceQuest(ctx, started.ID); err != nil {
+	if path, err = st.QuestPath(ctx, started.ID); err != nil {
 		t.Fatal(err)
 	}
-	if len(path.Completed) != 0 || path.Current.Position != 1 || path.Current.Progress != 1 || path.Current.Target != 14 {
+	if len(path.Completed) != 0 || path.Current.Position != 1 || path.Current.Progress != 0 || path.Current.Target != 1 {
 		t.Fatalf("started: %+v %+v", path, path.Current)
 	}
 	// The panel lists it only for those who had started it.

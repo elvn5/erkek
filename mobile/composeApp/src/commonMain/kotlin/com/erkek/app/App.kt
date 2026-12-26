@@ -64,6 +64,7 @@ import com.erkek.app.ui.training.BodyTrainingViewModel
 import com.erkek.app.ui.training.Training
 import com.erkek.app.ui.quests.Guide
 import com.erkek.app.ui.quests.GuideScreen
+import com.erkek.app.ui.quests.GuideViewModel
 import com.erkek.app.ui.quests.LevelScreen
 import com.erkek.app.ui.quests.LevelViewModel
 import com.erkek.app.ui.quests.QuestsScreen
@@ -232,7 +233,8 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                 }
                 composable<LevelRoute> { LevelScreen(viewModel { LevelViewModel(container) }) }
                 composable<GuideRoute> { entry ->
-                    GuideScreen(Guide.valueOf(entry.toRoute<GuideRoute>().guide), viewModel { QuestsViewModel(container) })
+                    val guide = Guide.valueOf(entry.toRoute<GuideRoute>().guide)
+                    GuideScreen(guide, viewModel { GuideViewModel(container, guide) })
                 }
                 composable<BodyTrainingRoute> { entry ->
                     val training = Training.valueOf(entry.toRoute<BodyTrainingRoute>().training)

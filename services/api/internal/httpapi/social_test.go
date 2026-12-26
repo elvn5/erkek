@@ -355,3 +355,25 @@ func TestLevelEndpoints(t *testing.T) {
 		t.Fatalf("after the neck: %+v", l)
 	}
 }
+
+func TestMeasurementEndpoints(t *testing.T) {
+	h := newHarness(t)
+	u := h.register("eater@example.com", "eater")
+	const path = "/api/v1/me/measurements"
+	h.call("GET", path, "", nil, http.StatusUnauthorized, nil)
+	var out struct {
+		Measurement *store.Measurement
+		Quests      store.QuestPath
+	}
+	h.call("GET", path, u.AccessToken, nil, http.StatusOK, &out)
+	if out.Measurement != nil {
+		t.Fatalf("fresh: %+v", out)
+	}
+	for _, bad := range []any{map[string]any{}, map[string]any{"bmi": "22", "weight": 70}, map[string]any{"bmi": 22}} {
+		h.call("POST", path, u.AccessToken, bad, http.StatusBadRequest, nil)
+	}
+	h.call("POST", path, u.AccessToken, map[string]any{"bmi": 22.1, "weight": 70}, http.StatusOK, &out)
+	if out.Measurement == nil || out.Measurement.BMI != 22.1 || len(out.Quests.Completed) != 1 || !out.Quests.Current.Training {
+		t.Fatalf("after the measurement: %+v", out)
+	}
+}

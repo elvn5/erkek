@@ -64,6 +64,7 @@ import com.erkek.app.resources.action_retry
 import com.erkek.app.resources.quest_complete
 import com.erkek.app.resources.quest_complete_next
 import com.erkek.app.resources.quest_kicker
+import com.erkek.app.resources.quest_measure
 import com.erkek.app.resources.quest_section
 import com.erkek.app.resources.quest_step
 import com.erkek.app.resources.quest_train
@@ -244,26 +245,38 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onTrain: () -> Unit, o
     }
     if (quest.card == "bmi") BmiCard(Modifier.padding(top = 12.dp))
     QuestProgress(quest, Modifier.padding(top = 14.dp))
-    Guide.of(quest.section)?.let { guide ->
-        val nav = LocalNavigator.current
+    val nav = LocalNavigator.current
+    val guide = Guide.of(quest.section)
+    val measured = quest.bmiAbove != null
+    if (guide != null && !measured) {
         TextButton(onClick = { nav.guide(guide) }, modifier = Modifier.padding(top = 8.dp)) {
             Text(stringResource(Res.string.quest_section), fontWeight = FontWeight.Bold)
         }
     }
+    val byHand = !quest.training && !measured
     Button(
-        onClick = if (quest.training) onTrain else onStep,
+        onClick = when {
+            measured -> ({ nav.guide(guide ?: Guide.Nutrition) })
+            quest.training -> onTrain
+            else -> onStep
+        },
         enabled = !busy,
-        modifier = Modifier.padding(top = if (Guide.of(quest.section) == null) 14.dp else 0.dp),
+        modifier = Modifier.padding(top = if (guide == null || measured) 14.dp else 0.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.onSurface,
             contentColor = MaterialTheme.colorScheme.surface,
         ),
     ) {
-        if (!quest.training) {
+        if (byHand) {
             Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(stringResource(if (quest.training) Res.string.quest_train else Res.string.quest_step), fontWeight = FontWeight.Bold)
+        val text = when {
+            measured -> Res.string.quest_measure
+            quest.training -> Res.string.quest_train
+            else -> Res.string.quest_step
+        }
+        Text(stringResource(text), fontWeight = FontWeight.Bold)
     }
 }
 

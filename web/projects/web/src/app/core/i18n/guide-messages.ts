@@ -26,77 +26,6 @@ export const GUIDE_MESSAGES = {
     'Vücut kitle indeksin 25 veya üzerindeyse kalori ekleme: yalnızca proteine ve yemeğin kalitesine dikkat et.',
     'Дене массасынын индекси 25 же андан көп болсо, калория кошпоңуз: белокко жана тамактын сапатына гана көңүл буруңуз.',
   ],
-  'Protein, fat and carbohydrates': [
-    'Белки, жиры и углеводы',
-    'Protein, yağ ve karbonhidrat',
-    'Белок, май жана углеводдор',
-  ],
-  'Protein: about 1.6 g per kilogram, 112 g with 70 kg. Meat, fish, eggs, cottage cheese, beans.': [
-    'Белки: около 1,6 г на килограмм, при 70 кг — 112 г. Мясо, рыба, яйца, творог, фасоль.',
-    'Protein: kilogram başına yaklaşık 1,6 g, 70 kg için 112 g. Et, balık, yumurta, lor peyniri, kuru fasulye.',
-    'Белок: ар бир килограммга 1,6 г жакын, 70 кг үчүн 112 г. Эт, балык, жумуртка, быштак, төө буурчак.',
-  ],
-  'Fat: about 1 g per kilogram. Vegetable oil, nuts, oily fish.': [
-    'Жиры: около 1 г на килограмм. Растительное масло, орехи, жирная рыба.',
-    'Yağ: kilogram başına yaklaşık 1 g. Bitkisel yağ, kuruyemiş, yağlı balık.',
-    'Май: ар бир килограммга 1 г жакын. Өсүмдүк майы, жаңгак, майлуу балык.',
-  ],
-  'Carbohydrates: all the other calories. Buckwheat, rice, oats, pasta, potatoes, bread, fruit.': [
-    'Углеводы: все остальные калории. Гречка, рис, овсянка, макароны, картофель, хлеб, фрукты.',
-    'Karbonhidrat: geri kalan tüm kaloriler. Karabuğday, pirinç, yulaf, makarna, patates, ekmek, meyve.',
-    'Углеводдор: калган бардык калориялар. Гречка, күрүч, сулу, макарон, картошка, нан, мөмө-жемиш.',
-  ],
-  'A sample day: about 2650 kcal and 120 g of protein': [
-    'Пример дня: около 2650 ккал и 120 г белка',
-    'Örnek bir gün: yaklaşık 2650 kcal ve 120 g protein',
-    'Бир күндүн үлгүсү: 2650 ккал жана 120 г белокко жакын',
-  ],
-  'Breakfast: 80 g of oats in 300 ml of milk, 2 eggs, a banana, bread and butter.': [
-    'Завтрак: 80 г овсянки на 300 мл молока, 2 яйца, банан, хлеб с маслом.',
-    'Kahvaltı: 300 ml sütte 80 g yulaf, 2 yumurta, bir muz, tereyağlı ekmek.',
-    'Эртең мененки тамак: 300 мл сүткө 80 г сулу, 2 жумуртка, банан, май сүйкөлгөн нан.',
-  ],
-  'Lunch: 100 g of buckwheat (dry weight), 120 g of chicken, vegetables with a spoonful of oil.': [
-    'Обед: 100 г гречки (сухой вес), 120 г курицы, овощи с ложкой масла.',
-    'Öğle: 100 g karabuğday (kuru ağırlık), 120 g tavuk, bir kaşık yağlı sebze.',
-    'Түшкү тамак: 100 г гречка (кургак салмагы), 120 г тоок эти, бир кашык май кошулган жашылча.',
-  ],
-  'Dinner: 100 g of pasta (dry weight), 120 g of fish, a salad.': [
-    'Ужин: 100 г макарон (сухой вес), 120 г рыбы, салат.',
-    'Akşam: 100 g makarna (kuru ağırlık), 120 g balık, salata.',
-    'Кечки тамак: 100 г макарон (кургак салмагы), 120 г балык, салат.',
-  ],
-  'Snacks: 300 ml of kefir, 40 g of nuts, a handful of dried fruit.': [
-    'Перекусы: 300 мл кефира, 40 г орехов, горсть сухофруктов.',
-    'Ara öğün: 300 ml kefir, 40 g kuruyemiş, bir avuç kuru meyve.',
-    'Жеңил тамак: 300 мл кефир, 40 г жаңгак, бир ууч кургатылган жемиш.',
-  ],
-  'How to change your diet': [
-    'Как изменить рацион',
-    'Beslenmeni nasıl değiştirirsin',
-    'Тамактанууну кантип өзгөртүү керек',
-  ],
-  'Write down everything you eat for three days: you will see how much you really get.': [
-    'Три дня записывайте всё, что едите: увидите, сколько получаете на самом деле.',
-    'Üç gün boyunca yediğin her şeyi yaz: gerçekte ne kadar aldığını görürsün.',
-    'Үч күн жегениңиздин баарын жазыңыз: чындыгында канча алып жатканыңызды көрөсүз.',
-  ],
-  'Eat 3–4 times a day and put protein into every meal.': [
-    'Ешьте 3–4 раза в день и добавляйте белок в каждый приём пищи.',
-    'Günde 3–4 kez ye ve her öğüne protein ekle.',
-    'Күнүнө 3–4 жолу тамактанып, ар бир тамакка белок кошуңуз.',
-  ],
-  'Replace sweets, fast food, sugary drinks and alcohol with ordinary food.': [
-    'Замените сладости, фастфуд, сладкие напитки и алкоголь обычной едой.',
-    'Tatlı, fast food, şekerli içecek ve alkolün yerine normal yemek koy.',
-    'Таттуу, фастфуд, таттуу суусундук жана алкоголдун ордуна кадимки тамак жеңиз.',
-  ],
-  'Weigh yourself once a week in the morning. Gaining 0.25–0.5 kg a week is good. No change in two weeks: add 200 kcal.':
-    [
-      'Взвешивайтесь раз в неделю утром. Хорошо, если прибавляется 0,25–0,5 кг в неделю. Вес стоит две недели — добавьте 200 ккал.',
-      'Haftada bir sabah tartıl. Haftada 0,25–0,5 kg artış iyidir. Kilon iki hafta değişmezse 200 kcal ekle.',
-      'Жумасына бир жолу эртең менен таразага туруңуз. Жумасына 0,25–0,5 кг кошулса жакшы. Салмак эки жума өзгөрбөсө, 200 ккал кошуңуз.',
-    ],
   'These are rough figures for healthy adults. If you have diabetes, kidney disease or another chronic illness, talk to a doctor before you change your diet.':
     [
       'Это примерные цифры для здоровых взрослых. Если у вас диабет, болезнь почек или другая хроническая болезнь, посоветуйтесь с врачом до смены рациона.',
@@ -182,6 +111,44 @@ export const GUIDE_MESSAGES = {
       'Bu genel bilgidir, hukuki veya mali danışmanlık değildir. Vergi, izin ve sözleşmeler için ülkendeki bir avukata veya muhasebeciye danış.',
       'Бул жалпы маалымат, юридикалык же каржылык кеңеш эмес. Салык, уруксат жана келишимдер боюнча өлкөңүздөгү юристке же бухгалтерге кайрылыңыз.',
     ],
+  'Products for a day: about 2650 kcal and 120 g of protein': [
+    'Продукты на день: около 2650 ккал и 120 г белка',
+    'Bir günlük ürünler: yaklaşık 2650 kcal ve 120 g protein',
+    'Бир күндүк азыктар: 2650 ккал жана 120 г белокко жакын',
+  ],
+  '{n} of {total} eaten. Tomorrow the list starts over.': [
+    'Съедено {n} из {total}. Завтра список начнётся заново.',
+    '{total} üründen {n} tanesi yendi. Liste yarın baştan başlar.',
+    '{total} азыктын {n} желди. Эртең тизме кайра башталат.',
+  ],
+  'Your measurements': ['Ваши показатели', 'Ölçülerin', 'Көрсөткүчтөрүңүз'],
+  'Once your body mass index is above 20, the first quest completes itself.': [
+    'Как только индекс массы тела станет больше 20, первый квест выполнится сам.',
+    'Vücut kitle indeksin 20’nin üzerine çıkınca ilk görev kendiliğinden tamamlanır.',
+    'Дене массасынын индекси 20дан ашканда, биринчи квест өзү аткарылат.',
+  ],
+  'Body mass index': ['Индекс массы тела', 'Vücut kitle indeksi', 'Дене массасынын индекси'],
+  'Current weight, kg': ['Текущий вес, кг', 'Şu anki kilo, kg', 'Азыркы салмак, кг'],
+  'From 10 to 80': ['От 10 до 80', '10 ile 80 arası', '10дон 80ге чейин'],
+  'From 20 to 400': ['От 20 до 400', '20 ile 400 arası', '20дан 400гө чейин'],
+  'Oats, 80 g': ['Овсянка, 80 г', 'Yulaf, 80 g', 'Сулу, 80 г'],
+  'Milk, 300 ml': ['Молоко, 300 мл', 'Süt, 300 ml', 'Сүт, 300 мл'],
+  'Eggs, 2': ['Яйца, 2 шт.', 'Yumurta, 2 adet', 'Жумуртка, 2 даана'],
+  'Banana, 1': ['Банан, 1 шт.', 'Muz, 1 adet', 'Банан, 1 даана'],
+  'Bread and butter, 1 slice': ['Хлеб с маслом, 1 ломтик', 'Tereyağlı ekmek, 1 dilim', 'Май сүйкөлгөн нан, 1 тилим'],
+  'Buckwheat, 100 g dry': ['Гречка, 100 г в сухом виде', 'Karabuğday, 100 g kuru', 'Гречка, 100 г кургак'],
+  'Chicken, 120 g': ['Курица, 120 г', 'Tavuk, 120 g', 'Тоок эти, 120 г'],
+  'Pasta, 100 g dry': ['Макароны, 100 г в сухом виде', 'Makarna, 100 g kuru', 'Макарон, 100 г кургак'],
+  'Fish, 120 g': ['Рыба, 120 г', 'Balık, 120 g', 'Балык, 120 г'],
+  'Vegetables and salad': ['Овощи и салат', 'Sebze ve salata', 'Жашылча жана салат'],
+  'Vegetable oil, 1 tablespoon': [
+    'Растительное масло, 1 ст. ложка',
+    'Bitkisel yağ, 1 yemek kaşığı',
+    'Өсүмдүк майы, 1 аш кашык',
+  ],
+  'Kefir, 300 ml': ['Кефир, 300 мл', 'Kefir, 300 ml', 'Кефир, 300 мл'],
+  'Nuts, 40 g': ['Орехи, 40 г', 'Kuruyemiş, 40 g', 'Жаңгак, 40 г'],
+  'Dried fruit, a handful': ['Сухофрукты, горсть', 'Kuru meyve, bir avuç', 'Кургатылган жемиш, бир ууч'],
 } as const satisfies Record<string, readonly [ru: string, tr: string, ky: string]>;
 
 export type GuideMessage = keyof typeof GUIDE_MESSAGES;

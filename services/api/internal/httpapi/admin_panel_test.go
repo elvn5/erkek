@@ -135,47 +135,50 @@ func TestAdminProgress(t *testing.T) {
 
 	var quests []store.UserQuest
 	h.call("GET", base, tok, nil, http.StatusOK, &quests)
-	if len(quests) != 3 || quests[0].Started || quests[0].Target != 14 {
+	if len(quests) != 3 || quests[0].Started || quests[0].Target != 1 {
 		t.Fatalf("fresh: %+v", quests)
 	}
-	one := base + "/" + quests[0].QuestID
+	// The first two are done, so the third one, done by hand, is current.
+	h.call("PUT", base+"/"+quests[0].QuestID, tok, map[string]int{"progress": 1}, http.StatusOK, nil)
+	h.call("PUT", base+"/"+quests[1].QuestID, tok, map[string]int{"progress": 12}, http.StatusOK, nil)
+	one := base + "/" + quests[2].QuestID
 	h.call("DELETE", one, tok, nil, http.StatusNotFound, nil)
-	for _, bad := range []any{map[string]any{}, map[string]any{"progress": -1}, map[string]any{"progress": 15}, map[string]any{"progress": "x"}} {
+	for _, bad := range []any{map[string]any{}, map[string]any{"progress": -1}, map[string]any{"progress": 11}, map[string]any{"progress": "x"}} {
 		h.call("PUT", one, tok, bad, http.StatusBadRequest, nil)
 	}
 	h.call("PUT", one, tok, map[string]int{"progress": 0}, http.StatusOK, &quests)
-	if !quests[0].Started || quests[0].Progress != 0 || quests[0].StartedAt == nil {
+	if !quests[2].Started || quests[2].Progress != 0 || quests[2].StartedAt == nil {
 		t.Fatalf("created: %+v", quests)
 	}
 
 	// The user's own path sees the change, and reaching the target finishes the quest.
-	h.call("PUT", one, tok, map[string]int{"progress": 13}, http.StatusOK, nil)
+	h.call("PUT", one, tok, map[string]int{"progress": 9}, http.StatusOK, nil)
 	var path store.QuestPath
 	h.call("GET", "/api/v1/me/quests", u.AccessToken, nil, http.StatusOK, &path)
-	if path.Current == nil || path.Current.Progress != 13 {
+	if path.Current == nil || path.Current.Progress != 9 {
 		t.Fatalf("path: %+v", path)
 	}
-	h.call("PUT", one, tok, map[string]int{"progress": 14}, http.StatusOK, &quests)
-	if quests[0].CompletedAt == nil {
+	h.call("PUT", one, tok, map[string]int{"progress": 10}, http.StatusOK, &quests)
+	if quests[2].CompletedAt == nil {
 		t.Fatalf("completed: %+v", quests)
 	}
-	first := *quests[0].CompletedAt
-	h.call("PUT", one, tok, map[string]int{"progress": 14}, http.StatusOK, &quests)
-	if !quests[0].CompletedAt.Equal(first) {
+	first := *quests[2].CompletedAt
+	h.call("PUT", one, tok, map[string]int{"progress": 10}, http.StatusOK, &quests)
+	if !quests[2].CompletedAt.Equal(first) {
 		t.Fatal("the first completion time must be kept")
 	}
 	var dash store.Dashboard
 	h.call("GET", "/api/v1/admin/dashboard", tok, nil, http.StatusOK, &dash)
-	if dash.Totals.QuestsCompleted != 1 || dash.Quests[0].Started != 1 || dash.Quests[0].Completed != 1 {
+	if dash.Totals.QuestsCompleted != 3 || dash.Quests[2].Started != 1 || dash.Quests[2].Completed != 1 {
 		t.Fatalf("dashboard quests: %+v", dash)
 	}
 	h.call("PUT", one, tok, map[string]int{"progress": 3}, http.StatusOK, &quests)
-	if quests[0].CompletedAt != nil {
+	if quests[2].CompletedAt != nil {
 		t.Fatalf("reopened: %+v", quests)
 	}
 	h.call("DELETE", one, tok, nil, http.StatusNoContent, nil)
 	h.call("GET", base, tok, nil, http.StatusOK, &quests)
-	if quests[0].Started {
+	if quests[2].Started {
 		t.Fatalf("deleted: %+v", quests)
 	}
 

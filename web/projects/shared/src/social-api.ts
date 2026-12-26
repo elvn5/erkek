@@ -10,6 +10,7 @@ import {
   Level,
   PostDetail,
   Profile,
+  Measurement,
   QuestPath,
   Trend,
   UpdateMeRequest,
@@ -117,6 +118,18 @@ export class SocialApi {
   /** Counts one more action on the current quest. */
   advanceQuest(): Observable<QuestPath> {
     return this.http.post<QuestPath>(`${this.base}/me/quests/progress`, null);
+  }
+
+  /** The latest body mass index and weight the user entered. */
+  measurement(): Observable<{ measurement: Measurement | null }> {
+    return this.http.get<{ measurement: Measurement | null }>(`${this.base}/me/measurements`);
+  }
+  /** Records them; the current quest completes if it waits for such an index. */
+  addMeasurement(bmi: number, weight: number): Observable<{ measurement: Measurement; quests: QuestPath }> {
+    return this.http.post<{ measurement: Measurement; quests: QuestPath }>(`${this.base}/me/measurements`, {
+      bmi,
+      weight,
+    });
   }
 
   // ---- level ----

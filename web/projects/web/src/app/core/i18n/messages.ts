@@ -363,6 +363,7 @@ export const MESSAGES = {
   Level: ['Уровень', 'Seviye', 'Деңгээл'],
   'Until level {n}': ['До уровня {n}', 'Seviye {n} için', '{n}-деңгээлге чейин'],
   'Open the section': ['Открыть раздел', 'Bölümü aç', 'Бөлүмдү ачуу'],
+  'Enter your index and weight': ['Ввести индекс и вес', 'İndeksini ve kilonu gir', 'Индексти жана салмакты киргизүү'],
   'Go train': ['К тренировкам', 'Antrenmana git', 'Машыгууга өтүү'],
   'training counts this quest': [
     'Этот квест засчитывают тренировки в «Прокачке»',

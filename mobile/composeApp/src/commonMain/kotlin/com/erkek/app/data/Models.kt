@@ -186,7 +186,19 @@ data class CurrentQuest(
     val section: String? = null,
     /** Counted by the sets of the body training, one a day, and not by hand. */
     val training: Boolean = false,
+    /** Done as soon as the measured body mass index is above this, and not by hand. */
+    val bmiAbove: Double? = null,
 )
+
+/** The body mass index and the weight in kilograms, as the user entered them. */
+@Serializable
+data class Measurement(val bmi: Double, val weight: Double)
+
+@Serializable
+data class LatestMeasurement(val measurement: Measurement? = null)
+
+@Serializable
+data class MeasurementSaved(val measurement: Measurement, val quests: QuestPath)
 
 /** The level starts at 1; every finished quest, and every …PerLevel of each exercise add one. */
 @Serializable

@@ -1,15 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { QuestPath, SocialApi } from '@erkek/shared';
-import { TPipe } from '../core/i18n/i18n';
+import { MessageService } from 'primeng/api';
+import { TPipe, t } from '../core/i18n/i18n';
 import { BmiCard } from '../ui/bmi-card';
+import { BmiForm } from '../ui/bmi-form';
 import { PageHeader } from '../ui/page-header';
+import { ProductChecklist } from '../ui/product-checklist';
 import { GUIDES, GuideId } from './guides';
 
 /** A section to read, "Nutrition" or "Business", with the quest it belongs to while that is the current one. */
 @Component({
   selector: 'app-guide',
-  imports: [BmiCard, PageHeader, RouterLink, TPipe],
+  imports: [BmiCard, BmiForm, PageHeader, ProductChecklist, RouterLink, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header [title]="guide.title | t" [subtitle]="guide.subtitle | t" />
@@ -55,7 +58,13 @@ import { GUIDES, GuideId } from './guides';
           }
         </section>
       }
+      @if (guide.products; as products) {
+        <app-product-checklist class="card" [title]="products.title" [products]="products.items" />
+      }
       <p class="muted note">{{ guide.note | t }}</p>
+      @if (guide.bmi) {
+        <app-bmi-form class="card" [waited]="!!quest()?.bmiAbove" (saved)="measured($event)" />
+      }
     </div>
   `,
   styles: `
@@ -120,6 +129,7 @@ export class GuidePage {
   private readonly id: GuideId = inject(ActivatedRoute).snapshot.data['guide'];
   protected readonly guide = GUIDES[this.id];
   private readonly path = signal<QuestPath | null>(null);
+  private readonly toast = inject(MessageService);
   protected readonly quest = computed(() => {
     const current = this.path()?.current;
     return current?.section === this.id ? current : null;
@@ -130,5 +140,17 @@ export class GuidePage {
     inject(SocialApi)
       .quests()
       .subscribe({ next: (p) => this.path.set(p), error: () => undefined });
+  }
+
+  protected measured(path: QuestPath): void {
+    // Only a quest that was shown here can have been finished here.
+    const finished = !!this.quest() && path.completed.length > (this.path()?.completed.length ?? 0);
+    this.path.set(path);
+    this.toast.add({
+      severity: 'success',
+      summary: finished ? t('Quest complete!') : t('Saved'),
+      detail: finished && path.current ? t('A new quest is open.') : undefined,
+      life: 4000,
+    });
   }
 }

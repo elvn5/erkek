@@ -44,7 +44,11 @@ import { QuestMap } from '../ui/quest-map';
               </div>
               <span class="quest-count">{{ q.progress }} / {{ q.target }}</span>
             </div>
-            @if (q.training) {
+            @if (q.bmiAbove) {
+              <a class="pill-btn pill-inverse quest-step" routerLink="/nutrition">{{
+                'Enter your index and weight' | t
+              }}</a>
+            } @else if (q.training) {
               <a class="pill-btn pill-inverse quest-step" routerLink="/level-up">{{ 'Go train' | t }}</a>
             } @else {
               @if (q.section === 'nutrition' || q.section === 'business') {

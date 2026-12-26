@@ -327,6 +327,17 @@ class ApiClient(
     /** Counts one more action on the current quest; at its target the next quest opens. */
     suspend fun advanceQuest(): QuestPath = authorized { http.post("me/quests/progress") { bearerAuth(it) } }.bodyOrThrow()
 
+    /** The latest measurement; null when there is none yet. */
+    suspend fun measurement(): Measurement? = authGet<LatestMeasurement>("me/measurements").measurement
+
+    /** Records a measurement; the current quest completes if it waits for such a body mass index. */
+    suspend fun addMeasurement(measurement: Measurement): MeasurementSaved = authorized {
+        http.post("me/measurements") {
+            bearerAuth(it)
+            setBody(measurement)
+        }
+    }.bodyOrThrow()
+
     // ---- level ----
 
     suspend fun level(): Level = authGet("me/level")
