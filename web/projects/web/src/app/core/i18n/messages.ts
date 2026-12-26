@@ -1,3 +1,4 @@
+import type { BusinessMessage } from './business-messages';
 import type { ExerciseMessage } from './exercise-messages';
 import type { GuideMessage } from './guide-messages';
 
@@ -692,4 +693,4 @@ export const MESSAGES = {
   'internal error': ['Внутренняя ошибка сервера', 'Sunucu hatası', 'Сервердин ички катасы'],
 } as const satisfies Record<string, readonly [ru: string, tr: string, ky: string]>;
 
-export type Message = keyof typeof MESSAGES | ExerciseMessage | GuideMessage;
+export type Message = keyof typeof MESSAGES | BusinessMessage | ExerciseMessage | GuideMessage;

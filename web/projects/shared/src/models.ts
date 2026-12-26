@@ -36,6 +36,9 @@ export type QuestPath = Schemas['QuestPath'];
 export type CompletedQuest = Schemas['CompletedQuest'];
 export type Level = Schemas['Level'];
 export type Measurement = Schemas['Measurement'];
+export type Business = Schemas['Business'];
+export type Niche = Schemas['Niche'];
+export type NicheRecord = Schemas['NicheRecord'];
 export type CurrentQuest = Schemas['CurrentQuest'];
 
 export type { components, paths } from './api.gen';

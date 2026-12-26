@@ -396,6 +396,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/business": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The niches the user calculated and what they recorded in them */
+        get: operations["getBusiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/business/niches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Create the niche under an id made by the client, or replace it */
+        put: operations["putNiche"];
+        post?: never;
+        /** Delete the niche with its records */
+        delete: operations["deleteNiche"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/business/niches/{id}/records/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Write down a day of the niche, over what was there for that day */
+        put: operations["putNicheRecord"];
+        post?: never;
+        /** Delete the record of a day */
+        delete: operations["deleteNicheRecord"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/level": {
         parameters: {
             query?: never;
@@ -1405,6 +1463,50 @@ export interface components {
             /** @description Kilograms, kept to one decimal */
             weight: number;
         };
+        /** @description A business idea with the plan of an average month; money is in the user's own currency, kept to two decimals */
+        NicheInput: {
+            name: string;
+            /** @description What one sale brings */
+            price: number;
+            /** @description What one sale costs */
+            unitCost: number;
+            /** @description Advertising for one sale */
+            customerCost: number;
+            /** @description Sales a month */
+            sales: number;
+            /** @description Expenses of a month that do not depend on the sales */
+            fixedCosts: number;
+            /** @description What it takes to start */
+            startup: number;
+            /** @description What the user has put on the niche; 0 while it is only a calculation */
+            stake: number;
+        };
+        Niche: components["schemas"]["NicheInput"] & {
+            /** Format: uuid */
+            id: string;
+        };
+        /** @description What happened in a niche on a day */
+        NicheRecordInput: {
+            revenue: number;
+            /** @description Without the advertising */
+            expenses: number;
+            /** @description Advertising */
+            ads: number;
+            /** @description People who asked */
+            leads: number;
+            /** @description Sales made */
+            sales: number;
+        };
+        NicheRecord: components["schemas"]["NicheRecordInput"] & {
+            /** Format: uuid */
+            nicheId: string;
+            /** Format: date */
+            day: string;
+        };
+        Business: {
+            niches: components["schemas"]["Niche"][];
+            records: components["schemas"]["NicheRecord"][];
+        };
         CurrentQuest: {
             position: number;
             title: string;
@@ -2406,6 +2508,131 @@ export interface operations {
             };
             400: components["responses"]["Error"];
             401: components["responses"]["Error"];
+        };
+    };
+    getBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Niches, the oldest first, and records by day */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Business"];
+                };
+            };
+            401: components["responses"]["Error"];
+        };
+    };
+    putNiche: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NicheInput"];
+            };
+        };
+        responses: {
+            /** @description The niche as it was stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Niche"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    deleteNiche: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    putNicheRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NicheRecordInput"];
+            };
+        };
+        responses: {
+            /** @description The record as it was stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NicheRecord"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    deleteNicheRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
         };
     };
     getLevel: {

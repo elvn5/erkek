@@ -338,6 +338,38 @@ class ApiClient(
         }
     }.bodyOrThrow()
 
+    // ---- business ----
+
+    /** The niches the user calculated, the oldest first, and what they recorded in them, by day. */
+    suspend fun business(): Business = authGet("me/business")
+
+    /** Creates the niche under the id it brings, or replaces it. */
+    suspend fun putNiche(niche: Niche): Niche = authorized {
+        http.put("me/business/niches/${niche.id.encodeURLPathPart()}") {
+            bearerAuth(it)
+            setBody(niche)
+        }
+    }.bodyOrThrow()
+
+    /** Its records go with it. */
+    suspend fun deleteNiche(id: String) {
+        authorized { http.delete("me/business/niches/${id.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
+    }
+
+    /** Writes down a day, over what was there for that day. */
+    suspend fun putNicheRecord(record: NicheRecord): NicheRecord = authorized {
+        http.put("me/business/niches/${record.nicheId.encodeURLPathPart()}/records/${record.day}") {
+            bearerAuth(it)
+            setBody(record)
+        }
+    }.bodyOrThrow()
+
+    suspend fun deleteNicheRecord(record: NicheRecord) {
+        authorized {
+            http.delete("me/business/niches/${record.nicheId.encodeURLPathPart()}/records/${record.day}") { bearerAuth(it) }
+        }.ensureSuccess()
+    }
+
     // ---- level ----
 
     suspend fun level(): Level = authGet("me/level")

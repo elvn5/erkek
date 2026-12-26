@@ -202,6 +202,25 @@ class ApiClientTest {
     }
 
     @Test
+    fun aNicheAndItsDaysArePutUnderTheirIds() = runTest {
+        val seen = mutableListOf<String>()
+        val niche = Niche("n1", "Coffee", 200.0, 80.0, 20.0, 900, 60000.0, 300000.0, 5.5)
+        val record = NicheRecord("n1", "2026-12-05", 100.0, 20.0, 5.0, 4, 1)
+        val engine = MockEngine { req ->
+            seen += "${req.method.value} ${req.url.encodedPath}"
+            if (req.method == HttpMethod.Delete) respond("", HttpStatusCode.NoContent)
+            else respond(req.body.toByteArray().decodeToString(), HttpStatusCode.OK, jsonHeaders)
+        }
+        val api = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine)
+        assertEquals(niche, api.putNiche(niche))
+        assertEquals(record, api.putNicheRecord(record))
+        api.deleteNicheRecord(record)
+        api.deleteNiche("n1")
+        val path = "/api/v1/me/business/niches/n1"
+        assertEquals(listOf("PUT $path", "PUT $path/records/2026-12-05", "DELETE $path/records/2026-12-05", "DELETE $path"), seen)
+    }
+
+    @Test
     fun aSetIsPutUnderItsExerciseAndId() = runTest {
         val engine = MockEngine { req ->
             assertEquals("https://api.test/api/v1/me/squats/set-1", req.url.toString())

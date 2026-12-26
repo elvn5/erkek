@@ -62,6 +62,8 @@ import com.erkek.app.ui.isDark
 import com.erkek.app.ui.training.BodyTrainingScreen
 import com.erkek.app.ui.training.BodyTrainingViewModel
 import com.erkek.app.ui.training.Training
+import com.erkek.app.ui.business.BusinessScreen
+import com.erkek.app.ui.business.BusinessViewModel
 import com.erkek.app.ui.quests.Guide
 import com.erkek.app.ui.quests.GuideScreen
 import com.erkek.app.ui.quests.GuideViewModel
@@ -104,6 +106,7 @@ import org.jetbrains.compose.resources.stringResource
 @Serializable private data object NotificationsRoute
 @Serializable private data object QuestsRoute
 @Serializable private data object LevelRoute
+@Serializable private data object BusinessRoute
 @Serializable private data class GuideRoute(val guide: String)
 @Serializable private data class BodyTrainingRoute(val training: String)
 @Serializable private data object MyProfileRoute
@@ -199,6 +202,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
             override fun bodyTraining(training: Training) = nav.navigate(BodyTrainingRoute(training.name)) { launchSingleTop = true }
             override fun quests() = nav.navigate(QuestsRoute) { launchSingleTop = true }
             override fun guide(guide: Guide) = nav.navigate(GuideRoute(guide.name)) { launchSingleTop = true }
+            override fun business() = nav.navigate(BusinessRoute) { launchSingleTop = true }
             override fun back() {
                 nav.popBackStack()
             }
@@ -232,6 +236,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                     )
                 }
                 composable<LevelRoute> { LevelScreen(viewModel { LevelViewModel(container) }) }
+                composable<BusinessRoute> { BusinessScreen(viewModel { BusinessViewModel(container) }) }
                 composable<GuideRoute> { entry ->
                     val guide = Guide.valueOf(entry.toRoute<GuideRoute>().guide)
                     GuideScreen(guide, viewModel { GuideViewModel(container, guide) })

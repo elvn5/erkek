@@ -150,9 +150,8 @@ export const routes: Routes = [
       {
         path: 'business',
         canActivate: [authGuard],
-        loadComponent: () => import('./pages/guide').then((m) => m.GuidePage),
+        loadComponent: () => import('./pages/business').then((m) => m.BusinessPage),
         title: title('Business'),
-        data: { guide: 'business' },
       },
       {
         path: 'level-up',

@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.erkek.app.resources.Res
+import com.erkek.app.resources.business_title
 import com.erkek.app.resources.level_title
 import com.erkek.app.resources.menu_open
 import com.erkek.app.resources.settings_title
@@ -46,9 +47,9 @@ fun AccountMenu() {
                 onClick = { open = false; nav.level() },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(Guide.Business.title)) },
+                text = { Text(stringResource(Res.string.business_title)) },
                 leadingIcon = { Icon(SocialIcons.Briefcase, null) },
-                onClick = { open = false; nav.guide(Guide.Business) },
+                onClick = { open = false; nav.business() },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.settings_title)) },

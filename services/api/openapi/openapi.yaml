@@ -22,6 +22,7 @@ tags:
   - name: notifications
   - name: history
   - name: quests
+  - name: business
   - name: admin
   - name: internal
     description: Bot → API. Not exposed by Caddy. Requires `X-Service-Token`.
@@ -387,6 +388,77 @@ paths:
                   quests: { $ref: "#/components/schemas/QuestPath" }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
+  /api/v1/me/business:
+    get:
+      tags: [business]
+      operationId: getBusiness
+      summary: The niches the user calculated and what they recorded in them
+      responses:
+        "200":
+          description: Niches, the oldest first, and records by day
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Business" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/me/business/niches/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [business]
+      operationId: putNiche
+      summary: Create the niche under an id made by the client, or replace it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NicheInput" }
+      responses:
+        "200":
+          description: The niche as it was stored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Niche" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [business]
+      operationId: deleteNiche
+      summary: Delete the niche with its records
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/me/business/niches/{id}/records/{day}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: day, in: path, required: true, schema: { type: string, format: date } }
+    put:
+      tags: [business]
+      operationId: putNicheRecord
+      summary: Write down a day of the niche, over what was there for that day
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NicheRecordInput" }
+      responses:
+        "200":
+          description: The record as it was stored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NicheRecord" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [business]
+      operationId: deleteNicheRecord
+      summary: Delete the record of a day
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/v1/me/level:
     get:
       tags: [quests]
@@ -1669,6 +1741,54 @@ components:
       properties:
         bmi: { type: number, minimum: 10, maximum: 80, description: "Body mass index, kept to one decimal" }
         weight: { type: number, minimum: 20, maximum: 400, description: "Kilograms, kept to one decimal" }
+    NicheInput:
+      type: object
+      description: A business idea with the plan of an average month; money is in the user's own currency, kept to two decimals
+      required: [name, price, unitCost, customerCost, sales, fixedCosts, startup, stake]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        price: { type: number, minimum: 0, maximum: 1000000000, description: "What one sale brings" }
+        unitCost: { type: number, minimum: 0, maximum: 1000000000, description: "What one sale costs" }
+        customerCost: { type: number, minimum: 0, maximum: 1000000000, description: "Advertising for one sale" }
+        sales: { type: integer, minimum: 0, maximum: 1000000, description: "Sales a month" }
+        fixedCosts: { type: number, minimum: 0, maximum: 1000000000, description: "Expenses of a month that do not depend on the sales" }
+        startup: { type: number, minimum: 0, maximum: 1000000000, description: "What it takes to start" }
+        stake: { type: number, minimum: 0, maximum: 1000000000, description: "What the user has put on the niche; 0 while it is only a calculation" }
+    Niche:
+      allOf:
+        - $ref: "#/components/schemas/NicheInput"
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+    NicheRecordInput:
+      type: object
+      description: What happened in a niche on a day
+      required: [revenue, expenses, ads, leads, sales]
+      properties:
+        revenue: { type: number, minimum: 0, maximum: 1000000000 }
+        expenses: { type: number, minimum: 0, maximum: 1000000000, description: "Without the advertising" }
+        ads: { type: number, minimum: 0, maximum: 1000000000, description: "Advertising" }
+        leads: { type: integer, minimum: 0, maximum: 1000000, description: "People who asked" }
+        sales: { type: integer, minimum: 0, maximum: 1000000, description: "Sales made" }
+    NicheRecord:
+      allOf:
+        - $ref: "#/components/schemas/NicheRecordInput"
+        - type: object
+          required: [nicheId, day]
+          properties:
+            nicheId: { type: string, format: uuid }
+            day: { type: string, format: date }
+    Business:
+      type: object
+      required: [niches, records]
+      properties:
+        niches:
+          type: array
+          items: { $ref: "#/components/schemas/Niche" }
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/NicheRecord" }
     CurrentQuest:
       type: object
       required: [position, title, description, target, progress, startedAt, card, section, training, bmiAbove]

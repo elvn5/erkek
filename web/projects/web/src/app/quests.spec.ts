@@ -75,13 +75,13 @@ describe('the current quest', () => {
   });
 
   it('is shown in its own section only', async () => {
-    const quest = async (guide: string) => {
-      const current = { position: 1, title: 'Eat', target: 14, progress: 3, section: 'nutrition' };
+    const open = async (section: string) => {
+      const current = { position: 1, title: 'Eat', target: 14, progress: 3, section };
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
         providers: [
           provideRouter([]),
-          { provide: ActivatedRoute, useValue: { snapshot: { data: { guide } } } },
+          { provide: ActivatedRoute, useValue: { snapshot: { data: { guide: 'nutrition' } } } },
           MessageService,
           {
             provide: SocialApi,
@@ -93,14 +93,10 @@ describe('the current quest', () => {
       await fixture.whenStable();
       return fixture.nativeElement as HTMLElement;
     };
-    const nutrition = await quest('nutrition');
+    const nutrition = await open('nutrition');
     expect(nutrition.querySelector('.quest')?.textContent).toContain('3 / 14');
     expect(nutrition.querySelector('app-bmi-card')).toBeTruthy();
-    const business = await quest('business');
-    expect(business.querySelector('.quest')).toBeNull();
-    // The quest counts the steps, numbered through both lists.
-    expect(business.querySelectorAll('ol li').length).toBe(10);
-    expect(business.querySelectorAll('ol')[1].getAttribute('start')).toBe('6');
+    expect((await open('business')).querySelector('.quest')).toBeNull();
   });
 
   it('waits for the body mass index when that completes it', async () => {
