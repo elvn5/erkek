@@ -125,7 +125,11 @@ export class SocialApi {
     return this.http.get<Level>(`${this.base}/me/level`);
   }
   /** Records a set of an exercise, for the plank its seconds; the same `id` never counts twice. */
-  addSet(exercise: 'push-ups' | 'squats' | 'plank', id: string, count: number): Observable<Level> {
+  addSet(
+    exercise: 'push-ups' | 'squats' | 'plank' | 'pike-push-ups' | 'side-plank-raises',
+    id: string,
+    count: number,
+  ): Observable<Level> {
     return this.http.put<Level>(`${this.base}/me/${exercise}/${enc(id)}`, { count });
   }
 

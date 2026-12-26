@@ -41,7 +41,8 @@ class Exercise(
     /** The highest he or the line gets, and a little more. */
     val height: Float,
     val mat: Mat,
-    val line: StraightLine,
+    /** Null where no view would show it well. */
+    val line: StraightLine?,
     /** How far a centimetre of height throws the shadow on the mat: back and away from the viewer of the side view. */
     val shadowBack: Float,
     val shadowUp: Float,

@@ -147,9 +147,9 @@ private fun LevelContent(path: QuestPath, level: Level) {
                 Stat(stringResource(Res.string.level_actions_done), path.actions.toString(), Modifier.weight(1f))
             }
         }
-        item {
+        items(Training.entries.chunked(3)) { row ->
             Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Training.entries.forEach { Stat(stringResource(it.plural), it.amount(it.done(level)), Modifier.weight(1f)) }
+                row.forEach { Stat(stringResource(it.plural), it.amount(it.done(level)), Modifier.weight(1f)) }
             }
         }
         item {

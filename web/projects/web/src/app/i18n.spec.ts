@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ThemeService } from '@erkek/shared';
 import { counted, joined, relativeTime } from './core/format';
+import { EXERCISE_MESSAGES } from './core/i18n/exercise-messages';
 import { lang, plural, setLang, t, tryT } from './core/i18n/i18n';
 import { MESSAGES } from './core/i18n/messages';
 import { LevelPage } from './pages/level';
@@ -14,7 +15,7 @@ describe('languages', () => {
 
   it('keeps placeholders and plural forms in every translation', () => {
     const names = (s: string) => [...new Set(s.match(/\{\w+\}/g))].sort();
-    for (const [key, [ru, tr, ky]] of Object.entries(MESSAGES)) {
+    for (const [key, [ru, tr, ky]] of Object.entries({ ...MESSAGES, ...EXERCISE_MESSAGES })) {
       for (const text of [ru, tr, ky]) {
         expect(text.trim(), key).not.toBe('');
         for (const form of text.split('|')) expect(names(form), key).toEqual(names(key));
@@ -74,7 +75,7 @@ describe('languages', () => {
     const fixture = TestBed.createComponent(LevelPage);
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/v1/me/level').flush({
-      level: 6,
+      level: 7,
       questsCompleted: 1,
       pushUps: 237,
       pushUpsPerLevel: 100,
@@ -82,6 +83,10 @@ describe('languages', () => {
       squatsPerLevel: 100,
       plankSeconds: 380,
       plankSecondsPerLevel: 300,
+      pikePushUps: 60,
+      pikePushUpsPerLevel: 50,
+      sidePlankRaises: 30,
+      sidePlankRaisesPerLevel: 100,
     });
     http.expectOne('/api/v1/me/quests').flush({
       completed: [{ position: 1, title: 'First', target: 10, completedAt: '2026-12-01T00:00:00Z' }],
@@ -89,14 +94,24 @@ describe('languages', () => {
     });
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.level b')!.textContent).toBe('6');
-    expect([...el.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1', '13', '237', '140', '6:20']);
+    expect(el.querySelector('.level b')!.textContent).toBe('7');
+    expect([...el.querySelectorAll('dd')].map((d) => d.textContent)).toEqual([
+      '1',
+      '13',
+      '237',
+      '140',
+      '6:20',
+      '60',
+      '30',
+    ]);
     setLang('ru');
     await fixture.whenStable();
-    expect(el.textContent).toContain('До уровня 7');
+    expect(el.textContent).toContain('До уровня 8');
     expect(el.textContent).toContain('37 / 100');
     expect(el.textContent).toContain('40 / 100');
     expect(el.textContent).toContain('1:20 / 5:00');
+    expect(el.textContent).toContain('10 / 50');
+    expect(el.textContent).toContain('30 / 100');
     expect(el.textContent).toContain('Каждые 5 минут планки');
     expect(el.querySelector('a[href="/level-up/squats"]')).toBeTruthy();
   });

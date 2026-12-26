@@ -3,10 +3,13 @@ package com.erkek.app.ui
 import androidx.compose.ui.geometry.Rect
 import com.erkek.app.ui.training.Camera
 import com.erkek.app.ui.training.Orbit
+import com.erkek.app.ui.training.PikePushUp
 import com.erkek.app.ui.training.Plank
 import com.erkek.app.ui.training.PushUp
 import com.erkek.app.ui.training.Squat
 import com.erkek.app.ui.training.Shot
+import com.erkek.app.ui.training.SidePlankRaise
+import com.erkek.app.ui.training.Training
 import com.erkek.app.ui.training.Vec
 import com.erkek.app.ui.training.View
 import com.erkek.app.ui.training.corners
@@ -76,8 +79,38 @@ class ExercisesTest {
     }
 
     @Test
+    fun thePikePushUpKeepsTheLegsStraightTheHipsUpAndTheHandsInPlace() {
+        for (depth in listOf(0f, 0.5f, 1f)) {
+            val frames = PikePushUp.frames(depth)
+            val body = frames[1]
+            val (thigh, shin, upper, fore) = frames.drop(3)
+            val hips = body.o + body.x * 90f
+            assertEquals(1f, thigh.x dot shin.x, 0.001f)
+            assertEquals(0f, (shin.o + shin.x * 86f - hips.copy(z = 8.8f)).length, 0.05f)
+            assertTrue(hips.y > (body.o + body.x * 140f).y + 35)
+            assertEquals(0f, (upper.o + upper.x * 30f - fore.o).length, 0.05f)
+            assertEquals(0f, (fore.o + fore.x * 29f - Vec(106f, 5f, 24f)).length, 0.05f)
+        }
+    }
+
+    @Test
+    fun theSidePlankIsStraightAtTheTopOverTheElbowThatStays() {
+        val top = SidePlankRaise.frames(0f)
+        assertEquals(1f, top[1].x dot top[2].x, 0.001f)
+        for (depth in listOf(0f, 0.5f, 1f)) {
+            val frames = SidePlankRaise.frames(depth)
+            val (_, body, legs) = frames
+            val (upper, fore) = frames.drop(5)
+            assertEquals(0f, (body.o + body.x * 90f - legs.o - legs.x * 90f).length, 0.05f)
+            assertEquals(0f, (upper.o - (body.o + body.x * 140f - body.z * 18.5f)).length, 0.05f)
+            assertEquals(0f, (upper.o + upper.x * 30f - top[6].o).length, 0.05f)
+            assertEquals(0f, (fore.o - top[6].o).length, 0.01f)
+        }
+    }
+
+    @Test
     fun aModelStaysAsItIsAtTheDepthItWasBuiltFor() {
-        for (exercise in listOf(PushUp, Squat, Plank)) {
+        for (exercise in Training.entries.map { it.exercise }) {
             exercise.matrices(exercise.restDepth).forEachIndexed { i, v -> assertEquals(if (i % 12 % 5 == 0) 1f else 0f, v, 0.001f) }
         }
     }
@@ -101,7 +134,7 @@ class ExercisesTest {
     fun allOfTheSceneIsSeenFromAnywhereInItsPartOfTheScreen() {
         val areas = listOf(Rect(10f, 20f, 385f, 560f), Rect(0f, 0f, 1280f, 300f))
         val shots = View.entries.map { it.shot } + Orbit().shot + Shot(4f, 0.9f)
-        for (exercise in listOf(PushUp, Squat, Plank)) for (area in areas) for (shot in shots) {
+        for (exercise in Training.entries.map { it.exercise }) for (area in areas) for (shot in shots) {
             val camera = Camera(exercise, shot, area)
             val points = exercise.corners().map(camera::project)
             // Nothing sticks out, and it could not be larger.

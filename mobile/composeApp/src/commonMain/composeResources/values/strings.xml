@@ -308,4 +308,25 @@
     <string name="plank_how_long">How long did you hold it?</string>
     <string name="plank_less">5 seconds less</string>
     <string name="plank_more">5 seconds more</string>
+    <string name="pike_title">Pike push-up</string>
+    <string name="pike_plural">Pike push-ups</string>
+    <string name="cd_pike">Animation: how to do a pike push-up</string>
+    <string name="pike_per_level">Every %1$d pike push-ups raise your level</string>
+    <string name="pike_left">Pike push-ups left until level %1$d: %2$s</string>
+    <string name="pike_muscles">Working muscles: front deltoids, triceps and upper chest</string>
+    <string name="pike_step_corner">Stand on your hands and toes and push your hips up, so that your body makes a corner. Keep your legs straight.</string>
+    <string name="pike_step_hands">Place your hands slightly wider than your shoulders, fingers ahead.</string>
+    <string name="pike_step_down">Bend your elbows and lower your head towards the floor between your hands.</string>
+    <string name="pike_step_up">Push back up until your arms are straight. Your hips stay up all the time.</string>
+    <string name="side_plank_title">Side plank raise</string>
+    <string name="side_plank_plural">Side plank raises</string>
+    <string name="cd_side_plank">Animation: how to raise your hips in a side plank</string>
+    <string name="side_plank_per_level">Every %1$d side plank raises raise your level</string>
+    <string name="side_plank_left">Side plank raises left until level %1$d: %2$s</string>
+    <string name="side_plank_muscles">Working muscles: middle deltoid of the lower arm and the side of the core</string>
+    <string name="side_plank_step_lie">Lie on your side and stand on your forearm, the elbow right under your shoulder, one foot on the other.</string>
+    <string name="side_plank_step_up">Raise your hips until your body is one straight line.</string>
+    <string name="side_plank_step_down">Lower your hips almost to the floor. Push the floor away with your forearm: your shoulder must not sink.</string>
+    <string name="side_plank_step_sides">Do half of the repetitions on one side and half on the other.</string>
+    <string name="training_pace">Start a set and keep his pace: the repetitions count themselves.</string>
 </resources>

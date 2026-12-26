@@ -418,7 +418,7 @@ private fun ExerciseCanvas(vm: BodyTrainingViewModel, beside: Boolean, left: Dp,
             clip(scene) {
                 val camera = Camera(exercise, orbit.shot, inside(scene, sides = 12.dp, above = 8.dp, below = 28.dp))
                 val body = exercise.frames(depth)[1]
-                val line = { drawLine(exercise.line, body, camera, scheme.primary) }
+                val line = { exercise.line?.let { drawLine(it, body, camera, scheme.primary) } }
                 // Behind his back: he hides the line from the front, and it hides him from behind and above.
                 val lineFirst = (body.y dot camera.near) < 0
                 val surface = ground(camera)

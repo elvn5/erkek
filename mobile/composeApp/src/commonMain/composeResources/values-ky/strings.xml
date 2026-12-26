@@ -308,4 +308,25 @@
     <string name="plank_how_long">Канча убакыт кармадыңыз?</string>
     <string name="plank_less">5 секундга азайтуу</string>
     <string name="plank_more">5 секундга көбөйтүү</string>
+    <string name="pike_title">Бурч түрүндө түртүнүү</string>
+    <string name="pike_plural">Бурч түрүндө түртүнүү</string>
+    <string name="cd_pike">Анимация: бурч түрүндө кантип түртүнүү керек</string>
+    <string name="pike_per_level">Бурч түрүндөгү ар бир %1$d түртүнүү деңгээлиңизди көтөрөт</string>
+    <string name="pike_left">%1$d-деңгээлге чейин калган бурч түрүндөгү түртүнүү: %2$s</string>
+    <string name="pike_muscles">Иштеген булчуңдар: ийиндин алдыңкы бөлүгү, трицепс жана көкүрөктүн үстү</string>
+    <string name="pike_step_corner">Колуңузга жана буттун учуна туруп, жамбашыңызды өйдө көтөрүңүз: денеңиз бурч түзсүн. Бутуңуз түз болсун.</string>
+    <string name="pike_step_hands">Алаканыңызды ийинден бир аз кенен коюңуз, манжалар алдыга карасын.</string>
+    <string name="pike_step_down">Чыканагыңызды бүгүп, башыңызды алакандардын ортосунда жерге карай түшүрүңүз.</string>
+    <string name="pike_step_up">Колуңуз түзөлгөнчө өйдө түртүңүз. Жамбаш дайыма өйдө турсун.</string>
+    <string name="side_plank_title">Каптал планкада көтөрүлүү</string>
+    <string name="side_plank_plural">Каптал планкада көтөрүлүү</string>
+    <string name="cd_side_plank">Анимация: каптал планкада жамбашты кантип көтөрүү керек</string>
+    <string name="side_plank_per_level">Каптал планкадагы ар бир %1$d көтөрүлүү деңгээлиңизди көтөрөт</string>
+    <string name="side_plank_left">%1$d-деңгээлге чейин калган каптал планкадагы көтөрүлүү: %2$s</string>
+    <string name="side_plank_muscles">Иштеген булчуңдар: таянган колдун ийнинин ортоңку бөлүгү жана ичтин капталы</string>
+    <string name="side_plank_step_lie">Капталыңызга жатып, билегиңизге таяныңыз: чыканак ийиндин так астында, бут буттун үстүндө болсун.</string>
+    <string name="side_plank_step_up">Денеңиз түз сызык болгонго чейин жамбашыңызды көтөрүңүз.</string>
+    <string name="side_plank_step_down">Жамбашыңызды жерге жакын түшүрүңүз. Билегиңиз менен жерди түртүңүз: ийниңиз чөкпөсүн.</string>
+    <string name="side_plank_step_sides">Кайталоолордун жарымын бир капталда, жарымын экинчи капталда жасаңыз.</string>
+    <string name="training_pace">Көнүгүүнү баштап, анын ыргагын кармаңыз: кайталоолор өзү эсептелет.</string>
 </resources>

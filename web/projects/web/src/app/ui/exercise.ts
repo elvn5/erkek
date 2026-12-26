@@ -29,8 +29,8 @@ export interface Exercise {
   mat: { back: number; front: number; side: number };
   /** How far a centimetre of height throws the shadow on the mat: back and away from the viewer of the side view. */
   shadow: readonly [number, number];
-  /** The line that has to stay straight: along the body (bone 1) from `from` to `to`, `behind` its back. */
-  line: { from: number; to: number; behind: number };
+  /** The line that has to stay straight, where the view shows it well: along the body (bone 1) from `from` to `to`, `behind` its back. */
+  line?: { from: number; to: number; behind: number };
 }
 
 export const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

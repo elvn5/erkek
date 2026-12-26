@@ -96,6 +96,8 @@ func (s *Server) Router() *gin.Engine {
 	me.PUT("/push-ups/:id", s.addSet(store.PushUps))
 	me.PUT("/squats/:id", s.addSet(store.Squats))
 	me.PUT("/plank/:id", s.addSet(store.Plank))
+	me.PUT("/pike-push-ups/:id", s.addSet(store.PikePushUps))
+	me.PUT("/side-plank-raises/:id", s.addSet(store.SidePlankRaises))
 
 	// Article images: public so <img> tags load without a token; names are random.
 	v1.GET("/uploads/:name", s.serveUpload)

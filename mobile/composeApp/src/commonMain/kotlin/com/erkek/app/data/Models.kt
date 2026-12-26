@@ -182,7 +182,7 @@ data class CurrentQuest(
     val startedAt: String? = null,
 )
 
-/** The level starts at 1; every finished quest, every [pushUpsPerLevel] push-ups, [squatsPerLevel] squats and [plankSecondsPerLevel] seconds of the plank add one. */
+/** The level starts at 1; every finished quest, and every …PerLevel of each exercise add one. */
 @Serializable
 data class Level(
     val level: Int,
@@ -193,10 +193,16 @@ data class Level(
     val squatsPerLevel: Int = 100,
     val plankSeconds: Int = 0,
     val plankSecondsPerLevel: Int = 300,
+    val pikePushUps: Int = 0,
+    val pikePushUpsPerLevel: Int = 50,
+    val sidePlankRaises: Int = 0,
+    val sidePlankRaisesPerLevel: Int = 100,
 )
 
 /** The exercises whose sets the server keeps, with their [path]. */
-enum class TrainingSet(val path: String) { PushUps("push-ups"), Squats("squats"), Plank("plank") }
+enum class TrainingSet(val path: String) {
+    PushUps("push-ups"), Squats("squats"), Plank("plank"), PikePushUps("pike-push-ups"), SidePlankRaises("side-plank-raises")
+}
 
 // ---- requests ----
 

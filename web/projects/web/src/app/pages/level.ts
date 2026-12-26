@@ -178,6 +178,10 @@ import { EXERCISES, amount } from './exercises';
     .stats .exercise {
       grid-column: span 2;
     }
+    /* Five exercises: three in a row, then two. */
+    .stats .exercise:nth-last-child(-n + 2) {
+      grid-column: span 3;
+    }
     .section {
       margin: 28px 0 12px;
     }

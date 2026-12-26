@@ -119,7 +119,7 @@ export class ManRenderer {
 
     const things = new Program(gl, THING_VERTEX, THING_FRAGMENT);
     const mat = matShape(exercise.mat);
-    const line = lineShape(exercise.line);
+    const line = exercise.line ? lineShape(exercise.line) : [];
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...mat, ...line]), gl.STATIC_DRAW);
     things.attribute('position', 3, gl.FLOAT, false, 16, 0);
@@ -285,7 +285,7 @@ function matShape({ back, front, side }: Exercise['mat']): number[] {
 }
 
 /** The dashes of the line, as thin rods along the body. */
-function lineShape({ from, to, behind }: Exercise['line']): number[] {
+function lineShape({ from, to, behind }: NonNullable<Exercise['line']>): number[] {
   const DASH = 5;
   const SIDES = 6;
   const out: number[] = [];

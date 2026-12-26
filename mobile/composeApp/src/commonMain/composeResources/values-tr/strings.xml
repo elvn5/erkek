@@ -308,4 +308,25 @@
     <string name="plank_how_long">Ne kadar dayandın?</string>
     <string name="plank_less">5 saniye eksik</string>
     <string name="plank_more">5 saniye fazla</string>
+    <string name="pike_title">Pike şınav</string>
+    <string name="pike_plural">Pike şınav</string>
+    <string name="cd_pike">Animasyon: pike şınav nasıl yapılır</string>
+    <string name="pike_per_level">Her %1$d pike şınav seviyeni yükseltir</string>
+    <string name="pike_left">%1$d. seviyeye kalan pike şınav: %2$s</string>
+    <string name="pike_muscles">Çalışan kaslar: ön omuz, arka kol ve üst göğüs</string>
+    <string name="pike_step_corner">Ellerinin ve ayak parmaklarının üzerinde dur, kalçanı yukarı kaldır: vücudun bir köşe oluştursun. Bacakların düz olsun.</string>
+    <string name="pike_step_hands">Ellerini omuzlarından biraz daha geniş koy, parmakların öne baksın.</string>
+    <string name="pike_step_down">Dirseklerini bük ve başını ellerinin arasında yere doğru indir.</string>
+    <string name="pike_step_up">Kolların düzelene kadar kendini yukarı it. Kalçan hep yukarıda kalsın.</string>
+    <string name="side_plank_title">Yan plank kaldırışı</string>
+    <string name="side_plank_plural">Yan plank kaldırışı</string>
+    <string name="cd_side_plank">Animasyon: yan plankta kalça nasıl kaldırılır</string>
+    <string name="side_plank_per_level">Her %1$d yan plank kaldırışı seviyeni yükseltir</string>
+    <string name="side_plank_left">%1$d. seviyeye kalan yan plank kaldırışı: %2$s</string>
+    <string name="side_plank_muscles">Çalışan kaslar: destek kolunun orta omzu ve yan karın</string>
+    <string name="side_plank_step_lie">Yan yat ve ön koluna dayan: dirseğin tam omzunun altında, ayakların üst üste olsun.</string>
+    <string name="side_plank_step_up">Vücudun düz bir çizgi olana kadar kalçanı kaldır.</string>
+    <string name="side_plank_step_down">Kalçanı neredeyse yere kadar indir. Ön kolunla yeri it: omzun çökmesin.</string>
+    <string name="side_plank_step_sides">Tekrarların yarısını bir tarafta, yarısını diğer tarafta yap.</string>
+    <string name="training_pace">Sete başla ve onun temposuna uy: tekrarlar kendiliğinden sayılır.</string>
 </resources>

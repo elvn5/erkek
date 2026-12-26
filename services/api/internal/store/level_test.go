@@ -61,6 +61,14 @@ func TestLevel(t *testing.T) {
 		t.Fatalf("a plank of 3601 seconds: %v", err)
 	}
 
+	l, err = st.AddSet(ctx, store.PikePushUps, u.ID, first, 50)
+	check("50 pike push-ups", l, err, 11, 100)
+	l, err = st.AddSet(ctx, store.SidePlankRaises, u.ID, first, 199)
+	check("199 side plank raises", l, err, 12, 100)
+	if l.PikePushUpsPerLevel != store.PikePushUpsPerLevel || l.SidePlankRaisesPerLevel != store.SidePlankRaisesPerLevel {
+		t.Fatalf("deltoids: %+v", l)
+	}
+
 	// Sets are per user, even with the same id.
 	l, err = st.AddSet(ctx, store.PushUps, other.ID, first, 5)
 	check("other user", l, err, 1, 5)

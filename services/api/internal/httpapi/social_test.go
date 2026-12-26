@@ -341,4 +341,12 @@ func TestLevelEndpoints(t *testing.T) {
 	if l.Level != 5 || l.PlankSeconds != 300 {
 		t.Fatalf("after the plank: %+v", l)
 	}
+	h.call("PUT", "/api/v1/me/pike-push-ups/11111111-1111-4111-8111-111111111111", u.AccessToken, map[string]int{"count": 50}, http.StatusOK, &l)
+	if l.Level != 6 || l.PikePushUps != 50 || l.PushUps != 250 {
+		t.Fatalf("after the pike push-ups: %+v", l)
+	}
+	h.call("PUT", "/api/v1/me/side-plank-raises/11111111-1111-4111-8111-111111111111", u.AccessToken, map[string]int{"count": 100}, http.StatusOK, &l)
+	if l.Level != 7 || l.SidePlankRaises != 100 || l.PlankSeconds != 300 {
+		t.Fatalf("after the side plank raises: %+v", l)
+	}
 }

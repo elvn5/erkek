@@ -59,6 +59,30 @@ enum class Training(
         steps = listOf(Res.string.plank_step_arms, Res.string.plank_step_line, Res.string.plank_step_core, Res.string.plank_step_breathe),
         pace = Res.string.plank_pace,
         max = 3600, done = Level::plankSeconds, target = Level::plankSecondsPerLevel,
+    ),
+    PikePushUps(
+        PikePushUp, TrainingSet.PikePushUps,
+        title = Res.string.pike_title,
+        plural = Res.string.pike_plural,
+        animation = Res.string.cd_pike,
+        perLevel = Res.string.pike_per_level,
+        left = Res.string.pike_left,
+        muscles = Res.string.pike_muscles,
+        steps = listOf(Res.string.pike_step_corner, Res.string.pike_step_hands, Res.string.pike_step_down, Res.string.pike_step_up),
+        pace = Res.string.training_pace,
+        max = 1000, done = Level::pikePushUps, target = Level::pikePushUpsPerLevel,
+    ),
+    SidePlankRaises(
+        SidePlankRaise, TrainingSet.SidePlankRaises,
+        title = Res.string.side_plank_title,
+        plural = Res.string.side_plank_plural,
+        animation = Res.string.cd_side_plank,
+        perLevel = Res.string.side_plank_per_level,
+        left = Res.string.side_plank_left,
+        muscles = Res.string.side_plank_muscles,
+        steps = listOf(Res.string.side_plank_step_lie, Res.string.side_plank_step_up, Res.string.side_plank_step_down, Res.string.side_plank_step_sides),
+        pace = Res.string.training_pace,
+        max = 1000, done = Level::sidePlankRaises, target = Level::sidePlankRaisesPerLevel,
     );
 
     /** Repetitions done towards the next level. */

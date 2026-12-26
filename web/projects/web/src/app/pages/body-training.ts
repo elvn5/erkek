@@ -253,7 +253,13 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
     li {
       padding: 4px 0;
     }
-    /* A phone on its side: the controls stand next to the views. */
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 17px;
+        line-height: 1.15;
+      }
+    }
+    /* A phone on its side: the controls stand next to the scene. */
     @media (max-height: 520px) and (orientation: landscape) {
       app-exercise-canvas {
         --stage-top: 64px;

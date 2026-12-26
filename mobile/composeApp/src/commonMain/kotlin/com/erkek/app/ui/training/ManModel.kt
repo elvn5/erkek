@@ -121,7 +121,8 @@ class ManModel(private val exercise: Exercise, file: ByteArray) {
                 val y = h * tall - ty
                 val z = place[i * 3 + 2] - up * h - tz
                 val w = camera.distance - (x * nx + y * ny + z * nz)
-                away[i] = w
+                // The skin right under the cloth is about as far; the cloth has to win.
+                away[i] = if (part[i] == SHORTS || part[i] == BAND) w - CLOTH else w
                 points[(first + i) * 2] = camera.center.x + (x * rx + y * ry + z * rz) * camera.focal / w
                 points[(first + i) * 2 + 1] = camera.center.y - (x * ux + y * uy + z * uz) * camera.focal / w
             }
@@ -206,6 +207,7 @@ class ManModel(private val exercise: Exercise, file: ByteArray) {
     private companion object {
         /** Steps of about a millimetre over the depth of the scene. */
         const val SHELVES = 2600
+        const val CLOTH = 2.5f
     }
 }
 

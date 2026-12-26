@@ -1,12 +1,18 @@
 import { Level } from '@erkek/shared';
+import { EXERCISE_MESSAGES } from '../core/i18n/exercise-messages';
+import { addMessages } from '../core/i18n/i18n';
 import { Message } from '../core/i18n/messages';
 import { Exercise } from '../ui/exercise';
+import { PIKE_PUSH_UP } from '../ui/pike-push-up';
 import { PLANK } from '../ui/plank';
 import { PUSH_UP } from '../ui/push-up';
+import { SIDE_PLANK_RAISE } from '../ui/side-plank-raise';
 import { SQUAT } from '../ui/squat';
 
+addMessages(EXERCISE_MESSAGES);
+
 /** The exercises of the body training, named as in the API. */
-export type ExerciseId = 'push-ups' | 'squats' | 'plank';
+export type ExerciseId = 'push-ups' | 'squats' | 'plank' | 'pike-push-ups' | 'side-plank-raises';
 
 /** What the pages say about an exercise and where its repetitions are in the level. */
 export interface ExerciseInfo {
@@ -88,6 +94,46 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     max: 3600,
     done: (l) => l.plankSeconds,
     target: (l) => l.plankSecondsPerLevel,
+  },
+  'pike-push-ups': {
+    exercise: PIKE_PUSH_UP,
+    link: '/level-up/pike-push-ups',
+    name: 'Pike push-up',
+    plural: 'Pike push-ups',
+    animation: 'Animation: how to do a pike push-up',
+    perLevel: 'Every {n} pike push-ups raise your level',
+    left: 'Pike push-ups left until level {n}: {left}',
+    muscles: 'Working muscles: front deltoids, triceps and upper chest',
+    steps: [
+      'Stand on your hands and toes and push your hips up, so that your body makes a corner. Keep your legs straight.',
+      'Place your hands slightly wider than your shoulders, fingers ahead.',
+      'Bend your elbows and lower your head towards the floor between your hands.',
+      'Push back up until your arms are straight. Your hips stay up all the time.',
+    ],
+    pace: 'Start a set and keep his pace: the repetitions count themselves.',
+    max: 1000,
+    done: (l) => l.pikePushUps,
+    target: (l) => l.pikePushUpsPerLevel,
+  },
+  'side-plank-raises': {
+    exercise: SIDE_PLANK_RAISE,
+    link: '/level-up/side-plank-raises',
+    name: 'Side plank raise',
+    plural: 'Side plank raises',
+    animation: 'Animation: how to raise your hips in a side plank',
+    perLevel: 'Every {n} side plank raises raise your level',
+    left: 'Side plank raises left until level {n}: {left}',
+    muscles: 'Working muscles: middle deltoid of the lower arm and the side of the core',
+    steps: [
+      'Lie on your side and stand on your forearm, the elbow right under your shoulder, one foot on the other.',
+      'Raise your hips until your body is one straight line.',
+      'Lower your hips almost to the floor. Push the floor away with your forearm: your shoulder must not sink.',
+      'Do half of the repetitions on one side and half on the other.',
+    ],
+    pace: 'Start a set and keep his pace: the repetitions count themselves.',
+    max: 1000,
+    done: (l) => l.sidePlankRaises,
+    target: (l) => l.sidePlankRaisesPerLevel,
   },
 };
 

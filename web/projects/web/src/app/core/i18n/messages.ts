@@ -1,3 +1,5 @@
+import type { ExerciseMessage } from './exercise-messages';
+
 /**
  * The site's texts. The key is the English text; the values are its Russian, Turkish and Kyrgyz translations.
  *
@@ -323,45 +325,9 @@ export const MESSAGES = {
 
   // ---- body training ----
   'Body training': ['Тренировка тела', 'Vücut antrenmanı', 'Дене машыгуусу'],
-  'Every {n} push-ups raise your level': [
-    'Каждые {n} отжиманий повышают уровень',
-    'Her {n} şınav seviyeni yükseltir',
-    'Ар бир {n} жолу жерден түртүнүү деңгээлиңизди көтөрөт',
-  ],
-  'Push-up': ['Отжимание', 'Şınav', 'Жерден түртүнүү'],
   'Down: breathe in': ['Вниз — вдох', 'Aşağı: nefes al', 'Ылдый — дем алыңыз'],
   'Up: breathe out': ['Вверх — выдох', 'Yukarı: nefes ver', 'Өйдө — дем чыгарыңыз'],
-  'Animation: how to do a push-up': [
-    'Анимация: как делать отжимание',
-    'Animasyon: şınav nasıl çekilir',
-    'Анимация: жерден кантип түртүнүү керек',
-  ],
-  'Working muscles: chest, triceps, shoulders and core': [
-    'Работают грудь, трицепс, плечи и пресс',
-    'Çalışan kaslar: göğüs, arka kol, omuz ve karın',
-    'Иштеген булчуңдар: көкүрөк, трицепс, ийин жана ич',
-  ],
   'How to do it': ['Как выполнять', 'Nasıl yapılır', 'Кантип аткаруу керек'],
-  'Place your hands slightly wider than your shoulders.': [
-    'Поставьте ладони чуть шире плеч.',
-    'Ellerini omuzlarından biraz daha geniş yerleştir.',
-    'Алаканыңызды ийинден бир аз кененирээк коюңуз.',
-  ],
-  'Keep your body in one line from head to heels.': [
-    'Держите тело прямой линией от головы до пяток.',
-    'Vücudunu baştan topuğa düz bir çizgide tut.',
-    'Денеңизди баштан согончокко чейин түз кармаңыз.',
-  ],
-  'Lower yourself until your chest almost touches the floor, elbows at about 45° to the body.': [
-    'Опускайтесь, пока грудь почти не коснётся пола; локти — под углом около 45° к корпусу.',
-    'Göğsün neredeyse yere değene kadar in; dirsekler gövdeye yaklaşık 45° açıda olsun.',
-    'Көкүрөгүңүз жерге тийер-тийбес болгуча түшүңүз; чыканактар денеге болжол менен 45° бурчта болсун.',
-  ],
-  'Push back up until your arms are straight.': [
-    'Поднимитесь обратно, полностью выпрямив руки.',
-    'Kolların düzleşene kadar kendini yukarı it.',
-    'Колуңуз түзөлгөнчө кайра көтөрүлүңүз.',
-  ],
   'From the side': ['Сбоку', 'Yandan', 'Капталынан'],
   'From the front': ['Спереди', 'Önden', 'Алдынан'],
   'From above': ['Сверху', 'Üstten', 'Үстүнөн'],
@@ -372,12 +338,6 @@ export const MESSAGES = {
     'Bu tarayıcı 3D modeli gösteremiyor',
     'Бул браузер 3D моделди көрсөтө албайт',
   ],
-  'Push-ups': ['Отжиманий', 'Şınav', 'Жерден түртүнүү'],
-  'Push-ups left until level {n}: {left}': [
-    'Осталось отжиманий до уровня {n}: {left}',
-    '{n}. seviyeye kalan şınav: {left}',
-    '{n}-деңгээлге чейин калган жерден түртүнүү: {left}',
-  ],
   'Start a set': ['Начать подход', 'Sete başla', 'Көнүгүүнү баштоо'],
   Finish: ['Закончить', 'Bitir', 'Бүтүрүү'],
   'How many did you do?': ['Сколько получилось?', 'Kaç tane yaptın?', 'Канча жолу жасадыңыз?'],
@@ -386,104 +346,6 @@ export const MESSAGES = {
   'Don’t save': ['Не сохранять', 'Kaydetme', 'Сактабоо'],
   'Set saved': ['Подход сохранён', 'Set kaydedildi', 'Көнүгүү сакталды'],
   'You reached level {n}!': ['Новый уровень: {n}!', 'Yeni seviye: {n}!', 'Жаңы деңгээл: {n}!'],
-  'Start a set and keep his pace: the push-ups count themselves.': [
-    'Начните подход и отжимайтесь в его темпе: повторения посчитаются сами.',
-    'Sete başla ve onun temposuna uy: şınavlar kendiliğinden sayılır.',
-    'Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.',
-  ],
-  Squat: ['Приседание', 'Squat', 'Отуруп-туруу'],
-  Squats: ['Приседаний', 'Squat', 'Отуруп-туруу'],
-  'Every {n} squats raise your level': [
-    'Каждые {n} приседаний повышают уровень',
-    'Her {n} squat seviyeni yükseltir',
-    'Ар бир {n} жолу отуруп-туруу деңгээлиңизди көтөрөт',
-  ],
-  'Animation: how to do a squat': [
-    'Анимация: как делать приседание',
-    'Animasyon: squat nasıl yapılır',
-    'Анимация: кантип отуруп-туруу керек',
-  ],
-  'Working muscles: thighs and glutes': [
-    'Работают бёдра и ягодицы',
-    'Çalışan kaslar: uyluk ve kalça',
-    'Иштеген булчуңдар: сан жана жамбаш',
-  ],
-  'Stand with your feet shoulder-width apart, toes turned slightly out.': [
-    'Поставьте ноги на ширину плеч, носки чуть разверните наружу.',
-    'Ayaklarını omuz genişliğinde aç, parmak uçlarını hafifçe dışa çevir.',
-    'Бутуңузду ийин кеңдигинде коюп, таман учун бир аз сыртка буруңуз.',
-  ],
-  'Push your hips back and bend your knees in the direction of your toes. Keep your back straight.': [
-    'Отведите таз назад и сгибайте колени в сторону носков. Спину держите прямой.',
-    'Kalçanı geriye it ve dizlerini ayak uçlarının yönünde bük. Sırtını düz tut.',
-    'Жамбашыңызды артка алып, тизеңизди таман учтары караган тарапка бүгүңүз. Белиңизди түз кармаңыз.',
-  ],
-  'Go down until your thighs are level with the floor. Your heels stay on the floor.': [
-    'Опускайтесь, пока бёдра не станут параллельны полу. Пятки не отрывайте.',
-    'Uylukların yere paralel olana kadar in. Topukların yerden kalkmasın.',
-    'Саныңыз жерге параллель болгуча түшүңүз. Согончогуңузду жерден көтөрбөңүз.',
-  ],
-  'Push through your whole foot and stand up straight.': [
-    'Оттолкнитесь всей стопой и полностью выпрямитесь.',
-    'Tüm ayağınla yeri it ve tamamen doğrul.',
-    'Бүт таманыңыз менен түртүп, толук түз туруңуз.',
-  ],
-  'Squats left until level {n}: {left}': [
-    'Осталось приседаний до уровня {n}: {left}',
-    '{n}. seviyeye kalan squat: {left}',
-    '{n}-деңгээлге чейин калган отуруп-туруу: {left}',
-  ],
-  'Start a set and keep his pace: the squats count themselves.': [
-    'Начните подход и приседайте в его темпе: повторения посчитаются сами.',
-    'Sete başla ve onun temposuna uy: squatlar kendiliğinden sayılır.',
-    'Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.',
-  ],
-  Plank: ['Планка', 'Plank', 'Планка'],
-  'Every {n} minutes of plank raise your level': [
-    'Каждые {n} минут планки повышают уровень',
-    'Her {n} dakika plank seviyeni yükseltir',
-    'Планканын ар бир {n} мүнөтү деңгээлиңизди көтөрөт',
-  ],
-  'Animation: how to hold a plank': [
-    'Анимация: как держать планку',
-    'Animasyon: plank nasıl yapılır',
-    'Анимация: планканы кантип кармоо керек',
-  ],
-  'Working muscles: core, shoulders and glutes': [
-    'Работают пресс, плечи и ягодицы',
-    'Çalışan kaslar: karın, omuz ve kalça',
-    'Иштеген булчуңдар: ич, ийин жана жамбаш',
-  ],
-  'Put your forearms on the floor, elbows right under your shoulders.': [
-    'Поставьте предплечья на пол, локти — точно под плечами.',
-    'Ön kollarını yere koy, dirseklerin tam omuzlarının altında olsun.',
-    'Билегиңизди жерге коюңуз, чыканактар ийиндин так астында болсун.',
-  ],
-  'Stand on your toes and keep your body in one line from head to heels.': [
-    'Встаньте на носки и держите тело прямой линией от головы до пяток.',
-    'Ayak parmaklarının üzerinde dur ve vücudunu baştan topuğa düz bir çizgide tut.',
-    'Буттун учуна туруп, денеңизди баштан согончокко чейин түз кармаңыз.',
-  ],
-  'Tighten your stomach and glutes. Don’t let your lower back sag.': [
-    'Напрягите пресс и ягодицы. Не прогибайтесь в пояснице.',
-    'Karnını ve kalçanı sık. Belinin çökmesine izin verme.',
-    'Ичиңизди жана жамбашыңызды чыңаңыз. Белиңизди ылдый түшүрбөңүз.',
-  ],
-  'Look at the floor and breathe evenly.': [
-    'Смотрите в пол и дышите ровно.',
-    'Yere bak ve düzenli nefes al.',
-    'Жерге карап, бир калыпта дем алыңыз.',
-  ],
-  'Plank left until level {n}: {left}': [
-    'Осталось планки до уровня {n}: {left}',
-    '{n}. seviyeye kalan plank: {left}',
-    '{n}-деңгээлге чейин калган планка: {left}',
-  ],
-  'Start a set: you have 5 seconds to get into position, then the time runs by itself.': [
-    'Начните подход: у вас 5 секунд, чтобы встать в планку, дальше время пойдёт само.',
-    'Sete başla: pozisyon almak için 5 saniyen var, sonra süre kendiliğinden işler.',
-    'Көнүгүүнү баштаңыз: планкага турууга 5 секунд бар, андан кийин убакыт өзү жүрөт.',
-  ],
   'Get into position': ['Примите положение', 'Pozisyon al', 'Даярданыңыз'],
   'Breathe in': ['Вдох', 'Nefes al', 'Дем алыңыз'],
   'Breathe out': ['Выдох', 'Nefes ver', 'Дем чыгарыңыз'],
@@ -773,4 +635,4 @@ export const MESSAGES = {
   'internal error': ['Внутренняя ошибка сервера', 'Sunucu hatası', 'Сервердин ички катасы'],
 } as const satisfies Record<string, readonly [ru: string, tr: string, ky: string]>;
 
-export type Message = keyof typeof MESSAGES;
+export type Message = keyof typeof MESSAGES | ExerciseMessage;

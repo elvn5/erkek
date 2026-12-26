@@ -455,6 +455,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/pike-push-ups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Record a set of pike push-ups, which count towards the level */
+        put: operations["addPikePushUps"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/side-plank-raises/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Record a set of side plank raises, which count towards the level */
+        put: operations["addSidePlankRaises"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/history/{postId}": {
         parameters: {
             query?: never;
@@ -1252,7 +1292,7 @@ export interface components {
             current: components["schemas"]["CurrentQuest"] | null;
         };
         Level: {
-            /** @description Starts at 1; every finished quest, every pushUpsPerLevel push-ups, every squatsPerLevel squats and every plankSecondsPerLevel seconds of the plank add one */
+            /** @description Starts at 1; every finished quest adds one, and so does every PerLevel of an exercise, such as every pushUpsPerLevel push-ups */
             level: number;
             questsCompleted: number;
             /** @description All push-ups so far */
@@ -1264,6 +1304,12 @@ export interface components {
             /** @description Seconds of all planks so far */
             plankSeconds: number;
             plankSecondsPerLevel: number;
+            /** @description All pike push-ups so far */
+            pikePushUps: number;
+            pikePushUpsPerLevel: number;
+            /** @description All side plank raises so far */
+            sidePlankRaises: number;
+            sidePlankRaisesPerLevel: number;
         };
         SetRequest: {
             count: number;
@@ -2315,6 +2361,66 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PlankRequest"];
+            };
+        };
+        responses: {
+            /** @description The level after the set */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Level"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    addPikePushUps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRequest"];
+            };
+        };
+        responses: {
+            /** @description The level after the set */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Level"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    addSidePlankRaises: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRequest"];
             };
         };
         responses: {

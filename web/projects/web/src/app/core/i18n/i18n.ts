@@ -15,6 +15,15 @@ const STORAGE_KEY = 'erkek.lang';
 /** Position of each language in the values of MESSAGES; English is the key itself. */
 const COLUMN = { ru: 0, tr: 1, ky: 2 } as const;
 
+type Texts = Record<string, readonly [ru: string, tr: string, ky: string]>;
+/** All that is loaded so far. */
+const texts: Texts = { ...MESSAGES };
+
+/** For texts that only some pages need: their module adds them as it loads. */
+export function addMessages(more: Texts): void {
+  Object.assign(texts, more);
+}
+
 type Params = Record<string, string | number>;
 
 const current = signal<Lang>(initialLang());
@@ -64,12 +73,12 @@ export function plural(message: Message, n: number, shown: string | number = n):
 
 /** For texts known only at run time, such as API errors: translated when we have them, else as they are. */
 export function tryT(text: string): string {
-  return Object.hasOwn(MESSAGES, text) ? t(text as Message) : text;
+  return Object.hasOwn(texts, text) ? t(text as Message) : text;
 }
 
 function translate(message: Message): string {
   const l = lang();
-  return l === 'en' ? message.split('##')[0] : MESSAGES[message][COLUMN[l]];
+  return l === 'en' ? message.split('##')[0] : texts[message][COLUMN[l]];
 }
 
 function fill(text: string, params?: Params): string {

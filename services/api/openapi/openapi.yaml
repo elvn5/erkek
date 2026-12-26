@@ -432,6 +432,56 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+  /api/v1/me/pike-push-ups/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Chosen by the client; sending the same set again does not count it twice
+        schema: { type: string, format: uuid }
+    put:
+      tags: [quests]
+      operationId: addPikePushUps
+      summary: Record a set of pike push-ups, which count towards the level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetRequest" }
+      responses:
+        "200":
+          description: The level after the set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Level" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/me/side-plank-raises/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Chosen by the client; sending the same set again does not count it twice
+        schema: { type: string, format: uuid }
+    put:
+      tags: [quests]
+      operationId: addSidePlankRaises
+      summary: Record a set of side plank raises, which count towards the level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetRequest" }
+      responses:
+        "200":
+          description: The level after the set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Level" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/v1/me/history/{postId}:
     parameters:
       - $ref: "#/components/parameters/PostId"
@@ -1483,9 +1533,9 @@ components:
             - type: "null"
     Level:
       type: object
-      required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel, plankSeconds, plankSecondsPerLevel]
+      required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel, plankSeconds, plankSecondsPerLevel, pikePushUps, pikePushUpsPerLevel, sidePlankRaises, sidePlankRaisesPerLevel]
       properties:
-        level: { type: integer, description: "Starts at 1; every finished quest, every pushUpsPerLevel push-ups, every squatsPerLevel squats and every plankSecondsPerLevel seconds of the plank add one" }
+        level: { type: integer, description: "Starts at 1; every finished quest adds one, and so does every PerLevel of an exercise, such as every pushUpsPerLevel push-ups" }
         questsCompleted: { type: integer }
         pushUps: { type: integer, description: All push-ups so far }
         pushUpsPerLevel: { type: integer }
@@ -1493,6 +1543,10 @@ components:
         squatsPerLevel: { type: integer }
         plankSeconds: { type: integer, description: Seconds of all planks so far }
         plankSecondsPerLevel: { type: integer }
+        pikePushUps: { type: integer, description: All pike push-ups so far }
+        pikePushUpsPerLevel: { type: integer }
+        sidePlankRaises: { type: integer, description: All side plank raises so far }
+        sidePlankRaisesPerLevel: { type: integer }
     SetRequest:
       type: object
       required: [count]

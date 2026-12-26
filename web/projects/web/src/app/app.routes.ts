@@ -74,6 +74,20 @@ export const routes: Routes = [
     title: title('Body training'),
     data: { exercise: 'plank' },
   },
+  {
+    path: 'level-up/pike-push-ups',
+    loadComponent: () => import('./pages/body-training').then((m) => m.BodyTrainingPage),
+    canActivate: [authGuard],
+    title: title('Body training'),
+    data: { exercise: 'pike-push-ups' },
+  },
+  {
+    path: 'level-up/side-plank-raises',
+    loadComponent: () => import('./pages/body-training').then((m) => m.BodyTrainingPage),
+    canActivate: [authGuard],
+    title: title('Body training'),
+    data: { exercise: 'side-plank-raises' },
+  },
 
   // The story editor takes the whole screen too: /write is a new story, /write/:id edits one.
   {

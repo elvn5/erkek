@@ -316,4 +316,25 @@
     <string name="plank_how_long">Сколько продержались?</string>
     <string name="plank_less">На 5 секунд меньше</string>
     <string name="plank_more">На 5 секунд больше</string>
+    <string name="pike_title">Отжимание уголком</string>
+    <string name="pike_plural">Отжиманий уголком</string>
+    <string name="cd_pike">Анимация: как отжиматься уголком</string>
+    <string name="pike_per_level">Каждые %1$d отжиманий уголком повышают уровень</string>
+    <string name="pike_left">Осталось отжиманий уголком до уровня %1$d: %2$s</string>
+    <string name="pike_muscles">Работают передние дельты, трицепсы и верх груди</string>
+    <string name="pike_step_corner">Встаньте на руки и носки и поднимите таз вверх, чтобы тело стало уголком. Ноги прямые.</string>
+    <string name="pike_step_hands">Поставьте ладони чуть шире плеч, пальцы вперёд.</string>
+    <string name="pike_step_down">Сгибайте локти и опускайте голову к полу между ладонями.</string>
+    <string name="pike_step_up">Выжмите себя вверх, пока руки не выпрямятся. Таз всё время остаётся наверху.</string>
+    <string name="side_plank_title">Подъём в боковой планке</string>
+    <string name="side_plank_plural">Подъёмов в боковой планке</string>
+    <string name="cd_side_plank">Анимация: как поднимать таз в боковой планке</string>
+    <string name="side_plank_per_level">Каждые %1$d подъёмов в боковой планке повышают уровень</string>
+    <string name="side_plank_left">Осталось подъёмов в боковой планке до уровня %1$d: %2$s</string>
+    <string name="side_plank_muscles">Работают средняя дельта опорной руки и косые мышцы живота</string>
+    <string name="side_plank_step_lie">Лягте на бок и обопритесь на предплечье: локоть точно под плечом, стопа на стопе.</string>
+    <string name="side_plank_step_up">Поднимите таз, чтобы тело стало прямой линией.</string>
+    <string name="side_plank_step_down">Опустите таз почти до пола. Отталкивайте пол предплечьем: плечо не должно проваливаться.</string>
+    <string name="side_plank_step_sides">Половину повторений сделайте на одном боку, половину — на другом.</string>
+    <string name="training_pace">Начните подход и держите его темп: повторения посчитаются сами.</string>
 </resources>

@@ -53,10 +53,11 @@ class AppPreferencesTest {
         )
         assertEquals(15, path.actions)
         assertEquals(13, path.copy(current = null).actions)
-        val level = Level(5, questsCompleted = 1, pushUps = 237, pushUpsPerLevel = 100, squats = 140, squatsPerLevel = 100, plankSeconds = 380)
+        val level = Level(5, questsCompleted = 1, pushUps = 237, pushUpsPerLevel = 100, squats = 140, squatsPerLevel = 100, plankSeconds = 380, pikePushUps = 60)
         assertEquals(37, Training.PushUps.towardsNext(level))
         assertEquals(40, Training.Squats.towardsNext(level))
         assertEquals(80, Training.Planks.towardsNext(level))
+        assertEquals(10, Training.PikePushUps.towardsNext(level))
         assertEquals(listOf("0:05", "1:20", "62:00"), listOf(5, 80, 3720).map(Training.Planks::amount))
         assertEquals("80", Training.Squats.amount(80))
     }
