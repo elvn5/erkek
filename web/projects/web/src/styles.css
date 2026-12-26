@@ -1673,3 +1673,14 @@ app-shell {
     font-size: 18px;
   }
 }
+
+/* A fork and a knife, which PrimeIcons lack. */
+.icon-meal::before {
+  content: '';
+  display: block;
+  width: 1em;
+  height: 1em;
+  background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 2v6a3.5 3.5 0 0 0 7 0V2M7.5 2v20M19 14V2c-3 1-4.5 4-4.5 8v4zM19 14v8'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}

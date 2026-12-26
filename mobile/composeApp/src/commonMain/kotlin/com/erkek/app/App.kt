@@ -62,6 +62,8 @@ import com.erkek.app.ui.isDark
 import com.erkek.app.ui.training.BodyTrainingScreen
 import com.erkek.app.ui.training.BodyTrainingViewModel
 import com.erkek.app.ui.training.Training
+import com.erkek.app.ui.quests.Guide
+import com.erkek.app.ui.quests.GuideScreen
 import com.erkek.app.ui.quests.LevelScreen
 import com.erkek.app.ui.quests.LevelViewModel
 import com.erkek.app.ui.quests.QuestsScreen
@@ -101,6 +103,7 @@ import org.jetbrains.compose.resources.stringResource
 @Serializable private data object NotificationsRoute
 @Serializable private data object QuestsRoute
 @Serializable private data object LevelRoute
+@Serializable private data class GuideRoute(val guide: String)
 @Serializable private data class BodyTrainingRoute(val training: String)
 @Serializable private data object MyProfileRoute
 @Serializable private data class ProfileRoute(val username: String)
@@ -194,6 +197,7 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
             override fun level() = nav.navigate(LevelRoute) { launchSingleTop = true }
             override fun bodyTraining(training: Training) = nav.navigate(BodyTrainingRoute(training.name)) { launchSingleTop = true }
             override fun quests() = nav.navigate(QuestsRoute) { launchSingleTop = true }
+            override fun guide(guide: Guide) = nav.navigate(GuideRoute(guide.name)) { launchSingleTop = true }
             override fun back() {
                 nav.popBackStack()
             }
@@ -227,6 +231,9 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                     )
                 }
                 composable<LevelRoute> { LevelScreen(viewModel { LevelViewModel(container) }) }
+                composable<GuideRoute> { entry ->
+                    GuideScreen(Guide.valueOf(entry.toRoute<GuideRoute>().guide), viewModel { QuestsViewModel(container) })
+                }
                 composable<BodyTrainingRoute> { entry ->
                     val training = Training.valueOf(entry.toRoute<BodyTrainingRoute>().training)
                     BodyTrainingScreen(viewModel { BodyTrainingViewModel(container, training) })

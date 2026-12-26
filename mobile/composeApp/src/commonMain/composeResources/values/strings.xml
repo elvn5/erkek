@@ -247,7 +247,48 @@
     <string name="write_help">One paragraph per line. ## heading, **bold**, _italic_, > quote, - list.</string>
 
     <!-- level, theme and language -->
-    <string name="level_title">Level up</string>
+    <string name="nutrition_title">Nutrition</string>
+    <string name="nutrition_subtitle">What and how much to eat to gain mass</string>
+    <string name="business_title">Business</string>
+    <string name="business_subtitle">How to start a business and promote it</string>
+    <string name="quest_section">Open the section</string>
+    <string name="nutrition_eat">How much to eat</string>
+    <string name="nutrition_eat_1">To keep your weight you need roughly 32 kcal per kilogram a day. With 70 kg that is 70 × 32 = 2240 kcal.</string>
+    <string name="nutrition_eat_2">To gain mass, add 300–500 kcal: with 70 kg eat about 2650 kcal a day.</string>
+    <string name="nutrition_eat_3">If your body mass index is 25 or more, do not add calories: watch only the protein and the quality of the food.</string>
+    <string name="nutrition_macros">Protein, fat and carbohydrates</string>
+    <string name="nutrition_macros_1">Protein: about 1.6 g per kilogram, 112 g with 70 kg. Meat, fish, eggs, cottage cheese, beans.</string>
+    <string name="nutrition_macros_2">Fat: about 1 g per kilogram. Vegetable oil, nuts, oily fish.</string>
+    <string name="nutrition_macros_3">Carbohydrates: all the other calories. Buckwheat, rice, oats, pasta, potatoes, bread, fruit.</string>
+    <string name="nutrition_day">A sample day: about 2650 kcal and 120 g of protein</string>
+    <string name="nutrition_day_1">Breakfast: 80 g of oats in 300 ml of milk, 2 eggs, a banana, bread and butter.</string>
+    <string name="nutrition_day_2">Lunch: 100 g of buckwheat (dry weight), 120 g of chicken, vegetables with a spoonful of oil.</string>
+    <string name="nutrition_day_3">Dinner: 100 g of pasta (dry weight), 120 g of fish, a salad.</string>
+    <string name="nutrition_day_4">Snacks: 300 ml of kefir, 40 g of nuts, a handful of dried fruit.</string>
+    <string name="nutrition_change">How to change your diet</string>
+    <string name="nutrition_change_1">Write down everything you eat for three days: you will see how much you really get.</string>
+    <string name="nutrition_change_2">Eat 3–4 times a day and put protein into every meal.</string>
+    <string name="nutrition_change_3">Replace sweets, fast food, sugary drinks and alcohol with ordinary food.</string>
+    <string name="nutrition_change_4">Weigh yourself once a week in the morning. Gaining 0.25–0.5 kg a week is good. No change in two weeks: add 200 kcal.</string>
+    <string name="nutrition_note">These are rough figures for healthy adults. If you have diabetes, kidney disease or another chronic illness, talk to a doctor before you change your diet.</string>
+    <string name="business_start">Start: 5 steps</string>
+    <string name="business_start_1">Choose what to sell. Write down what you can do and what people around you already pay for, and start where the two meet.</string>
+    <string name="business_start_2">Talk to 10 possible customers. Ask how they solve the problem now and what it costs them. Listen, do not sell.</string>
+    <string name="business_start_3">Count the money. The price minus the costs of one sale is your profit from it. Price 1000, costs 600, rent and other monthly expenses 20,000: you need 20,000 ÷ 400 = 50 sales a month to break even.</string>
+    <string name="business_start_4">Make the simplest version and sell it to your first 3 customers. The office, the logo and the website can wait.</string>
+    <string name="business_start_5">Register the business and find out which taxes you pay: the rules depend on the country. Keep its money apart from your own.</string>
+    <string name="business_promo">Promotion: 5 steps</string>
+    <string name="business_promo_1">Say in one sentence whom you help, what you do and what they get.</string>
+    <string name="business_promo_2">Choose one place where your customers already are: a social network, maps, classified ads or messengers. Work on it alone for a month.</string>
+    <string name="business_promo_3">Show your work three times a week: before and after, prices, answers to common questions.</string>
+    <string name="business_promo_4">Ask every happy customer for an honest review and to recommend you to friends.</string>
+    <string name="business_promo_5">Test advertising with a small sum. Divide what you spent by the number of new customers: spend more only if a customer costs less than the profit they bring.</string>
+    <string name="business_care">What to be careful about</string>
+    <string name="business_care_1">Do not start on borrowed money. Put in only what you can afford to lose.</string>
+    <string name="business_care_2">Do not leave your job until the business has brought in enough to live on for several months in a row.</string>
+    <string name="business_care_3">Keep away from those who promise a guaranteed income or ask you to pay to join.</string>
+    <string name="business_note">This is general information, not legal or financial advice. Ask a lawyer or an accountant in your country about taxes, permits and contracts.</string>
+    <string name="level_title">Body level-up</string>
     <string name="level_subtitle">Finished quests and exercises raise your level</string>
     <string name="level_label">Level</string>
     <string name="level_until">Until level %1$d</string>

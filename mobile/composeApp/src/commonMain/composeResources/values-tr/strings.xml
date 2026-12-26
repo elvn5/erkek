@@ -247,7 +247,48 @@
     <string name="write_help">Her satır bir paragraf. ## başlık, **kalın**, _italik_, > alıntı, - liste.</string>
 
     <!-- level, theme and language -->
-    <string name="level_title">Gelişim</string>
+    <string name="nutrition_title">Beslenme</string>
+    <string name="nutrition_subtitle">Kütle kazanmak için ne ve ne kadar yemeli</string>
+    <string name="business_title">İş kurma</string>
+    <string name="business_subtitle">Kendi işini kurmak ve tanıtmak</string>
+    <string name="quest_section">Bölümü aç</string>
+    <string name="nutrition_eat">Ne kadar yemeli</string>
+    <string name="nutrition_eat_1">Kilonu korumak için günde kilogram başına yaklaşık 32 kcal gerekir. 70 kg için bu 70 × 32 = 2240 kcal eder.</string>
+    <string name="nutrition_eat_2">Kütle kazanmak için 300–500 kcal ekle: 70 kg isen günde yaklaşık 2650 kcal ye.</string>
+    <string name="nutrition_eat_3">Vücut kitle indeksin 25 veya üzerindeyse kalori ekleme: yalnızca proteine ve yemeğin kalitesine dikkat et.</string>
+    <string name="nutrition_macros">Protein, yağ ve karbonhidrat</string>
+    <string name="nutrition_macros_1">Protein: kilogram başına yaklaşık 1,6 g, 70 kg için 112 g. Et, balık, yumurta, lor peyniri, kuru fasulye.</string>
+    <string name="nutrition_macros_2">Yağ: kilogram başına yaklaşık 1 g. Bitkisel yağ, kuruyemiş, yağlı balık.</string>
+    <string name="nutrition_macros_3">Karbonhidrat: geri kalan tüm kaloriler. Karabuğday, pirinç, yulaf, makarna, patates, ekmek, meyve.</string>
+    <string name="nutrition_day">Örnek bir gün: yaklaşık 2650 kcal ve 120 g protein</string>
+    <string name="nutrition_day_1">Kahvaltı: 300 ml sütte 80 g yulaf, 2 yumurta, bir muz, tereyağlı ekmek.</string>
+    <string name="nutrition_day_2">Öğle: 100 g karabuğday (kuru ağırlık), 120 g tavuk, bir kaşık yağlı sebze.</string>
+    <string name="nutrition_day_3">Akşam: 100 g makarna (kuru ağırlık), 120 g balık, salata.</string>
+    <string name="nutrition_day_4">Ara öğün: 300 ml kefir, 40 g kuruyemiş, bir avuç kuru meyve.</string>
+    <string name="nutrition_change">Beslenmeni nasıl değiştirirsin</string>
+    <string name="nutrition_change_1">Üç gün boyunca yediğin her şeyi yaz: gerçekte ne kadar aldığını görürsün.</string>
+    <string name="nutrition_change_2">Günde 3–4 kez ye ve her öğüne protein ekle.</string>
+    <string name="nutrition_change_3">Tatlı, fast food, şekerli içecek ve alkolün yerine normal yemek koy.</string>
+    <string name="nutrition_change_4">Haftada bir sabah tartıl. Haftada 0,25–0,5 kg artış iyidir. Kilon iki hafta değişmezse 200 kcal ekle.</string>
+    <string name="nutrition_note">Bunlar sağlıklı yetişkinler için yaklaşık değerlerdir. Diyabetin, böbrek hastalığın veya başka bir kronik hastalığın varsa beslenmeni değiştirmeden önce doktora danış.</string>
+    <string name="business_start">Başlangıç: 5 adım</string>
+    <string name="business_start_1">Ne satacağını seç. Neler yapabildiğini ve çevrendekilerin neye zaten para ödediğini yaz, ikisinin kesiştiği yerden başla.</string>
+    <string name="business_start_2">10 olası müşteriyle konuş. Sorunu şimdi nasıl çözdüklerini ve buna ne ödediklerini sor. Satmaya çalışma, dinle.</string>
+    <string name="business_start_3">Parayı hesapla. Fiyattan bir satışın maliyetini çıkarınca o satışın kârı kalır. Fiyat 1000, maliyet 600, kira ve diğer aylık giderler 20.000 ise zarar etmemek için ayda 20.000 ÷ 400 = 50 satış gerekir.</string>
+    <string name="business_start_4">En basit sürümü yap ve ilk 3 müşterine sat. Ofis, logo ve web sitesi bekleyebilir.</string>
+    <string name="business_start_5">İşini kaydettir ve hangi vergileri ödeyeceğini öğren: kurallar ülkeye göre değişir. İşin parasını kendi parandan ayrı tut.</string>
+    <string name="business_promo">Tanıtım: 5 adım</string>
+    <string name="business_promo_1">Kime yardım ettiğini, ne yaptığını ve ne kazandıracağını tek cümleyle anlat.</string>
+    <string name="business_promo_2">Müşterilerinin zaten bulunduğu tek bir yer seç: sosyal ağ, haritalar, ilan sitesi veya mesajlaşma uygulamaları. Bir ay yalnızca onunla ilgilen.</string>
+    <string name="business_promo_3">Haftada üç kez işini göster: öncesi ve sonrası, fiyatlar, sık sorulan soruların yanıtları.</string>
+    <string name="business_promo_4">Memnun kalan her müşteriden dürüst bir yorum yazmasını ve seni arkadaşlarına önermesini iste.</string>
+    <string name="business_promo_5">Reklamı küçük bir tutarla dene. Harcadığını yeni müşteri sayısına böl: bütçeyi yalnızca bir müşterinin maliyeti getirdiği kârdan azsa artır.</string>
+    <string name="business_care">Nelere dikkat etmeli</string>
+    <string name="business_care_1">Borç parayla başlama. Yalnızca kaybetmeyi göze alabileceğin kadarını yatır.</string>
+    <string name="business_care_2">İşin birkaç ay üst üste geçimini sağlayana kadar çalıştığın yerden ayrılma.</string>
+    <string name="business_care_3">Garantili gelir vadedenlerden veya katılmak için para isteyenlerden uzak dur.</string>
+    <string name="business_note">Bu genel bilgidir, hukuki veya mali danışmanlık değildir. Vergi, izin ve sözleşmeler için ülkendeki bir avukata veya muhasebeciye danış.</string>
+    <string name="level_title">Vücut gelişimi</string>
     <string name="level_subtitle">Görevler ve egzersizler seviyeni yükseltir</string>
     <string name="level_label">Seviye</string>
     <string name="level_until">Seviye %1$d için</string>

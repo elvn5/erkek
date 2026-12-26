@@ -96,7 +96,7 @@ class LevelViewModel(private val container: AppContainer) : ViewModel() {
     }
 }
 
-/** "Level up": the member's level, which grows with finished quests and exercises, and what it is made of. */
+/** "Body level-up": the member's level, which grows with finished quests and exercises, and what it is made of. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LevelScreen(vm: LevelViewModel) {

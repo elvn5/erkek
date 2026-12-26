@@ -15,6 +15,8 @@ export const serverRoutes: ServerRoute[] = [
     'quests',
     'level-up',
     'level-up/body',
+    'nutrition',
+    'business',
     'write',
     'write/:id',
     'home',

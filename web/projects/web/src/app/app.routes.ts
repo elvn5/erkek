@@ -141,10 +141,24 @@ export const routes: Routes = [
         title: title('Notifications'),
       },
       {
+        path: 'nutrition',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/guide').then((m) => m.GuidePage),
+        title: title('Nutrition'),
+        data: { guide: 'nutrition' },
+      },
+      {
+        path: 'business',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/guide').then((m) => m.GuidePage),
+        title: title('Business'),
+        data: { guide: 'business' },
+      },
+      {
         path: 'level-up',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/level').then((m) => m.LevelPage),
-        title: title('Level up'),
+        title: title('Body level-up'),
       },
       {
         path: 'settings',

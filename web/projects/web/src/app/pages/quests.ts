@@ -47,6 +47,11 @@ import { QuestMap } from '../ui/quest-map';
             @if (q.training) {
               <a class="pill-btn pill-inverse quest-step" routerLink="/level-up">{{ 'Go train' | t }}</a>
             } @else {
+              @if (q.section === 'nutrition' || q.section === 'business') {
+                <a class="quest-section" [routerLink]="'/' + q.section">
+                  {{ 'Open the section' | t }} <i class="pi pi-chevron-right" aria-hidden="true"></i>
+                </a>
+              }
               <button type="button" class="pill-btn pill-inverse quest-step" [disabled]="busy()" (click)="step()">
                 <i class="pi pi-plus"></i>
                 {{ 'Mark one done' | t }}
@@ -142,6 +147,19 @@ import { QuestMap } from '../ui/quest-map';
       font-size: 14px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+    }
+    .quest-section {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      margin-top: 12px;
+      color: var(--x-accent);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .quest-section .pi {
+      font-size: 12px;
     }
     .quest-step {
       gap: 8px;

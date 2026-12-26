@@ -64,6 +64,7 @@ import com.erkek.app.resources.action_retry
 import com.erkek.app.resources.quest_complete
 import com.erkek.app.resources.quest_complete_next
 import com.erkek.app.resources.quest_kicker
+import com.erkek.app.resources.quest_section
 import com.erkek.app.resources.quest_step
 import com.erkek.app.resources.quest_train
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -76,6 +77,7 @@ import com.erkek.app.ui.UiError
 import com.erkek.app.ui.resolve
 import com.erkek.app.ui.text
 import com.erkek.app.ui.toUiError
+import com.erkek.app.ui.social.LocalNavigator
 import com.erkek.app.ui.social.LocalSnackbar
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
@@ -242,10 +244,16 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onTrain: () -> Unit, o
     }
     if (quest.card == "bmi") BmiCard(Modifier.padding(top = 12.dp))
     QuestProgress(quest, Modifier.padding(top = 14.dp))
+    Guide.of(quest.section)?.let { guide ->
+        val nav = LocalNavigator.current
+        TextButton(onClick = { nav.guide(guide) }, modifier = Modifier.padding(top = 8.dp)) {
+            Text(stringResource(Res.string.quest_section), fontWeight = FontWeight.Bold)
+        }
+    }
     Button(
         onClick = if (quest.training) onTrain else onStep,
         enabled = !busy,
-        modifier = Modifier.padding(top = 14.dp),
+        modifier = Modifier.padding(top = if (Guide.of(quest.section) == null) 14.dp else 0.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.onSurface,
             contentColor = MaterialTheme.colorScheme.surface,

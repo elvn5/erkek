@@ -122,6 +122,7 @@ import com.erkek.app.ui.resolve
 import com.erkek.app.ui.story.StoryCard
 import com.erkek.app.ui.text
 import com.erkek.app.ui.toUiError
+import com.erkek.app.ui.quests.Guide
 import com.erkek.app.ui.training.Training
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -145,6 +146,7 @@ interface Navigator {
     fun level()
     fun bodyTraining(training: Training)
     fun quests()
+    fun guide(guide: Guide)
     fun back()
 }
 

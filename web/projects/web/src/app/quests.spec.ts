@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { BmiCard } from './ui/bmi-card';
+import { GuidePage } from './pages/guide';
 import { QuestsPage } from './pages/quests';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { SocialApi } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
 import { of } from 'rxjs';
@@ -15,7 +16,7 @@ class PlainMap {
 }
 
 describe('the current quest', () => {
-  async function open(card: string | null, training = false): Promise<HTMLElement> {
+  async function open(card: string | null, training = false, section: string | null = null): Promise<HTMLElement> {
     const current = {
       position: 1,
       title: 'Q',
@@ -24,6 +25,7 @@ describe('the current quest', () => {
       progress: 0,
       startedAt: null,
       card,
+      section,
       training,
     };
     TestBed.overrideComponent(QuestsPage, { remove: { imports: [QuestMap] }, add: { imports: [PlainMap] } });
@@ -53,6 +55,42 @@ describe('the current quest', () => {
     TestBed.resetTestingModule();
     const byHand = await open(null);
     expect(byHand.querySelector('.quest-step')?.textContent).toContain('Mark one done');
+  });
+
+  it('leads to its section, unless this version does not know it', async () => {
+    const link = async (section: string | null) => {
+      TestBed.resetTestingModule();
+      return (await open(null, false, section)).querySelector('.quest-section')?.getAttribute('href');
+    };
+    expect(await link('business')).toBe('/business');
+    expect(await link('nutrition')).toBe('/nutrition');
+    expect(await link('later')).toBeUndefined();
+    expect(await link(null)).toBeUndefined();
+  });
+
+  it('is shown in its own section only', async () => {
+    const quest = async (guide: string) => {
+      const current = { position: 1, title: 'Eat', target: 14, progress: 3, section: 'nutrition' };
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([]),
+          { provide: ActivatedRoute, useValue: { snapshot: { data: { guide } } } },
+          { provide: SocialApi, useValue: { quests: () => of({ completed: [], current }) } },
+        ],
+      });
+      const fixture = TestBed.createComponent(GuidePage);
+      await fixture.whenStable();
+      return fixture.nativeElement as HTMLElement;
+    };
+    const nutrition = await quest('nutrition');
+    expect(nutrition.querySelector('.quest')?.textContent).toContain('3 / 14');
+    expect(nutrition.querySelector('app-bmi-card')).toBeTruthy();
+    const business = await quest('business');
+    expect(business.querySelector('.quest')).toBeNull();
+    // The quest counts the steps, numbered through both lists.
+    expect(business.querySelectorAll('ol li').length).toBe(10);
+    expect(business.querySelectorAll('ol')[1].getAttribute('start')).toBe('6');
   });
 
   it('gives an example that adds up', async () => {

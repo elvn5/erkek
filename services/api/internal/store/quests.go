@@ -27,6 +27,8 @@ type CurrentQuest struct {
 	StartedAt   *time.Time `bun:"started_at" json:"startedAt"`
 	// The card attached to the quest, such as "bmi"; nil when there is none.
 	Card *string `bun:"card" json:"card"`
+	// The section to read for the quest, such as "nutrition"; nil when there is none.
+	Section *string `bun:"section" json:"section"`
 	// Counted by the sets of the body training, a day at a time, and not by hand.
 	Training bool `bun:"training" json:"training"`
 }
@@ -42,7 +44,7 @@ type QuestPath struct {
 // A quest without a position has left the path: it is never current, but stays among the finished ones of whoever did
 // it. So quests are numbered by the user's own path.
 const currentQuestSQL = `
-SELECT q.id, q.title, q.description, q.target, q.card, q.training,
+SELECT q.id, q.title, q.description, q.target, q.card, q.section, q.training,
        (SELECT count(*) + 1 FROM quest_progress WHERE user_id = ?0 AND completed_at IS NOT NULL) AS position,
        coalesce(p.progress, 0) AS progress, p.started_at
 FROM quests q

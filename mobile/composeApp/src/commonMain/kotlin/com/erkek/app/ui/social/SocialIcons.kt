@@ -23,6 +23,12 @@ object SocialIcons {
         )
     }
     val LevelUp: ImageVector by lazy { icon("LevelUp", "M16,6l2.29,2.29 -4.88,4.88 -4,-4L2,16.59 3.41,18l6,-6 4,4 6.3,-6.29L22,12V6z") }
+    val Meal: ImageVector by lazy {
+        icon("Meal", "M11,9H9V2H7v7H5V2H3v7c0,2.12 1.66,3.84 3.75,3.97V22h2.5v-9.03C11.34,12.84 13,11.12 13,9V2h-2v7zM16,6v8h2.5v8H21V2c-2.76,0 -5,2.24 -5,4z")
+    }
+    val Briefcase: ImageVector by lazy {
+        icon("Briefcase", "M20,6h-4V4c0,-1.11 -0.89,-2 -2,-2h-4c-1.11,0 -2,0.89 -2,2v2H4c-1.11,0 -1.99,0.89 -1.99,2L2,19c0,1.11 0.89,2 2,2h16c1.11,0 2,-0.89 2,-2V8c0,-1.11 -0.89,-2 -2,-2zM14,6h-4V4h4v2z")
+    }
     val Dumbbell: ImageVector by lazy {
         icon(
             "Dumbbell",

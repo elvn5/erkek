@@ -35,6 +35,8 @@ Disallow: /notifications
 Disallow: /settings
 Disallow: /quests
 Disallow: /level-up
+Disallow: /nutrition$
+Disallow: /business$
 Disallow: /write
 Disallow: /login
 Disallow: /register

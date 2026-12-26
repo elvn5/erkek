@@ -182,6 +182,8 @@ data class CurrentQuest(
     val startedAt: String? = null,
     /** The card attached to the quest, such as "bmi". */
     val card: String? = null,
+    /** The section to read for the quest, such as "nutrition". */
+    val section: String? = null,
     /** Counted by the sets of the body training, one a day, and not by hand. */
     val training: Boolean = false,
 )

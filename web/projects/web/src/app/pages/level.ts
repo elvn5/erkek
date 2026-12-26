@@ -8,13 +8,13 @@ import { TPipe, TryTPipe } from '../core/i18n/i18n';
 import { PageHeader } from '../ui/page-header';
 import { EXERCISES, amount } from './exercises';
 
-/** "Level up": the member's level, which grows with finished quests and exercises, and what it is made of. */
+/** "Body level-up": the member's level, which grows with finished quests and exercises, and what it is made of. */
 @Component({
   selector: 'app-level',
   imports: [RouterLink, PageHeader, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Level up' | t" [subtitle]="'Finished quests and exercises raise your level' | t" />
+    <app-page-header [title]="'Body level-up' | t" [subtitle]="'Finished quests and exercises raise your level' | t" />
     @if (data(); as d) {
       @let p = d.path;
       @let l = d.level;

@@ -1392,6 +1392,8 @@ export interface components {
             startedAt: string | null;
             /** @description The card attached to the quest; bmi tells how to calculate the body mass index */
             card: string | null;
+            /** @description The section to read for the quest: nutrition or business */
+            section: string | null;
             /** @description Counted by the sets of the body training, one a day, and not by hand */
             training: boolean;
         };

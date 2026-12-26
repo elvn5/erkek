@@ -23,9 +23,10 @@ import com.erkek.app.resources.level_title
 import com.erkek.app.resources.menu_open
 import com.erkek.app.resources.settings_title
 import com.erkek.app.ui.PreferencesRow
+import com.erkek.app.ui.quests.Guide
 import org.jetbrains.compose.resources.stringResource
 
-/** Your own menu, as on the web: the level page, settings, the theme switch and the language flags. */
+/** Your own menu, as on the web: the sections of the first quests, settings, the theme switch and the language flags. */
 @Composable
 fun AccountMenu() {
     val nav = LocalNavigator.current
@@ -35,9 +36,19 @@ fun AccountMenu() {
         IconButton(onClick = { open = true }) { Icon(Icons.Filled.Menu, stringResource(Res.string.menu_open)) }
         DropdownMenu(open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
+                text = { Text(stringResource(Guide.Nutrition.title)) },
+                leadingIcon = { Icon(SocialIcons.Meal, null) },
+                onClick = { open = false; nav.guide(Guide.Nutrition) },
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(Res.string.level_title)) },
                 leadingIcon = { Icon(SocialIcons.LevelUp, null) },
                 onClick = { open = false; nav.level() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(Guide.Business.title)) },
+                leadingIcon = { Icon(SocialIcons.Briefcase, null) },
+                onClick = { open = false; nav.guide(Guide.Business) },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.settings_title)) },

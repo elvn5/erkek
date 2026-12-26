@@ -1623,7 +1623,7 @@ components:
         completedAt: { type: string, format: date-time }
     CurrentQuest:
       type: object
-      required: [position, title, description, target, progress, startedAt, card, training]
+      required: [position, title, description, target, progress, startedAt, card, section, training]
       properties:
         position: { type: integer }
         title: { type: string }
@@ -1632,6 +1632,7 @@ components:
         progress: { type: integer }
         startedAt: { type: [string, "null"], format: date-time }
         card: { type: [string, "null"], description: "The card attached to the quest; bmi tells how to calculate the body mass index" }
+        section: { type: [string, "null"], description: "The section to read for the quest: nutrition or business" }
         training: { type: boolean, description: "Counted by the sets of the body training, one a day, and not by hand" }
     Error:
       type: object

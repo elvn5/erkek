@@ -1,4 +1,5 @@
 import type { ExerciseMessage } from './exercise-messages';
+import type { GuideMessage } from './guide-messages';
 
 /**
  * The site's texts. The key is the English text; the values are its Russian, Turkish and Kyrgyz translations.
@@ -18,7 +19,9 @@ export const MESSAGES = {
     'Билдирмелер, окула элек: {n}',
   ],
   'Profile menu': ['Меню профиля', 'Profil menüsü', 'Профиль менюсу'],
-  'Level up': ['Прокачка', 'Gelişim', 'Өнүгүү'],
+  'Body level-up': ['Прокачка тела', 'Vücut gelişimi', 'Денени өнүктүрүү'],
+  Nutrition: ['Рацион', 'Beslenme', 'Тамактануу'],
+  Business: ['Бизнес', 'İş kurma', 'Бизнес'],
   Quests: ['Квесты', 'Görevler', 'Квесттер'],
   Settings: ['Настройки', 'Ayarlar', 'Жөндөөлөр'],
   'Log out': ['Выйти', 'Çıkış yap', 'Чыгуу'],
@@ -359,6 +362,7 @@ export const MESSAGES = {
   ],
   Level: ['Уровень', 'Seviye', 'Деңгээл'],
   'Until level {n}': ['До уровня {n}', 'Seviye {n} için', '{n}-деңгээлге чейин'],
+  'Open the section': ['Открыть раздел', 'Bölümü aç', 'Бөлүмдү ачуу'],
   'Go train': ['К тренировкам', 'Antrenmana git', 'Машыгууга өтүү'],
   'training counts this quest': [
     'Этот квест засчитывают тренировки в «Прокачке»',
@@ -687,4 +691,4 @@ export const MESSAGES = {
   'internal error': ['Внутренняя ошибка сервера', 'Sunucu hatası', 'Сервердин ички катасы'],
 } as const satisfies Record<string, readonly [ru: string, tr: string, ky: string]>;
 
-export type Message = keyof typeof MESSAGES | ExerciseMessage;
+export type Message = keyof typeof MESSAGES | ExerciseMessage | GuideMessage;
