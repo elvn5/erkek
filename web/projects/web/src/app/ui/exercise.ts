@@ -2,7 +2,7 @@
  * What the exercises of the body training share: bones, their movement and the pace. ExerciseCanvas draws an
  * exercise, scripts/exercise-models.mts builds its model. Mobile has a port, Exercise.kt.
  *
- * Centimetres: x ahead of the man, y up from the floor, z towards the viewer of the side view.
+ * Centimetres: x ahead of the man, y up from the floor, z to his right, towards the viewer of the side view.
  */
 export type Vec = readonly [number, number, number];
 
@@ -14,16 +14,6 @@ export interface Frame {
   z: Vec;
 }
 
-export type Projection = 'side' | 'front' | 'top';
-
-/** What a view shows, in centimetres of its own axes: `left` and `top` are the coordinates of its corner. */
-export interface Box {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
 export interface Exercise {
   /** The model file in public/. */
   model: string;
@@ -33,10 +23,11 @@ export interface Exercise {
   hold?: boolean;
   /** The bones, in the order the model numbers them, at `depth`: 0 is the top of the movement, 1 its bottom. */
   frames(depth: number): Frame[];
-  boxes: Record<Projection, Box>;
+  /** The highest he or the line gets, and a little more. */
+  height: number;
   /** The mat: from `back` to `front` along x, and `side` to each side. */
   mat: { back: number; front: number; side: number };
-  /** How far a centimetre of height throws the shadow that is seen from above: back and up the screen. */
+  /** How far a centimetre of height throws the shadow on the mat: back and away from the viewer of the side view. */
   shadow: readonly [number, number];
   /** The line that has to stay straight: along the body (bone 1) from `from` to `to`, `behind` its back. */
   line: { from: number; to: number; behind: number };

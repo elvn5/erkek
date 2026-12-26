@@ -268,6 +268,8 @@
     <string name="pushup_side">Капталынан</string>
     <string name="pushup_front">Алдынан</string>
     <string name="pushup_top">Үстүнөн</string>
+    <string name="body_turn">Буруу үчүн сүйрөңүз</string>
+    <string name="body_3d">3D көрүнүшкө кайтуу</string>
     <string name="pushup_left">%1$d-деңгээлге чейин калган жерден түртүнүү: %2$s</string>
     <string name="pushup_start">Көнүгүүнү баштоо</string>
     <string name="pushup_finish">Бүтүрүү</string>

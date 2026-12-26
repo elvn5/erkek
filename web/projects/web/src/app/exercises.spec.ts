@@ -9,7 +9,7 @@ import { BodyTrainingPage } from './pages/body-training';
 import { ExerciseId } from './pages/exercises';
 import { Vec, add, dot, matrices, momentAt, repsDone, sub } from './ui/exercise';
 import { ExerciseCanvas } from './ui/exercise-canvas';
-import { arrange } from './ui/exercise-views';
+import { Orbit, VIEWS, camera } from './ui/orbit';
 import { PLANK } from './ui/plank';
 import { PUSH_UP } from './ui/push-up';
 import { SQUAT } from './ui/squat';
@@ -30,7 +30,7 @@ async function open(id: ExerciseId, done: Partial<Level>) {
   };
   setLang('en');
   // The canvas needs a browser that draws; here its events are enough.
-  TestBed.overrideComponent(ExerciseCanvas, { set: { template: '<canvas #canvas></canvas><div #stage></div>' } });
+  TestBed.overrideComponent(ExerciseCanvas, { set: { template: '<canvas #canvas></canvas>' } });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   const toast = { add: vi.fn() };
   TestBed.configureTestingModule({
@@ -143,26 +143,62 @@ describe('exercises', () => {
     expect(momentAt(-3, true)).toEqual(momentAt(1, true));
   });
 
-  it('fits the three views into any screen without overlaps', () => {
-    for (const [w, h] of [
-      [375, 540],
-      [1280, 500],
-      [560, 300],
-      [1000, 1100],
-    ]) {
-      for (const { boxes } of [PUSH_UP, SQUAT, PLANK]) {
-        const { scale, views } = arrange(boxes, 10, 20, w, h);
-        const rects = views.map((v) => [v.x, v.y, v.x + v.box.width * scale, v.y + v.box.height * scale]);
-        expect(rects).toHaveLength(3);
-        rects.forEach(([l, t, r, b], i) => {
-          expect(l).toBeGreaterThan(9.99);
-          expect(t).toBeGreaterThan(19.99);
-          expect(r).toBeLessThan(10.01 + w);
-          expect(b).toBeLessThan(20.01 + h);
-          rects.slice(i + 1).forEach(([l2, t2, r2, b2]) => expect(l < r2 && l2 < r && t < b2 && t2 < b).toBe(false));
-        });
+  it('shows all of the scene from anywhere, in its part of the screen', () => {
+    const [w, h] = [1000, 800];
+    for (const exercise of [PUSH_UP, SQUAT, PLANK]) {
+      for (const area of [
+        { left: 100, top: 50, width: 300, height: 600 },
+        { left: 0, top: 300, width: 1000, height: 200 },
+      ]) {
+        for (const shot of [...Object.values(VIEWS), new Orbit().shot, { yaw: 4, pitch: 0.9, zoom: 1 }]) {
+          const { matrix: m, eye } = camera(exercise, shot, area, w, h);
+          expect(eye[1]).toBeGreaterThan(0);
+          const { mat, height } = exercise;
+          const xs: number[] = [];
+          const ys: number[] = [];
+          for (const x of [mat.back, mat.front])
+            for (const y of [0, height])
+              for (const z of [-mat.side, mat.side]) {
+                const [cx, cy, cz, cw] = [0, 1, 2, 3].map((i) => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]);
+                expect(cw).toBeGreaterThan(0);
+                expect(Math.abs(cz / cw)).toBeLessThan(1);
+                xs.push(((cx / cw + 1) / 2) * w);
+                ys.push(((1 - cy / cw) / 2) * h);
+              }
+          const spare = [
+            Math.min(...xs) - area.left,
+            area.left + area.width - Math.max(...xs),
+            Math.min(...ys) - area.top,
+            area.top + area.height - Math.max(...ys),
+          ];
+          // Nothing sticks out, and it could not be larger.
+          expect(Math.min(...spare)).toBeCloseTo(0, 2);
+        }
       }
     }
+  });
+
+  it('turns the camera with the finger and brings it to a view the short way', () => {
+    const orbit = new Orbit();
+    const start = { ...orbit.shot };
+    orbit.step(1);
+    expect(orbit.shot.yaw).not.toBe(start.yaw);
+    orbit.turn(6, 9);
+    expect(orbit.free).toBe(false);
+    expect(orbit.shot.pitch).toBe(Math.PI / 2);
+    orbit.turn(0, -9);
+    expect(orbit.shot.pitch).toBe(0);
+    orbit.zoom(100);
+    expect(orbit.shot.zoom).toBe(3);
+
+    orbit.show('side');
+    for (let i = 0; i < 100; i++) orbit.step(0.05);
+    expect(orbit.shot.yaw).toBeCloseTo(2 * Math.PI);
+    expect(orbit.shot.zoom).toBeCloseTo(1);
+    orbit.show();
+    orbit.step(0, true);
+    expect(orbit.free).toBe(true);
+    expect(orbit.shot.pitch).toBe(start.pitch);
   });
 
   it('gives time to get into the plank, then counts its seconds', async () => {

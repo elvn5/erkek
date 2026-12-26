@@ -365,6 +365,13 @@ export const MESSAGES = {
   'From the side': ['Сбоку', 'Yandan', 'Капталынан'],
   'From the front': ['Спереди', 'Önden', 'Алдынан'],
   'From above': ['Сверху', 'Üstten', 'Үстүнөн'],
+  'Drag to turn': ['Потяните, чтобы повернуть', 'Döndürmek için sürükle', 'Буруу үчүн сүйрөңүз'],
+  'Back to the 3D view': ['Вернуться к 3D-виду', '3D görünüme dön', '3D көрүнүшкө кайтуу'],
+  'This browser can’t show the 3D model': [
+    'Этот браузер не может показать 3D-модель',
+    'Bu tarayıcı 3D modeli gösteremiyor',
+    'Бул браузер 3D моделди көрсөтө албайт',
+  ],
   'Push-ups': ['Отжиманий', 'Şınav', 'Жерден түртүнүү'],
   'Push-ups left until level {n}: {left}': [
     'Осталось отжиманий до уровня {n}: {left}',

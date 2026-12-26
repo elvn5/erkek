@@ -1,13 +1,18 @@
 package com.erkek.app.ui
 
 import androidx.compose.ui.geometry.Rect
+import com.erkek.app.ui.training.Camera
+import com.erkek.app.ui.training.Orbit
 import com.erkek.app.ui.training.Plank
 import com.erkek.app.ui.training.PushUp
 import com.erkek.app.ui.training.Squat
+import com.erkek.app.ui.training.Shot
 import com.erkek.app.ui.training.Vec
-import com.erkek.app.ui.training.arrange
+import com.erkek.app.ui.training.View
+import com.erkek.app.ui.training.corners
 import com.erkek.app.ui.training.momentAt
 import com.erkek.app.ui.training.repsDone
+import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -93,19 +98,40 @@ class ExercisesTest {
     }
 
     @Test
-    fun theThreeViewsFitAnyScreenWithoutOverlaps() {
-        val areas = listOf(Rect(10f, 20f, 385f, 560f), Rect(0f, 0f, 1280f, 500f), Rect(0f, 0f, 560f, 300f))
-        for (boxes in listOf(PushUp.boxes, Squat.boxes, Plank.boxes)) for (area in areas) {
-            val views = arrange(boxes, area)
-            val rects = views.corners.map { (v, at) ->
-                val box = boxes.getValue(v)
-                Rect(at.x, at.y, at.x + box.width * views.scale, at.y + box.height * views.scale)
-            }
-            assertEquals(3, rects.size)
-            rects.forEachIndexed { i, r ->
-                assertTrue(r.left > area.left - 0.1f && r.top > area.top - 0.1f && r.right < area.right + 0.1f && r.bottom < area.bottom + 0.1f)
-                rects.drop(i + 1).forEach { assertFalse(r.deflate(0.1f).overlaps(it)) }
-            }
+    fun allOfTheSceneIsSeenFromAnywhereInItsPartOfTheScreen() {
+        val areas = listOf(Rect(10f, 20f, 385f, 560f), Rect(0f, 0f, 1280f, 300f))
+        val shots = View.entries.map { it.shot } + Orbit().shot + Shot(4f, 0.9f)
+        for (exercise in listOf(PushUp, Squat, Plank)) for (area in areas) for (shot in shots) {
+            val camera = Camera(exercise, shot, area)
+            val points = exercise.corners().map(camera::project)
+            // Nothing sticks out, and it could not be larger.
+            val spare = listOf(
+                points.minOf { it.x } - area.left, area.right - points.maxOf { it.x },
+                points.minOf { it.y } - area.top, area.bottom - points.maxOf { it.y },
+            )
+            assertEquals(0f, spare.min(), 0.1f)
         }
+    }
+
+    @Test
+    fun theFingerTurnsTheCameraAndAViewBringsItBackTheShortWay() {
+        val orbit = Orbit()
+        val start = orbit.shot
+        orbit.step(1f)
+        assertTrue(orbit.shot.yaw != start.yaw)
+        orbit.turn(6f, 9f)
+        assertFalse(orbit.free)
+        assertEquals(View.Top.shot.pitch, orbit.shot.pitch)
+        orbit.turn(0f, -9f)
+        assertEquals(0f, orbit.shot.pitch)
+        orbit.zoom(100f)
+        assertEquals(3f, orbit.shot.zoom)
+
+        orbit.show(View.Side)
+        repeat(100) { orbit.step(0.05f) }
+        assertEquals(2 * PI.toFloat(), orbit.shot.yaw, 0.01f)
+        assertEquals(1f, orbit.shot.zoom, 0.01f)
+        orbit.show(null)
+        assertTrue(orbit.free)
     }
 }

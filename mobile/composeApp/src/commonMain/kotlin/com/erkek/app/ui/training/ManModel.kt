@@ -2,6 +2,7 @@ package com.erkek.app.ui.training
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.toArgb
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sqrt
@@ -19,7 +20,7 @@ private fun byte(light: Float) = Gamma[(light * 4096).toInt().coerceIn(0, 4096)]
 
 /**
  * The man doing [exercise], from its model [file], whose format scripts/exercise-models.mts describes. The website draws him with
- * WebGL; here the triangles are lit and sorted from far to near in Kotlin and drawn by the canvas in one call.
+ * WebGL; here the triangles are lit and sorted from far to near in Kotlin and drawn by the canvas.
  */
 class ManModel(private val exercise: Exercise, file: ByteArray) {
     private fun u8(b: ByteArray, at: Int) = b[at].toInt() and 0xFF
@@ -57,27 +58,110 @@ class ManModel(private val exercise: Exercise, file: ByteArray) {
     private val blend = FloatArray(12)
     /** Where every vertex is now, in centimetres. */
     private val place = FloatArray(count * 3)
-    // The vertices of the three views, then those of the shadow.
-    private val points = FloatArray(count * 4 * 2)
-    private val colors = IntArray(count * 4)
-    private val indices = ShortArray(corners.size * 4)
-    private var used = 0
+    private val colors = IntArray(count)
 
     // For sorting the triangles of a view by their distance.
+    private val away = FloatArray(count)
     private val visible = IntArray(corners.size / 3)
     private val shelf = IntArray(corners.size / 3)
     private val shelves = IntArray(SHELVES + 1)
 
-    fun draw(scope: DrawScope, at: Arrangement, depth: Float, accent: Color, shadow: Color) {
-        pose(depth, accent)
-        used = 0
-        shadow(at, shadow)
-        Projection.entries.forEach { view(it, at) }
-        scope.drawTriangles(points, colors, indices, used)
+    private val scene = Batch(1)
+    private val flat = Batch(1)
+    private val tiles = Batch(View.entries.size)
+
+    /** The man at [depth] in the light, for the drawing that follows. */
+    fun pose(depth: Float, accent: Color) {
+        light(depth, accent)
+        listOf(scene, tiles).forEach { it.paint() }
+    }
+
+    fun draw(scope: DrawScope, camera: Camera) = scene.draw(scope, listOf(camera), layer = 1)
+
+    /** The small views, all in one call. */
+    fun drawTiles(scope: DrawScope, cameras: List<Camera>) = tiles.draw(scope, cameras, layer = 2)
+
+    /** Pressed flat onto the mat, in one opaque [color], so that his parts do not darken it twice. */
+    fun drawShadow(scope: DrawScope, camera: Camera, color: Color) = flat.shadow(scope, camera, color.toArgb())
+
+    /** Triangles for one call: the same man from [views] cameras. */
+    private inner class Batch(views: Int) {
+        private val points = FloatArray(count * 2 * views)
+        private val tint = IntArray(count * views)
+        private val indices = ShortArray(corners.size * views)
+        private var used = 0
+
+        fun paint() {
+            for (v in tint.indices step count) colors.copyInto(tint, v)
+        }
+
+        fun draw(scope: DrawScope, cameras: List<Camera>, layer: Int) {
+            used = 0
+            cameras.forEachIndexed { i, camera -> view(i * count, camera) }
+            scope.drawTriangles(points, tint, indices, used, layer)
+        }
+
+        fun shadow(scope: DrawScope, camera: Camera, argb: Int) {
+            used = 0
+            tint.fill(argb)
+            project(0, camera, back = exercise.shadowBack, up = exercise.shadowUp, tall = 0f)
+            for (t in corners.indices step 3) if (facing(0, t)) for (c in 0..2) indices[used++] = corners[t + c].toShort()
+            scope.drawTriangles(points, tint, indices, used, layer = 0)
+        }
+
+        /** To the screen; for the shadow, heights turn into a shift [back] and away. */
+        private fun project(first: Int, camera: Camera, back: Float = 0f, up: Float = 0f, tall: Float = 1f) {
+            val (tx, ty, tz) = camera.target
+            val (rx, ry, rz) = camera.right
+            val (ux, uy, uz) = camera.up
+            val (nx, ny, nz) = camera.near
+            for (i in 0 until count) {
+                val h = place[i * 3 + 1]
+                val x = place[i * 3] - back * h - tx
+                val y = h * tall - ty
+                val z = place[i * 3 + 2] - up * h - tz
+                val w = camera.distance - (x * nx + y * ny + z * nz)
+                away[i] = w
+                points[(first + i) * 2] = camera.center.x + (x * rx + y * ry + z * rz) * camera.focal / w
+                points[(first + i) * 2 + 1] = camera.center.y - (x * ux + y * uy + z * uz) * camera.focal / w
+            }
+        }
+
+        private fun view(first: Int, camera: Camera) {
+            project(first, camera)
+            // Counting sort: the farthest shelf first.
+            shelves.fill(0)
+            val farthest = camera.distance + camera.size / 2
+            var n = 0
+            for (t in corners.indices step 3) {
+                if (!facing(first, t)) continue
+                val distance = (away[corners[t]] + away[corners[t + 1]] + away[corners[t + 2]]) / 3
+                val s = ((farthest - distance) * (SHELVES / camera.size)).toInt().coerceIn(0, SHELVES - 1)
+                visible[n] = t
+                shelf[n++] = s
+                shelves[s + 1]++
+            }
+            for (s in 0 until SHELVES) shelves[s + 1] += shelves[s]
+            val start = used
+            for (k in 0 until n) {
+                val t = visible[k]
+                val to = start + shelves[shelf[k]]++ * 3
+                for (c in 0..2) indices[to + c] = (first + corners[t + c]).toShort()
+            }
+            used = start + n * 3
+        }
+
+        /** Whether the triangle at [t] shows its outer side. */
+        private fun facing(first: Int, t: Int): Boolean {
+            val a = (first + corners[t]) * 2
+            val b = (first + corners[t + 1]) * 2
+            val c = (first + corners[t + 2]) * 2
+            return (points[b] - points[a]) * (points[c + 1] - points[a + 1]) - (points[b + 1] - points[a + 1]) * (points[c] - points[a]) < 0
+        }
     }
 
     /** Moves the vertices with the bones and lights them. */
-    private fun pose(depth: Float, accent: Color) {
+    private fun light(depth: Float, accent: Color) {
         exercise.matrices(depth, matrices)
         val effort = if (exercise.hold) 0.6f + 0.25f * depth else 0.25f + 0.6f * depth
         val palette = FloatArray(Palette.size * 3)
@@ -112,77 +196,11 @@ class ManModel(private val exercise: Exercise, file: ByteArray) {
             val light = open[i] * (0.42f + 0.16f * ny * n + 0.85f * sun)
             val m = muscle[i] * effort
             val c = part[i] * 3
-            val color = (0xFF shl 24) or
+            colors[i] = (0xFF shl 24) or
                 (byte((palette[c] * (1 - m) + 0.75f * m) * light) shl 16) or
                 (byte((palette[c + 1] * (1 - m) + 0.012f * m) * light) shl 8) or
                 byte((palette[c + 2] * (1 - m) + 0.025f * m) * light)
-            colors[i] = color
-            colors[count + i] = color
-            colors[2 * count + i] = color
         }
-    }
-
-    /** The shadow on the mat, which only the view from above can show. */
-    private fun shadow(at: Arrangement, color: Color) {
-        val corner = at.corners.getValue(Projection.Top)
-        val box = exercise.boxes.getValue(Projection.Top)
-        val argb = (0xFF shl 24) or ((color.red * 255).toInt() shl 16) or ((color.green * 255).toInt() shl 8) or (color.blue * 255).toInt()
-        val first = 3 * count
-        for (i in 0 until count) {
-            val height = place[i * 3 + 1]
-            points[(first + i) * 2] = corner.x + (place[i * 3] - exercise.shadowBack * height - box.left) * at.scale
-            points[(first + i) * 2 + 1] = corner.y + (box.top + place[i * 3 + 2] - exercise.shadowUp * height) * at.scale
-            colors[first + i] = argb
-        }
-        for (t in corners.indices step 3) if (facing(first, t)) add(first, t)
-    }
-
-    private fun view(projection: Projection, at: Arrangement) {
-        val corner = at.corners.getValue(projection)
-        val box = exercise.boxes.getValue(projection)
-        val first = projection.ordinal * count
-        // Which coordinate goes to the right, which goes up and which comes towards the viewer.
-        val right = if (projection == Projection.Front) 2 else 0
-        val rightSign = if (projection == Projection.Front) -1f else 1f
-        val up = if (projection == Projection.Top) 2 else 1
-        val upSign = if (projection == Projection.Top) -1f else 1f
-        val near = when (projection) { Projection.Side -> 2; Projection.Front -> 0; Projection.Top -> 1 }
-        for (i in 0 until count) {
-            points[(first + i) * 2] = corner.x + (place[i * 3 + right] * rightSign - box.left) * at.scale
-            points[(first + i) * 2 + 1] = corner.y + (box.top - place[i * 3 + up] * upSign) * at.scale
-        }
-
-        // Counting sort: the farthest shelf first.
-        shelves.fill(0)
-        var n = 0
-        for (t in corners.indices step 3) {
-            if (!facing(first, t)) continue
-            val distance = place[corners[t] * 3 + near] + place[corners[t + 1] * 3 + near] + place[corners[t + 2] * 3 + near]
-            val s = ((distance / 3 + 70) * (SHELVES / 260f)).toInt().coerceIn(0, SHELVES - 1)
-            visible[n] = t
-            shelf[n++] = s
-            shelves[s + 1]++
-        }
-        for (s in 0 until SHELVES) shelves[s + 1] += shelves[s]
-        val start = used
-        for (k in 0 until n) {
-            val t = visible[k]
-            val to = start + shelves[shelf[k]]++ * 3
-            for (c in 0..2) indices[to + c] = (first + corners[t + c]).toShort()
-        }
-        used = start + n * 3
-    }
-
-    /** Whether the triangle at [t] shows its outer side. */
-    private fun facing(first: Int, t: Int): Boolean {
-        val a = (first + corners[t]) * 2
-        val b = (first + corners[t + 1]) * 2
-        val c = (first + corners[t + 2]) * 2
-        return (points[b] - points[a]) * (points[c + 1] - points[a + 1]) - (points[b + 1] - points[a + 1]) * (points[c] - points[a]) < 0
-    }
-
-    private fun add(first: Int, t: Int) {
-        for (c in 0..2) indices[used++] = (first + corners[t + c]).toShort()
     }
 
     private companion object {
@@ -193,6 +211,6 @@ class ManModel(private val exercise: Exercise, file: ByteArray) {
 
 /**
  * Draws triangles with a colour per corner: [points] are x, y pairs, [colors] ARGB, and the first [count] of
- * [indices], taken as unsigned, name the corners.
+ * [indices], taken as unsigned, name the corners. Calls of one frame have different [layer]s, from 0.
  */
-expect fun DrawScope.drawTriangles(points: FloatArray, colors: IntArray, indices: ShortArray, count: Int)
+expect fun DrawScope.drawTriangles(points: FloatArray, colors: IntArray, indices: ShortArray, count: Int, layer: Int)

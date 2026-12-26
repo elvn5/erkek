@@ -38,11 +38,7 @@ export const PLANK: Exercise = {
   restDepth: 0.5,
   hold: true,
   frames,
-  boxes: {
-    side: { left: -20, top: 80, width: 218, height: 86 },
-    front: { left: -46, top: 80, width: 92, height: 86 },
-    top: { left: -20, top: 52, width: 218, height: 100 },
-  },
+  height: 80,
   mat: { back: -14, front: 192, side: 38 },
   shadow: [0.12, 0.2],
   line: { from: 2, to: 146, behind: 19 },

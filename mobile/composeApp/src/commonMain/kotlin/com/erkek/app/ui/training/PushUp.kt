@@ -39,11 +39,7 @@ private fun pushUpFrames(depth: Float): List<Frame> {
 val PushUp = Exercise(
     model = "push-up-man.bin",
     restDepth = 0.5f,
-    boxes = mapOf(
-        Projection.Side to ViewBox(left = -20f, top = 96f, width = 204f, height = 102f),
-        Projection.Front to ViewBox(left = -58f, top = 96f, width = 116f, height = 102f),
-        Projection.Top to ViewBox(left = -20f, top = 60f, width = 204f, height = 120f),
-    ),
+    height = 96f,
     mat = Mat(back = -14f, front = 180f, side = 42f),
     line = StraightLine(from = 2f, to = 146f, behind = 19f),
     shadowBack = 0.12f, shadowUp = 0.2f,

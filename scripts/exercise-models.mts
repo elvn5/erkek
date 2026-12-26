@@ -774,8 +774,8 @@ function write(exercise: Exercise, build: () => void) {
   vertices = [];
   indices = [];
   build();
-  // The app draws three views and a shadow in one call, with uint16 indices.
-  if (vertices.length * 4 > 65536)
+  // The app draws the three small views in one call, with uint16 indices.
+  if (vertices.length * 3 > 65536)
     throw new Error(`${vertices.length} vertices are too many`);
   const out = Buffer.alloc(8 + vertices.length * 16 + indices.length * 2);
   out.writeUInt32LE(vertices.length, 0);

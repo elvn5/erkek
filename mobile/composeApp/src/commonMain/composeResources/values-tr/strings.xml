@@ -268,6 +268,8 @@
     <string name="pushup_side">Yandan</string>
     <string name="pushup_front">Önden</string>
     <string name="pushup_top">Üstten</string>
+    <string name="body_turn">Döndürmek için sürükle</string>
+    <string name="body_3d">3D görünüme dön</string>
     <string name="pushup_left">%1$d. seviyeye kalan şınav: %2$s</string>
     <string name="pushup_start">Sete başla</string>
     <string name="pushup_finish">Bitir</string>

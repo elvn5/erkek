@@ -63,11 +63,7 @@ export const SQUAT: Exercise = {
   model: 'squat-man.bin',
   restDepth: 0.5,
   frames,
-  boxes: {
-    side: { left: -54, top: 202, width: 150, height: 208 },
-    front: { left: -48, top: 202, width: 96, height: 208 },
-    top: { left: -54, top: 52, width: 150, height: 100 },
-  },
+  height: 202,
   mat: { back: -48, front: 90, side: 42 },
   shadow: [0.05, 0.07],
   line: { from: 88, to: 146, behind: 21 },

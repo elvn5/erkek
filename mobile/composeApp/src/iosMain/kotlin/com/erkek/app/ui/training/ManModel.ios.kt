@@ -8,7 +8,7 @@ import org.jetbrains.skia.VertexMode
 
 private val White = Paint().apply { color = -1 }
 
-actual fun DrawScope.drawTriangles(points: FloatArray, colors: IntArray, indices: ShortArray, count: Int) {
+actual fun DrawScope.drawTriangles(points: FloatArray, colors: IntArray, indices: ShortArray, count: Int, layer: Int) {
     drawContext.canvas.nativeCanvas
         .drawVertices(VertexMode.TRIANGLES, points, colors, null, indices.copyOf(count), BlendMode.MODULATE, White)
 }

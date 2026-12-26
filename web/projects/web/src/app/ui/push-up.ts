@@ -40,11 +40,7 @@ export const PUSH_UP: Exercise = {
   model: 'push-up-man.bin',
   restDepth: 0.5,
   frames,
-  boxes: {
-    side: { left: -20, top: 96, width: 204, height: 102 },
-    front: { left: -58, top: 96, width: 116, height: 102 },
-    top: { left: -20, top: 60, width: 204, height: 120 },
-  },
+  height: 96,
   mat: { back: -14, front: 180, side: 42 },
   shadow: [0.12, 0.2],
   line: { from: 2, to: 146, behind: 19 },

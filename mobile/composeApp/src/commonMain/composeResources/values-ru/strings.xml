@@ -276,6 +276,8 @@
     <string name="pushup_side">Сбоку</string>
     <string name="pushup_front">Спереди</string>
     <string name="pushup_top">Сверху</string>
+    <string name="body_turn">Потяните, чтобы повернуть</string>
+    <string name="body_3d">Вернуться к 3D-виду</string>
     <string name="pushup_left">Осталось отжиманий до уровня %1$d: %2$s</string>
     <string name="pushup_start">Начать подход</string>
     <string name="pushup_finish">Закончить</string>

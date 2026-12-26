@@ -2,6 +2,9 @@ package com.erkek.app.ui.training
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,12 +17,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -42,34 +48,42 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.width
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.erkek.app.data.AppContainer
 import com.erkek.app.data.Level
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.action_save
+import com.erkek.app.resources.body_3d
 import com.erkek.app.resources.body_title
+import com.erkek.app.resources.body_turn
 import com.erkek.app.resources.plank_how_long
 import com.erkek.app.resources.plank_in
 import com.erkek.app.resources.plank_less
@@ -101,9 +115,12 @@ import com.erkek.app.ui.toUiError
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -201,10 +218,10 @@ fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
     val left = bars.calculateLeftPadding(direction)
     val right = bars.calculateRightPadding(direction)
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // On a phone on its side the controls stand next to the views.
+        // On a phone on its side the controls stand next to the scene.
         val beside = maxHeight < 520.dp && maxWidth > maxHeight
         ExerciseCanvas(
-            vm,
+            vm, beside,
             left = left, top = top + HEADER,
             right = right + if (beside) PANEL_WIDTH else 0.dp,
             bottom = bottom + if (beside) 8.dp else PANEL_HEIGHT,
@@ -359,53 +376,147 @@ private fun HowDialog(training: Training, onClose: () -> Unit) {
 }
 
 /**
- * A man doing the exercise on the whole screen, seen from the side, the front and above; the views stay clear of the
- * given edges. The working muscles redden as he goes down.
+ * A man doing the exercise in 3D on the whole screen: a finger turns him, two come closer. The small views show him from
+ * the side, the front and above, and bring the camera there. The working muscles redden with the effort. All of it stays
+ * clear of the given edges.
  */
 @Composable
-private fun ExerciseCanvas(vm: BodyTrainingViewModel, left: Dp, top: Dp, right: Dp, bottom: Dp) {
+private fun ExerciseCanvas(vm: BodyTrainingViewModel, beside: Boolean, left: Dp, top: Dp, right: Dp, bottom: Dp) {
     val exercise = vm.training.exercise
     val model by produceState<ManModel?>(null, exercise) { value = ManModel(exercise, Res.readBytes("files/${exercise.model}")) }
+    val orbit = remember(exercise) { Orbit() }
+    LaunchedEffect(orbit) {
+        var last = withFrameNanos { it }
+        while (true) withFrameNanos {
+            orbit.step(min(0.1f, (it - last) / 1_000_000_000f))
+            last = it
+        }
+    }
     val scheme = MaterialTheme.colorScheme
     val background = scheme.surfaceContainerLow
     val mat = scheme.primary.copy(alpha = 0.16f).compositeOver(background)
     val description = stringResource(vm.training.animation)
-    val measurer = rememberTextMeasurer()
-    val labels = mapOf(
-        Projection.Side to stringResource(Res.string.pushup_side),
-        Projection.Front to stringResource(Res.string.pushup_front),
-        Projection.Top to stringResource(Res.string.pushup_top),
-    )
-    val labelStyle = MaterialTheme.typography.labelLarge.copy(color = scheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
-    Canvas(Modifier.fillMaxSize().background(background).semantics { contentDescription = description }) {
-        val area = Rect(left.toPx(), top.toPx(), size.width - right.toPx(), size.height - bottom.toPx())
-        if (area.width <= 0 || area.height <= 0) return@Canvas
-        val views = arrange(exercise.boxes, area)
-        val scale = views.scale
-        val length = exercise.mat.front - exercise.mat.back
-        val width = 2 * exercise.mat.side
-        val depth = momentAt(vm.seconds, exercise.hold).depth
+    BoxWithConstraints(Modifier.fillMaxSize().background(background)) {
+        val stage = DpRect(left, top, maxWidth - right, maxHeight - bottom)
+        val tiles = tiles(stage, beside)
+        val scene = if (beside) stage.copy(left = tiles.last().right + TILE_GAP) else stage.copy(bottom = tiles.first().top - TILE_GAP)
+        Canvas(
+            Modifier.fillMaxSize()
+                .pointerInput(orbit) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        if (zoom != 1f) orbit.zoom(zoom) else orbit.turn(-pan.x / density * 0.008f, pan.y / density * 0.008f)
+                    }
+                }
+                .semantics { contentDescription = description },
+        ) {
+            val man = model ?: return@Canvas
+            if (scene.width <= 40.dp || scene.height <= 60.dp) return@Canvas
+            val depth = momentAt(vm.seconds, exercise.hold).depth
+            man.pose(depth, scheme.primary)
+            fun ground(camera: Camera) = drawMat(exercise.mat, camera, mat, lerp(mat, scheme.primary, 0.45f))
 
-        views.corners.forEach { (view, corner) ->
-            val box = exercise.boxes.getValue(view)
-            fun at(x: Float, y: Float) = Offset(corner.x + (x - box.left) * scale, corner.y + (box.top - y) * scale)
-            // The mat: its edge, or the whole of it from above.
-            when (view) {
-                Projection.Top -> drawRoundRect(mat, at(exercise.mat.back, exercise.mat.side), Size(length, width) * scale, CornerRadius(5 * scale))
-                Projection.Side -> drawRoundRect(scheme.primary, at(exercise.mat.back, 0f), Size(length, 2.2f) * scale, CornerRadius(1.1f * scale), alpha = 0.45f)
-                Projection.Front -> drawRoundRect(scheme.primary, at(-exercise.mat.side, 0f), Size(width, 2.2f) * scale, CornerRadius(1.1f * scale), alpha = 0.45f)
-            }
-            if (view == Projection.Side) {
-                // The line that stays straight.
+            clip(scene) {
+                val camera = Camera(exercise, orbit.shot, inside(scene, sides = 12.dp, above = 8.dp, below = 28.dp))
                 val body = exercise.frames(depth)[1]
-                fun above(along: Float) = (body.o + body.x * along + body.y * exercise.line.behind).let { at(it.x, it.y) }
-                drawLine(
-                    scheme.primary, above(exercise.line.from), above(exercise.line.to), max(1.5.dp.toPx(), 0.8f * scale), StrokeCap.Round,
-                    PathEffect.dashPathEffect(floatArrayOf(5 * scale, 4 * scale)),
+                val line = { drawLine(exercise.line, body, camera, scheme.primary) }
+                // Behind his back: he hides the line from the front, and it hides him from behind and above.
+                val lineFirst = (body.y dot camera.near) < 0
+                val surface = ground(camera)
+                clipPath(surface) { man.drawShadow(this, camera, lerp(mat, Color.Black, 0.22f)) }
+                if (lineFirst) line()
+                man.draw(this, camera)
+                if (!lineFirst) line()
+            }
+            val cameras = View.entries.mapIndexed { i, view -> Camera(exercise, view.shot, inside(tiles[i], sides = 6.dp, above = 24.dp, below = 6.dp)) }
+            cameras.forEach { ground(it) }
+            man.drawTiles(this, cameras)
+        }
+
+        View.entries.forEachIndexed { i, view ->
+            val at = tiles[i]
+            Box(
+                Modifier.offset(at.left, at.top).size(at.width, at.height)
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.dp, scheme.outlineVariant, RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Button) { orbit.show(view) }
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                Text(
+                    stringResource(
+                        when (view) {
+                            View.Side -> Res.string.pushup_side
+                            View.Front -> Res.string.pushup_front
+                            View.Top -> Res.string.pushup_top
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, maxLines = 1,
                 )
             }
-            drawText(measurer, labels.getValue(view), corner + Offset(12.dp.toPx(), 0f), labelStyle)
         }
-        model?.draw(this, views, depth, accent = scheme.primary, shadow = lerp(mat, Color.Black, 0.22f))
+        if (orbit.free) {
+            Text(
+                stringResource(Res.string.body_turn),
+                Modifier.offset(scene.left, scene.bottom - 22.dp).width(scene.width),
+                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center,
+            )
+        } else {
+            val back = stringResource(Res.string.body_3d)
+            OutlinedIconButton(
+                onClick = { orbit.show(null) },
+                modifier = Modifier.offset(scene.right - 60.dp, scene.top).size(48.dp).semantics { contentDescription = back },
+            ) { Text("3D", fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
+private val TILE_GAP = 8.dp
+
+/** The places of the small views: a row under the scene, or a column to its left on a phone on its side. */
+private fun tiles(stage: DpRect, beside: Boolean): List<DpRect> = List(View.entries.size) { i ->
+    if (beside) {
+        val height = (stage.height - TILE_GAP * 2) / 3
+        val top = stage.top + (height + TILE_GAP) * i
+        DpRect(stage.left + 16.dp, top, stage.left + 130.dp, top + height)
+    } else {
+        val all = min(stage.width - 32.dp, 620.dp)
+        val width = (all - TILE_GAP * 2) / 3
+        val left = stage.left + (stage.width - all) / 2 + (width + TILE_GAP) * i
+        DpRect(left, stage.bottom - (stage.height * 0.2f).coerceIn(84.dp, 130.dp), left + width, stage.bottom)
+    }
+}
+
+private fun DrawScope.inside(area: DpRect, sides: Dp, above: Dp, below: Dp) =
+    Rect((area.left + sides).toPx(), (area.top + above).toPx(), (area.right - sides).toPx(), (area.bottom - below).toPx())
+
+private inline fun DrawScope.clip(area: DpRect, draw: DrawScope.() -> Unit) =
+    clipRect(area.left.toPx(), area.top.toPx(), area.right.toPx(), area.bottom.toPx()) { draw() }
+
+/** The slab he exercises on; returns the outline of its surface. */
+private fun DrawScope.drawMat(mat: Mat, camera: Camera, color: Color, edge: Color): Path {
+    fun outline(y: Float) = Path().apply {
+        val radius = 5f
+        for (i in 0 until 4 * 7) {
+            val quarter = i / 7
+            val a = (quarter + i % 7 / 6f) * PI.toFloat() / 2
+            val x = (if (quarter == 0 || quarter == 3) mat.front - radius else mat.back + radius) + radius * cos(a)
+            val z = (if (quarter < 2) mat.side - radius else radius - mat.side) + radius * sin(a)
+            val p = camera.project(Vec(x, y, z))
+            if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
+        }
+        close()
+    }
+    // Seen from above, the lower outline shows only where the edge of the slab does.
+    drawPath(outline(-2.5f), edge)
+    return outline(-0.3f).also { drawPath(it, color) }
+}
+
+/** The line that stays straight, in dashes that get smaller with the distance. */
+private fun DrawScope.drawLine(line: StraightLine, body: Frame, camera: Camera, color: Color) {
+    fun at(along: Float) = camera.project(body.o + body.x * along + body.y * line.behind)
+    val width = max(1.5.dp.toPx(), camera.focal / camera.distance)
+    var from = line.from
+    while (from < line.to) {
+        drawLine(color, at(from), at(min(line.to, from + 5)), width, StrokeCap.Round)
+        from += 9
     }
 }

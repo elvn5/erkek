@@ -37,11 +37,7 @@ val Plank = Exercise(
     model = "plank-man.bin",
     restDepth = 0.5f,
     hold = true,
-    boxes = mapOf(
-        Projection.Side to ViewBox(left = -20f, top = 80f, width = 218f, height = 86f),
-        Projection.Front to ViewBox(left = -46f, top = 80f, width = 92f, height = 86f),
-        Projection.Top to ViewBox(left = -20f, top = 52f, width = 218f, height = 100f),
-    ),
+    height = 80f,
     mat = Mat(back = -14f, front = 192f, side = 38f),
     line = StraightLine(from = 2f, to = 146f, behind = 19f),
     shadowBack = 0.12f, shadowUp = 0.2f,

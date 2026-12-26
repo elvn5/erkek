@@ -27,9 +27,6 @@ data class Frame(val o: Vec, val x: Vec, val y: Vec, val z: Vec) {
     fun mirrored() = Frame(o.mirrored(), x.mirrored(), y.mirrored(), z.mirrored())
 }
 
-/** What a view shows, in centimetres of its own axes: [left] and [top] are the coordinates of its corner. */
-class ViewBox(val left: Float, val top: Float, val width: Float, val height: Float)
-
 /** The mat: from [back] to [front] along x, and [side] to each side. */
 class Mat(val back: Float, val front: Float, val side: Float)
 
@@ -41,10 +38,11 @@ class Exercise(
     val model: String,
     /** The depth at which the model was built. */
     val restDepth: Float,
-    val boxes: Map<Projection, ViewBox>,
+    /** The highest he or the line gets, and a little more. */
+    val height: Float,
     val mat: Mat,
     val line: StraightLine,
-    /** How far a centimetre of height throws the shadow that is seen from above: back and up the screen. */
+    /** How far a centimetre of height throws the shadow on the mat: back and away from the viewer of the side view. */
     val shadowBack: Float,
     val shadowUp: Float,
     /** A position to hold: seconds count instead of repetitions, and the movement is only breathing. */

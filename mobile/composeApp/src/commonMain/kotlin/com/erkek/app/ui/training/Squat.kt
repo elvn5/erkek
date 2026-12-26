@@ -66,11 +66,7 @@ private fun squatFrames(depth: Float): List<Frame> {
 val Squat = Exercise(
     model = "squat-man.bin",
     restDepth = 0.5f,
-    boxes = mapOf(
-        Projection.Side to ViewBox(left = -54f, top = 202f, width = 150f, height = 208f),
-        Projection.Front to ViewBox(left = -48f, top = 202f, width = 96f, height = 208f),
-        Projection.Top to ViewBox(left = -54f, top = 52f, width = 150f, height = 100f),
-    ),
+    height = 202f,
     mat = Mat(back = -48f, front = 90f, side = 42f),
     line = StraightLine(from = 88f, to = 146f, behind = 21f),
     shadowBack = 0.05f, shadowUp = 0.07f,
