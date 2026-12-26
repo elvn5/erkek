@@ -1313,10 +1313,20 @@ export interface components {
         };
         SetRequest: {
             count: number;
+            /**
+             * Format: date
+             * @description The date where the user is; a day of training counts once towards a quest. Today in UTC when missing
+             */
+            day?: string;
         };
         PlankRequest: {
             /** @description The seconds it was held */
             count: number;
+            /**
+             * Format: date
+             * @description The date where the user is; a day of training counts once towards a quest. Today in UTC when missing
+             */
+            day?: string;
         };
         CompletedQuest: {
             position: number;
@@ -1336,6 +1346,8 @@ export interface components {
             startedAt: string | null;
             /** @description The card attached to the quest; bmi tells how to calculate the body mass index */
             card: string | null;
+            /** @description Counted by the sets of the body training, one a day, and not by hand */
+            training: boolean;
         };
         Error: {
             error: string;

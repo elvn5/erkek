@@ -34,6 +34,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 /**
  * Typed client for the Erkek REST API (`/api/v1`).
@@ -328,10 +332,12 @@ class ApiClient(
     suspend fun level(): Level = authGet("me/level")
 
     /** Records a set of an exercise, for the plank its seconds; the same [id] never counts twice. */
+    @OptIn(ExperimentalTime::class)
     suspend fun addSet(exercise: TrainingSet, id: String, count: Int): Level = authorized {
         http.put("me/${exercise.path}/${id.encodeURLPathPart()}") {
             bearerAuth(it)
-            setBody(SetRequest(count))
+            // The date where the user is: a day of training counts once towards a quest.
+            setBody(SetRequest(count, Clock.System.todayIn(TimeZone.currentSystemDefault()).toString()))
         }
     }.bodyOrThrow()
 

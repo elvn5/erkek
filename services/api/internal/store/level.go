@@ -75,15 +75,26 @@ func (s *Store) Level(ctx context.Context, userID string) (Level, error) {
 }
 
 // AddSet records a set of an exercise: its repetitions, or the seconds of a plank. A set that is already there is left as it is.
-func (s *Store) AddSet(ctx context.Context, exercise Exercise, userID, setID string, count int) (Level, error) {
+// The day, "2006-01-02" where the user is, counts towards the current quest if training counts it.
+func (s *Store) AddSet(ctx context.Context, exercise Exercise, userID, setID string, count int, day string) (Level, error) {
 	if err := exercise.check(count); err != nil {
 		return Level{}, err
 	}
-	_, err := s.db.NewRaw(`
-		INSERT INTO ? (user_id, id, count) VALUES (?, ?, ?)
-		ON CONFLICT DO NOTHING`, bun.Ident(string(exercise)), userID, setID, count).Exec(ctx)
+	err := s.db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		res, err := tx.NewRaw(`
+			INSERT INTO ? (user_id, id, count) VALUES (?, ?, ?)
+			ON CONFLICT DO NOTHING`, bun.Ident(string(exercise)), userID, setID, count).Exec(ctx)
+		if err != nil {
+			return mapErr(err)
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return nil
+		}
+		_, err = advanceQuest(ctx, tx, userID, &day)
+		return err
+	})
 	if err != nil {
-		return Level{}, mapErr(err)
+		return Level{}, err
 	}
 	return s.Level(ctx, userID)
 }

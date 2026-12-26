@@ -183,6 +183,7 @@
     <string name="quests_subtitle">One quest at a time</string>
     <string name="quest_kicker">Quest %1$d</string>
     <string name="quest_step">Mark one done</string>
+    <string name="quest_train">Go train</string>
     <string name="quest_complete">Quest complete!</string>
     <string name="quest_complete_next">Quest complete! A new quest is open.</string>
     <string name="quests_done_title">All quests done for now</string>

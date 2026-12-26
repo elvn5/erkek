@@ -65,6 +65,8 @@ import com.erkek.app.resources.quest_complete
 import com.erkek.app.resources.quest_complete_next
 import com.erkek.app.resources.quest_kicker
 import com.erkek.app.resources.quest_step
+import com.erkek.app.resources.quest_train
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.erkek.app.resources.quests_done_text
 import com.erkek.app.resources.quests_done_title
 import com.erkek.app.resources.quests_subtitle
@@ -86,10 +88,6 @@ class QuestsViewModel(private val container: AppContainer) : ViewModel() {
         private set
     var busy by mutableStateOf(false)
         private set
-
-    init {
-        load()
-    }
 
     fun load() {
         error = null
@@ -122,7 +120,12 @@ internal val QuestGold = Color(0xFFF5B301)
 /** The quest path: the current quest's card on top, the map below with the road ahead in fog. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QuestsScreen(vm: QuestsViewModel, onBack: () -> Unit) {
+fun QuestsScreen(vm: QuestsViewModel, onBack: () -> Unit, onTrain: () -> Unit) {
+    // Also on the way back from the training, which counts towards the quest.
+    LifecycleStartEffect(vm) {
+        vm.load()
+        onStopOrDispose {}
+    }
     val snackbar = LocalSnackbar.current
     val scope = rememberCoroutineScope()
     Scaffold(
@@ -152,6 +155,7 @@ fun QuestsScreen(vm: QuestsViewModel, onBack: () -> Unit) {
                 path,
                 busy = vm.busy,
                 modifier = Modifier.padding(padding),
+                onTrain = onTrain,
                 onStep = {
                     vm.step(
                         onCompleted = { p ->
@@ -172,7 +176,7 @@ fun QuestsScreen(vm: QuestsViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun QuestsContent(path: QuestPath, busy: Boolean, modifier: Modifier, onStep: () -> Unit) {
+private fun QuestsContent(path: QuestPath, busy: Boolean, modifier: Modifier, onTrain: () -> Unit, onStep: () -> Unit) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var viewport by remember { mutableIntStateOf(0) }
@@ -199,7 +203,7 @@ private fun QuestsContent(path: QuestPath, busy: Boolean, modifier: Modifier, on
                 },
             ) {
                 val current = path.current
-                if (current != null) QuestCard(current, busy, onStep) else DoneCard()
+                if (current != null) QuestCard(current, busy, onTrain, onStep) else DoneCard()
             }
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
@@ -219,7 +223,7 @@ internal fun CardFrame(modifier: Modifier = Modifier, content: @Composable Colum
 }
 
 @Composable
-private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = CardFrame {
+private fun QuestCard(quest: CurrentQuest, busy: Boolean, onTrain: () -> Unit, onStep: () -> Unit) = CardFrame {
     Text(
         stringResource(Res.string.quest_kicker, quest.position).uppercase(),
         color = MaterialTheme.colorScheme.primary,
@@ -239,7 +243,7 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = 
     if (quest.card == "bmi") BmiCard(Modifier.padding(top = 12.dp))
     QuestProgress(quest, Modifier.padding(top = 14.dp))
     Button(
-        onClick = onStep,
+        onClick = if (quest.training) onTrain else onStep,
         enabled = !busy,
         modifier = Modifier.padding(top = 14.dp),
         colors = ButtonDefaults.buttonColors(
@@ -247,9 +251,11 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = 
             contentColor = MaterialTheme.colorScheme.surface,
         ),
     ) {
-        Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(Res.string.quest_step), fontWeight = FontWeight.Bold)
+        if (!quest.training) {
+            Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(stringResource(if (quest.training) Res.string.quest_train else Res.string.quest_step), fontWeight = FontWeight.Bold)
     }
 }
 

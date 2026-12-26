@@ -183,6 +183,7 @@
     <string name="quests_subtitle">Бир убакта бир квест</string>
     <string name="quest_kicker">%1$d-квест</string>
     <string name="quest_step">Бирөөнү аткардым</string>
+    <string name="quest_train">Машыгууга өтүү</string>
     <string name="quest_complete">Квест аткарылды!</string>
     <string name="quest_complete_next">Квест аткарылды! Жаңы квест ачылды.</string>
     <string name="quests_done_title">Азырынча бардык квесттер аткарылды</string>

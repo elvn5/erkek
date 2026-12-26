@@ -14,9 +14,18 @@ class PlainMap {
   readonly path = input();
 }
 
-describe('the card attached to a quest', () => {
-  async function open(card: string | null): Promise<HTMLElement> {
-    const current = { position: 1, title: 'Q', description: '', target: 30, progress: 0, startedAt: null, card };
+describe('the current quest', () => {
+  async function open(card: string | null, training = false): Promise<HTMLElement> {
+    const current = {
+      position: 1,
+      title: 'Q',
+      description: '',
+      target: 30,
+      progress: 0,
+      startedAt: null,
+      card,
+      training,
+    };
     TestBed.overrideComponent(QuestsPage, { remove: { imports: [QuestMap] }, add: { imports: [PlainMap] } });
     TestBed.configureTestingModule({
       providers: [
@@ -36,6 +45,14 @@ describe('the card attached to a quest', () => {
 
   it('is missing without one, or with one this version does not know', async () => {
     expect((await open('later')).querySelector('app-bmi-card')).toBeNull();
+  });
+
+  it('leads to the training when that counts the quest, and is marked by hand otherwise', async () => {
+    const training = await open(null, true);
+    expect(training.querySelector('.quest-step')?.getAttribute('href')).toBe('/level-up');
+    TestBed.resetTestingModule();
+    const byHand = await open(null);
+    expect(byHand.querySelector('.quest-step')?.textContent).toContain('Mark one done');
   });
 
   it('gives an example that adds up', async () => {

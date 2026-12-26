@@ -359,6 +359,12 @@ export const MESSAGES = {
   ],
   Level: ['Уровень', 'Seviye', 'Деңгээл'],
   'Until level {n}': ['До уровня {n}', 'Seviye {n} için', '{n}-деңгээлге чейин'],
+  'Go train': ['К тренировкам', 'Antrenmana git', 'Машыгууга өтүү'],
+  'training counts this quest': [
+    'Этот квест засчитывают тренировки в «Прокачке»',
+    'Bu görevi antrenmanlar sayar',
+    'Бул квестти машыгуулар эсептейт',
+  ],
   'Go to the quest': ['Перейти к квесту', 'Göreve git', 'Квестке өтүү'],
   'Quests completed': ['Квестов пройдено', 'Tamamlanan görev', 'Аткарылган квест'],
   'Actions done': ['Действий выполнено', 'Yapılan adım', 'Жасалган аракет'],

@@ -183,6 +183,7 @@
     <string name="quests_subtitle">Her seferinde bir görev</string>
     <string name="quest_kicker">Görev %1$d</string>
     <string name="quest_step">Bir tane yapıldı</string>
+    <string name="quest_train">Antrenmana git</string>
     <string name="quest_complete">Görev tamamlandı!</string>
     <string name="quest_complete_next">Görev tamamlandı! Yeni bir görev açıldı.</string>
     <string name="quests_done_title">Şimdilik tüm görevler tamam</string>

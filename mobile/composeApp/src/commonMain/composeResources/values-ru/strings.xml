@@ -191,6 +191,7 @@
     <string name="quests_subtitle">Один квест за раз</string>
     <string name="quest_kicker">Квест %1$d</string>
     <string name="quest_step">Отметить выполнение</string>
+    <string name="quest_train">К тренировкам</string>
     <string name="quest_complete">Квест пройден!</string>
     <string name="quest_complete_next">Квест пройден! Открыт новый квест.</string>
     <string name="quests_done_title">Все квесты пока пройдены</string>

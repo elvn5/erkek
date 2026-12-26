@@ -218,7 +218,14 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                     ExploreScreen(viewModel { ExploreViewModel(container, q) })
                 }
                 composable<NotificationsRoute> { NotificationsScreen(viewModel { NotificationsViewModel(container) }) }
-                composable<QuestsRoute> { QuestsScreen(viewModel { QuestsViewModel(container) }, onBack = { nav.popBackStack() }) }
+                composable<QuestsRoute> { 
+                    QuestsScreen(
+                        viewModel { QuestsViewModel(container) },
+                        onBack = { nav.popBackStack() },
+                        // Back to the level page if the quest was opened from there.
+                        onTrain = { if (!nav.popBackStack<LevelRoute>(inclusive = false)) nav.navigate(LevelRoute) },
+                    )
+                }
                 composable<LevelRoute> { LevelScreen(viewModel { LevelViewModel(container) }) }
                 composable<BodyTrainingRoute> { entry ->
                     val training = Training.valueOf(entry.toRoute<BodyTrainingRoute>().training)

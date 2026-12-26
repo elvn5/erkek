@@ -170,7 +170,7 @@ class ApiClientTest {
             assertEquals(HttpMethod.Post, req.method)
             respond(
                 """{"completed":[{"position":1,"title":"First","target":10,"completedAt":"2026-01-01T00:00:00Z"}],""" +
-                    """"current":{"position":2,"title":"Second","description":"d","target":3,"progress":0,"startedAt":null,"card":"bmi"}}""",
+                    """"current":{"position":2,"title":"Second","description":"d","target":3,"progress":0,"startedAt":null,"card":"bmi","training":true}}""",
                 HttpStatusCode.OK,
                 jsonHeaders,
             )
@@ -182,6 +182,7 @@ class ApiClientTest {
         assertEquals(2, path.current?.position)
         assertEquals(3, path.current?.target)
         assertEquals("bmi", path.current?.card)
+        assertEquals(true, path.current?.training)
     }
 
     @Test
@@ -189,7 +190,8 @@ class ApiClientTest {
         val engine = MockEngine { req ->
             assertEquals("https://api.test/api/v1/me/squats/set-1", req.url.toString())
             assertEquals(HttpMethod.Put, req.method)
-            assertEquals("{\"count\":12}", req.body.toByteArray().decodeToString())
+            val body = req.body.toByteArray().decodeToString()
+            assertTrue(Regex("""\{"count":12,"day":"\d{4}-\d\d-\d\d"}""").matches(body), body)
             respond("{\"level\":2,\"questsCompleted\":0,\"pushUps\":0,\"pushUpsPerLevel\":100,\"squats\":112,\"squatsPerLevel\":100}", HttpStatusCode.OK, jsonHeaders)
         }
         val level = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine).addSet(TrainingSet.Squats, "set-1", 12)

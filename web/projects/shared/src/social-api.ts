@@ -124,13 +124,13 @@ export class SocialApi {
   level(): Observable<Level> {
     return this.http.get<Level>(`${this.base}/me/level`);
   }
-  /** Records a set of an exercise, for the plank its seconds; the same `id` never counts twice. */
+  /** Records a set of an exercise done today, for the plank its seconds; the same `id` never counts twice. */
   addSet(
     exercise: 'push-ups' | 'squats' | 'plank' | 'pike-push-ups' | 'side-plank-raises',
     id: string,
     count: number,
   ): Observable<Level> {
-    return this.http.put<Level>(`${this.base}/me/${exercise}/${enc(id)}`, { count });
+    return this.http.put<Level>(`${this.base}/me/${exercise}/${enc(id)}`, { count, day: localDay(new Date()) });
   }
 
   // ---- views ----
@@ -147,4 +147,10 @@ function page(params: Record<string, string>, cursor?: string | null): HttpParam
   let p = new HttpParams({ fromObject: params });
   if (cursor) p = p.set('cursor', cursor);
   return p;
+}
+
+/** The date where the user is, such as 2026-01-31. */
+function localDay(d: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }

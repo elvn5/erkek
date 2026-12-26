@@ -3,6 +3,8 @@ package store
 import (
 	"context"
 	"time"
+
+	"github.com/uptrace/bun"
 )
 
 // CompletedQuest is a quest the user has already finished; Position counts them in the order they were finished. Its description is left out:
@@ -25,6 +27,8 @@ type CurrentQuest struct {
 	StartedAt   *time.Time `bun:"started_at" json:"startedAt"`
 	// The card attached to the quest, such as "bmi"; nil when there is none.
 	Card *string `bun:"card" json:"card"`
+	// Counted by the sets of the body training, a day at a time, and not by hand.
+	Training bool `bun:"training" json:"training"`
 }
 
 // QuestPath is what a user may see of the path: what they finished and the current quest.
@@ -38,7 +42,7 @@ type QuestPath struct {
 // A quest without a position has left the path: it is never current, but stays among the finished ones of whoever did
 // it. So quests are numbered by the user's own path.
 const currentQuestSQL = `
-SELECT q.id, q.title, q.description, q.target, q.card,
+SELECT q.id, q.title, q.description, q.target, q.card, q.training,
        (SELECT count(*) + 1 FROM quest_progress WHERE user_id = ?0 AND completed_at IS NOT NULL) AS position,
        coalesce(p.progress, 0) AS progress, p.started_at
 FROM quests q
@@ -70,22 +74,43 @@ func (s *Store) QuestPath(ctx context.Context, userID string) (QuestPath, error)
 
 // AdvanceQuest records one more completed action on the current quest and finishes the
 // quest when it reaches its target; the next quest then becomes current.
-// It returns ValidationError when there is no current quest.
+// It returns ValidationError when there is no current quest, or when training counts it.
 func (s *Store) AdvanceQuest(ctx context.Context, userID string) (QuestPath, error) {
-	res, err := s.db.NewRaw(`
-		INSERT INTO quest_progress AS p (user_id, quest_id, progress, completed_at)
-		SELECT ?0, c.id, 1, CASE WHEN c.target <= 1 THEN now() END
+	counted, err := advanceQuest(ctx, s.db, userID, nil)
+	if err != nil {
+		return QuestPath{}, err
+	}
+	path, err := s.QuestPath(ctx, userID)
+	if err != nil {
+		return QuestPath{}, err
+	}
+	if !counted {
+		if path.Current != nil {
+			return QuestPath{}, ValidationError{Msg: "training counts this quest"}
+		}
+		return QuestPath{}, ValidationError{Msg: "there is no active quest"}
+	}
+	return path, nil
+}
+
+// advanceQuest adds one to the current quest: a training of the given day to a quest that training counts, once a
+// day, or an action done by hand, without a day, to any other. It tells whether that counted.
+func advanceQuest(ctx context.Context, db bun.IDB, userID string, day *string) (bool, error) {
+	res, err := db.NewRaw(`
+		INSERT INTO quest_progress AS p (user_id, quest_id, progress, completed_at, trained_on)
+		SELECT ?0, c.id, 1, CASE WHEN c.target <= 1 THEN now() END, ?1::date
 		FROM (`+currentQuestSQL+`) c
+		WHERE c.training = (?1::date IS NOT NULL)
 		ON CONFLICT (user_id, quest_id) DO UPDATE
 		SET progress     = p.progress + 1,
 		    completed_at = CASE WHEN p.progress + 1 >= (SELECT target FROM quests WHERE id = p.quest_id)
-		                        THEN now() END
-		WHERE p.completed_at IS NULL`, userID).Exec(ctx)
+		                        THEN now() END,
+		    trained_on   = excluded.trained_on
+		WHERE p.completed_at IS NULL
+		  AND (excluded.trained_on IS NULL OR p.trained_on IS NULL OR p.trained_on < excluded.trained_on)`, userID, day).Exec(ctx)
 	if err != nil {
-		return QuestPath{}, mapErr(err)
+		return false, mapErr(err)
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return QuestPath{}, ValidationError{Msg: "there is no active quest"}
-	}
-	return s.QuestPath(ctx, userID)
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }

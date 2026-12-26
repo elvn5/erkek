@@ -1552,11 +1552,13 @@ components:
       required: [count]
       properties:
         count: { type: integer, minimum: 1, maximum: 1000 }
+        day: { type: string, format: date, description: "The date where the user is; a day of training counts once towards a quest. Today in UTC when missing" }
     PlankRequest:
       type: object
       required: [count]
       properties:
         count: { type: integer, minimum: 1, maximum: 3600, description: The seconds it was held }
+        day: { type: string, format: date, description: "The date where the user is; a day of training counts once towards a quest. Today in UTC when missing" }
     CompletedQuest:
       type: object
       required: [position, title, target, completedAt]
@@ -1567,7 +1569,7 @@ components:
         completedAt: { type: string, format: date-time }
     CurrentQuest:
       type: object
-      required: [position, title, description, target, progress, startedAt, card]
+      required: [position, title, description, target, progress, startedAt, card, training]
       properties:
         position: { type: integer }
         title: { type: string }
@@ -1576,6 +1578,7 @@ components:
         progress: { type: integer }
         startedAt: { type: [string, "null"], format: date-time }
         card: { type: [string, "null"], description: "The card attached to the quest; bmi tells how to calculate the body mass index" }
+        training: { type: boolean, description: "Counted by the sets of the body training, one a day, and not by hand" }
     Error:
       type: object
       required: [error]

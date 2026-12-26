@@ -44,10 +44,14 @@ import { QuestMap } from '../ui/quest-map';
               </div>
               <span class="quest-count">{{ q.progress }} / {{ q.target }}</span>
             </div>
-            <button type="button" class="pill-btn pill-inverse quest-step" [disabled]="busy()" (click)="step()">
-              <i class="pi pi-plus"></i>
-              {{ 'Mark one done' | t }}
-            </button>
+            @if (q.training) {
+              <a class="pill-btn pill-inverse quest-step" routerLink="/level-up">{{ 'Go train' | t }}</a>
+            } @else {
+              <button type="button" class="pill-btn pill-inverse quest-step" [disabled]="busy()" (click)="step()">
+                <i class="pi pi-plus"></i>
+                {{ 'Mark one done' | t }}
+              </button>
+            }
           } @else {
             <h2 class="quest-title">{{ 'All quests done for now' | t }}</h2>
             <p class="quest-text">{{ 'You’ve walked the whole road that’s open. New quests will appear here.' | t }}</p>

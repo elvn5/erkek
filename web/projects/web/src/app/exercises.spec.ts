@@ -253,7 +253,7 @@ describe('exercises', () => {
     await click('Save');
     const saved = http.expectOne((r) => r.method === 'PUT');
     expect(saved.request.url).toContain('/api/v1/me/plank/');
-    expect(saved.request.body).toEqual({ count: 63 });
+    expect(saved.request.body).toEqual({ count: 63, day: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) });
     saved.flush({ ...level, level: 2, plankSeconds: 343 });
     expect(toast.add).toHaveBeenLastCalledWith(
       expect.objectContaining({ summary: 'You reached level 2!', detail: '+1:03' }),
@@ -278,7 +278,7 @@ describe('exercises', () => {
     await click('Save');
     const failed = http.expectOne((r) => r.method === 'PUT');
     expect(failed.request.url).toContain(`/api/v1/me/${id}/`);
-    expect(failed.request.body).toEqual({ count: 5 });
+    expect(failed.request.body).toEqual({ count: 5, day: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) });
     failed.flush({ error: 'internal error' }, { status: 500, statusText: '' });
     await settle();
 
