@@ -83,6 +83,30 @@ enum class Training(
         steps = listOf(Res.string.side_plank_step_lie, Res.string.side_plank_step_up, Res.string.side_plank_step_down, Res.string.side_plank_step_sides),
         pace = Res.string.training_pace,
         max = 1000, done = Level::sidePlankRaises, target = Level::sidePlankRaisesPerLevel,
+    ),
+    NeckCurls(
+        NeckCurl, TrainingSet.NeckCurls,
+        title = Res.string.neck_curl_title,
+        plural = Res.string.neck_curl_plural,
+        animation = Res.string.cd_neck_curl,
+        perLevel = Res.string.neck_curl_per_level,
+        left = Res.string.neck_curl_left,
+        muscles = Res.string.neck_curl_muscles,
+        steps = listOf(Res.string.neck_curl_step_lie, Res.string.neck_curl_step_up, Res.string.neck_curl_step_down, Res.string.neck_careful),
+        pace = Res.string.training_pace,
+        max = 1000, done = Level::neckCurls, target = Level::neckCurlsPerLevel,
+    ),
+    NeckExtensions(
+        NeckExtension, TrainingSet.NeckExtensions,
+        title = Res.string.neck_extension_title,
+        plural = Res.string.neck_extension_plural,
+        animation = Res.string.cd_neck_extension,
+        perLevel = Res.string.neck_extension_per_level,
+        left = Res.string.neck_extension_left,
+        muscles = Res.string.neck_extension_muscles,
+        steps = listOf(Res.string.neck_extension_step_stand, Res.string.neck_extension_step_down, Res.string.neck_extension_step_up, Res.string.neck_careful),
+        pace = Res.string.training_pace,
+        max = 1000, done = Level::neckExtensions, target = Level::neckExtensionsPerLevel,
     );
 
     /** Repetitions done towards the next level. */

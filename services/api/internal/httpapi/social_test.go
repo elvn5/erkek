@@ -349,4 +349,9 @@ func TestLevelEndpoints(t *testing.T) {
 	if l.Level != 7 || l.SidePlankRaises != 100 || l.PlankSeconds != 300 {
 		t.Fatalf("after the side plank raises: %+v", l)
 	}
+	h.call("PUT", "/api/v1/me/neck-curls/11111111-1111-4111-8111-111111111111", u.AccessToken, map[string]int{"count": 100}, http.StatusOK, nil)
+	h.call("PUT", "/api/v1/me/neck-extensions/11111111-1111-4111-8111-111111111111", u.AccessToken, map[string]int{"count": 200}, http.StatusOK, &l)
+	if l.Level != 10 || l.NeckCurls != 100 || l.NeckExtensions != 200 {
+		t.Fatalf("after the neck: %+v", l)
+	}
 }

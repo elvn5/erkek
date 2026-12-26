@@ -44,6 +44,13 @@ const { SIDE_PLANK_RAISE, SIDE_PLANK_WRIST } = (await import(
   `${ui}/side-plank-raise.ts`
 )) as typeof import("../web/projects/web/src/app/ui/side-plank-raise.ts");
 
+const { NECK_CURL } = (await import(
+  `${ui}/neck-curl.ts`
+)) as typeof import("../web/projects/web/src/app/ui/neck-curl.ts");
+const { NECK_EXTENSION } = (await import(
+  `${ui}/neck-extension.ts`
+)) as typeof import("../web/projects/web/src/app/ui/neck-extension.ts");
+
 type Sdf = (p: Vec) => number;
 
 /** The order of the palettes in man-renderer.ts and ManModel.kt. */
@@ -478,11 +485,12 @@ function meshSkin(
   lo: Vec,
   hi: Vec,
   skin: (p: Vec) => Skin,
+  // How far along the body a place is, for the cut through the neck.
+  alongBody = (p: Vec) => local(m.frames[BODY], p)[0],
 ) {
   const cutAt = 150;
   const look = (p: Vec) => ({ ...skin(p), color: COLOR.skin });
   // Towards its end each part sinks a little under the other one, which hides the seam.
-  const alongBody = (p: Vec) => local(m.frames[BODY], p)[0];
   // Arms that reach past the head stay whole.
   const bodyPart: Sdf = (p) => {
     const armD = Math.min(m.arms[0](p), m.arms[1](p));
@@ -651,6 +659,8 @@ interface Bent {
   exercise: Exercise;
   /** The legs come close to the chest, and he stands on his toes. */
   folded: boolean;
+  /** The head nods far: the neck bends with it. */
+  nods?: boolean;
   /** The boxes of the skin and of the shorts. */
   skin: [Vec, Vec];
   shorts: [Vec, Vec];
@@ -660,7 +670,7 @@ interface Bent {
   shoe: [Vec, Vec];
   /** The hand of the near side, its box, and whether it stays on the floor. */
   hand(fore: Frame): { shape: Sdf; box: [Vec, Vec]; onFloor: boolean };
-  /** How much the working muscles of the legs and of the arms redden. */
+  /** How much the working muscles of the legs and of the arms with the neck redden. */
   legs: number;
   arms(m: Man, p: Vec, triceps: number): number;
 }
@@ -671,12 +681,25 @@ function buildBent(x: Bent) {
   const b = frames[BODY];
   const head: Frame = { ...frames[HEAD], o: world(frames[HEAD], [6, 0.4, 0]) };
   const [thighF, shinF, foreF] = [frames[THIGH], frames[SHIN], frames[FORE]];
+  // A bent neck: its lower end stays with the body, the rest goes half the way with the head.
+  const nape = frames[HEAD];
+  const halfway: Frame = {
+    ...nape,
+    x: unit(add(b.x, nape.x)),
+    y: unit(add(b.y, nape.y)),
+  };
+  const bentNeck = all(
+    3,
+    inFrame(b, limb([140, 1.2, 0], 6.4, [147, 1.4, 0], 6.3)),
+    inFrame(halfway, (p) => neck([p[0] + 147, p[1] + 1.2, p[2]])),
+  );
+  const neckNow = x.nods ? bentNeck : inFrame(b, neck);
   const legsNow = both(all(2.4, inFrame(thighF, thigh), inFrame(shinF, shin)));
   const m = stand(
     frames,
     head,
     HEAD,
-    all(3.5, legsNow, inFrame(b, torso), inFrame(b, neck)),
+    all(3.5, legsNow, inFrame(b, torso), neckNow),
     [
       [UPPER, FORE],
       [UPPER + OTHER, FORE + OTHER],
@@ -769,8 +792,17 @@ function buildBent(x: Bent) {
   };
   const shinEnd = thighF.o;
 
+  const faceNow = inFrame(head, face);
+  /** How much a place above the shoulders moves with the head. */
+  const withHead = (p: Vec) => {
+    if (!x.nods) return smooth((local(b, p)[0] - 143) / 13);
+    // All of the face, down to the chin that comes to the chest, and the neck little by little.
+    const onFace = smooth((bentNeck(p) - faceNow(p)) / 5 + 0.3);
+    return Math.max(onFace, smooth((local(halfway, p)[0] + 4) / 13));
+  };
+
   everything = (p) => Math.min(m.man(p), shorts(p), shoe(p), hand(p), p[1]);
-  meshSkin(m, shorts, ...x.skin, (p) => {
+  const skin = (p: Vec): Skin => {
     const arm = armSkin(m, p);
     if (arm.onArm || arm.w > 0) return { ...arm, heat: x.arms(m, p, arm.heat) };
     const up = local(b, p)[0];
@@ -778,11 +810,18 @@ function buildBent(x: Bent) {
       return {
         a: BODY,
         b: HEAD,
-        w: smooth((up - 143) / 13),
+        w: withHead(p),
         heat: x.arms(m, p, 0),
       };
     return legSkin(p);
-  });
+  };
+  meshSkin(
+    m,
+    shorts,
+    ...x.skin,
+    skin,
+    x.nods ? (p) => local(nape, p)[0] + 147 : undefined,
+  );
   mesh(shorts, ...x.shorts, 2, (p) => ({
     ...legSkin(p),
     color: COLOR.shorts,
@@ -908,6 +947,118 @@ const buildPikePushUp = () =>
       const { front, middle } = deltoid(m, p);
       return Math.max(front, middle * 0.55, triceps * 0.6);
     },
+  });
+
+// ---- the neck ----
+
+/** A muscle along the neck on both sides, by its places in the body, `y` being its depth, front to back. */
+const neckMuscle = (m: Man, p: Vec, low: Vec, high: Vec, r: number) => {
+  const inBody = both(limb(low, r, [147, (low[1] + high[1]) / 2, high[2]], r));
+  const inHead = both(limb([-6, high[1], high[2]], r, high, r));
+  return Math.max(
+    near(inBody, local(m.frames[BODY], p), 3),
+    near(inHead, local(m.head, p), 3),
+  );
+};
+
+const buildNeckCurl = () =>
+  buildBent({
+    exercise: NECK_CURL,
+    folded: false,
+    nods: true,
+    skin: [
+      [28, -2, -40],
+      [166, 62, 40],
+    ],
+    shorts: [
+      [54, -4, -30],
+      [112, 56, 30],
+    ],
+    band: [
+      [94, -4, -24],
+      [108, 32, 24],
+    ],
+    // Shoes flat on the floor, the toes away from the head.
+    foot: (shin) => ({
+      o: [shin.o[0], 0, shin.o[2]],
+      x: [-1, 0, 0],
+      y: [0, 1, 0],
+      z: [0, 0, 1],
+    }),
+    shoe: [
+      [16, -1, 0.5],
+      [50, 20, 18],
+    ],
+    // The palms on the floor along the body, the thumbs inside.
+    hand: (fore) => {
+      const wrist = add(fore.o, fore.x, 29);
+      const flat = handFrom([0, wrist[1], 0]);
+      return {
+        shape: (p) => flat([wrist[0] - p[0], p[1], p[2] - wrist[2]]),
+        box: [
+          [wrist[0] - 20, -0.5, wrist[2] - 9.5],
+          [wrist[0] + 4, 9.5, wrist[2] + 9.5],
+        ],
+        onFloor: true,
+      };
+    },
+    legs: 0,
+    arms: (m, p) => neckMuscle(m, p, [141, -4, 2.5], [2, 0, 5.5], 2.6),
+  });
+
+const buildNeckExtension = () =>
+  buildBent({
+    exercise: NECK_EXTENSION,
+    folded: false,
+    nods: true,
+    skin: [
+      [8, 0, -40],
+      [136, 84, 40],
+    ],
+    shorts: [
+      [40, 16, -30],
+      [84, 72, 30],
+    ],
+    band: [
+      [60, 30, -24],
+      [86, 72, 24],
+    ],
+    // The instep on the floor, the toes back.
+    foot: (shin) => {
+      const [sin, cos] = [Math.sin(0.5), Math.cos(0.5)];
+      const y: Vec = [sin, -cos, 0];
+      return {
+        o: add(shin.o, y, -9),
+        x: [-cos, -sin, 0],
+        y,
+        z: [0, 0, 1],
+      };
+    },
+    shoe: [
+      [-14, -1, 0.5],
+      [28, 26, 18],
+    ],
+    hand: (fore) => {
+      const wrist = add(fore.o, fore.x, 29);
+      return {
+        shape: handFrom(wrist),
+        box: [
+          [wrist[0] - 4, -0.5, wrist[2] - 9.5],
+          [wrist[0] + 20, 9.5, wrist[2] + 9.5],
+        ],
+        onFloor: true,
+      };
+    },
+    legs: 0,
+    arms: (m, p) =>
+      Math.max(
+        neckMuscle(m, p, [136, 8, 3], [2, 6, 3], 3),
+        near(
+          both(limb([139, 6, 10], 3, [146, 6, 4], 3)),
+          local(m.frames[BODY], p),
+          3,
+        ) * 0.6,
+      ),
   });
 
 // ---- the side plank ----
@@ -1093,3 +1244,5 @@ write(SQUAT, buildSquat);
 write(PLANK, buildPlank);
 write(PIKE_PUSH_UP, buildPikePushUp);
 write(SIDE_PLANK_RAISE, buildSidePlankRaise);
+write(NECK_CURL, buildNeckCurl);
+write(NECK_EXTENSION, buildNeckExtension);

@@ -341,5 +341,24 @@
     <string name="side_plank_step_up">Vücudun düz bir çizgi olana kadar kalçanı kaldır.</string>
     <string name="side_plank_step_down">Kalçanı neredeyse yere kadar indir. Ön kolunla yeri it: omzun çökmesin.</string>
     <string name="side_plank_step_sides">Tekrarların yarısını bir tarafta, yarısını diğer tarafta yap.</string>
+    <string name="neck_curl_title">Boyun bükme</string>
+    <string name="neck_curl_plural">Boyun bükme</string>
+    <string name="cd_neck_curl">Animasyon: boyun bükme nasıl yapılır</string>
+    <string name="neck_curl_per_level">Her %1$d boyun bükme seviyeni yükseltir</string>
+    <string name="neck_curl_left">%1$d. seviyeye kalan boyun bükme: %2$s</string>
+    <string name="neck_curl_muscles">Çalışan kaslar: boynun önü ve yanları</string>
+    <string name="neck_curl_step_lie">Sırtüstü yat, dizlerini bük, kollarını vücudunun yanına koy.</string>
+    <string name="neck_curl_step_up">Başını yavaşça kaldır ve çeneni göğsüne yaklaştır. Omuzların yerde kalsın.</string>
+    <string name="neck_curl_step_down">Başını yavaşça neredeyse yere kadar indir ama yere koyma.</string>
+    <string name="neck_careful">Yavaş ve sarsmadan hareket et. Boynun ağrırsa veya başın dönerse dur; boyun yaralanması geçirdiysen önce doktora danış.</string>
+    <string name="neck_extension_title">Boyun kaldırma</string>
+    <string name="neck_extension_plural">Boyun kaldırma</string>
+    <string name="cd_neck_extension">Animasyon: dört ayak üzerinde boyun kaldırma nasıl yapılır</string>
+    <string name="neck_extension_per_level">Her %1$d boyun kaldırma seviyeni yükseltir</string>
+    <string name="neck_extension_left">%1$d. seviyeye kalan boyun kaldırma: %2$s</string>
+    <string name="neck_extension_muscles">Çalışan kaslar: ense ve üst trapez</string>
+    <string name="neck_extension_step_stand">Dört ayak üzerinde dur: ellerin omuzlarının, dizlerin kalçanın altında, sırtın düz olsun.</string>
+    <string name="neck_extension_step_down">Başını yavaşça indir ve çeneni göğsüne yaklaştır.</string>
+    <string name="neck_extension_step_up">Başını sırtınla aynı hizaya veya biraz yukarısına kadar kaldır. Geriye atma.</string>
     <string name="training_pace">Sete başla ve onun temposuna uy: tekrarlar kendiliğinden sayılır.</string>
 </resources>

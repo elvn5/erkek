@@ -341,5 +341,24 @@
     <string name="side_plank_step_up">Денеңиз түз сызык болгонго чейин жамбашыңызды көтөрүңүз.</string>
     <string name="side_plank_step_down">Жамбашыңызды жерге жакын түшүрүңүз. Билегиңиз менен жерди түртүңүз: ийниңиз чөкпөсүн.</string>
     <string name="side_plank_step_sides">Кайталоолордун жарымын бир капталда, жарымын экинчи капталда жасаңыз.</string>
+    <string name="neck_curl_title">Жатып баш көтөрүү</string>
+    <string name="neck_curl_plural">Жатып баш көтөрүү</string>
+    <string name="cd_neck_curl">Анимация: жатып башты кантип көтөрүү керек</string>
+    <string name="neck_curl_per_level">Башты ар бир %1$d көтөрүү деңгээлиңизди көтөрөт</string>
+    <string name="neck_curl_left">%1$d-деңгээлге чейин калган баш көтөрүү: %2$s</string>
+    <string name="neck_curl_muscles">Иштеген булчуңдар: моюндун алды жана капталдары</string>
+    <string name="neck_curl_step_lie">Чалкаңыздан жатып, тизеңизди бүгүп, колуңузду денеңизди бойлото коюңуз.</string>
+    <string name="neck_curl_step_up">Башыңызды жай көтөрүп, ээгиңизди көкүрөгүңүзгө жакындатыңыз. Ийниңиз жерде калсын.</string>
+    <string name="neck_curl_step_down">Башыңызды жай, жерге тийер-тийбес түшүрүңүз, бирок жерге койбоңуз.</string>
+    <string name="neck_careful">Жай, силкинбей кыймылдаңыз. Мойнуңуз ооруса же башыңыз айланса, токтоңуз; моюн жаракатынан кийин адегенде дарыгерге кайрылыңыз.</string>
+    <string name="neck_extension_title">Моюнду түздөө</string>
+    <string name="neck_extension_plural">Моюнду түздөө</string>
+    <string name="cd_neck_extension">Анимация: төрт аяктап туруп моюнду кантип түздөө керек</string>
+    <string name="neck_extension_per_level">Моюнду ар бир %1$d түздөө деңгээлиңизди көтөрөт</string>
+    <string name="neck_extension_left">%1$d-деңгээлге чейин калган моюн түздөө: %2$s</string>
+    <string name="neck_extension_muscles">Иштеген булчуңдар: моюндун арты жана трапециянын үстү</string>
+    <string name="neck_extension_step_stand">Төрт аяктап туруңуз: алаканыңыз ийиндин, тизеңиз жамбаштын астында, белиңиз түз болсун.</string>
+    <string name="neck_extension_step_down">Башыңызды жай түшүрүп, ээгиңизди көкүрөгүңүзгө жакындатыңыз.</string>
+    <string name="neck_extension_step_up">Башыңызды белиңиз менен бир түз сызыкка же бир аз өйдө көтөрүңүз. Артка чалкалатпаңыз.</string>
     <string name="training_pace">Көнүгүүнү баштап, анын ыргагын кармаңыз: кайталоолор өзү эсептелет.</string>
 </resources>

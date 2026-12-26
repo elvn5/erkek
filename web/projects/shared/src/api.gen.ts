@@ -495,6 +495,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/neck-curls/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Record a set of neck curls, which count towards the level */
+        put: operations["addNeckCurls"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/neck-extensions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Record a set of neck extensions, which count towards the level */
+        put: operations["addNeckExtensions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/history/{postId}": {
         parameters: {
             query?: never;
@@ -1310,6 +1350,12 @@ export interface components {
             /** @description All side plank raises so far */
             sidePlankRaises: number;
             sidePlankRaisesPerLevel: number;
+            /** @description All neck curls so far */
+            neckCurls: number;
+            neckCurlsPerLevel: number;
+            /** @description All neck extensions so far */
+            neckExtensions: number;
+            neckExtensionsPerLevel: number;
         };
         SetRequest: {
             count: number;
@@ -2423,6 +2469,66 @@ export interface operations {
         };
     };
     addSidePlankRaises: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRequest"];
+            };
+        };
+        responses: {
+            /** @description The level after the set */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Level"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    addNeckCurls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetRequest"];
+            };
+        };
+        responses: {
+            /** @description The level after the set */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Level"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    addNeckExtensions: {
         parameters: {
             query?: never;
             header?: never;

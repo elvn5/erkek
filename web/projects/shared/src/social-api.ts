@@ -126,7 +126,8 @@ export class SocialApi {
   }
   /** Records a set of an exercise done today, for the plank its seconds; the same `id` never counts twice. */
   addSet(
-    exercise: 'push-ups' | 'squats' | 'plank' | 'pike-push-ups' | 'side-plank-raises',
+    exercise:
+      'push-ups' | 'squats' | 'plank' | 'pike-push-ups' | 'side-plank-raises' | 'neck-curls' | 'neck-extensions',
     id: string,
     count: number,
   ): Observable<Level> {

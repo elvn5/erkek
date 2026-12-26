@@ -87,6 +87,10 @@ describe('languages', () => {
       pikePushUpsPerLevel: 50,
       sidePlankRaises: 30,
       sidePlankRaisesPerLevel: 100,
+      neckCurls: 20,
+      neckCurlsPerLevel: 100,
+      neckExtensions: 40,
+      neckExtensionsPerLevel: 100,
     });
     http.expectOne('/api/v1/me/quests').flush({
       completed: [{ position: 1, title: 'First', target: 10, completedAt: '2026-12-01T00:00:00Z' }],
@@ -103,6 +107,8 @@ describe('languages', () => {
       '6:20',
       '60',
       '30',
+      '20',
+      '40',
     ]);
     setLang('ru');
     await fixture.whenStable();

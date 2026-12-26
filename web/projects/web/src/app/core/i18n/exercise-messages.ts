@@ -232,6 +232,85 @@ export const EXERCISE_MESSAGES = {
     'Tekrarların yarısını bir tarafta, yarısını diğer tarafta yap.',
     'Кайталоолордун жарымын бир капталда, жарымын экинчи капталда жасаңыз.',
   ],
+  'Neck curl': ['Подъём головы лёжа', 'Boyun bükme', 'Жатып баш көтөрүү'],
+  'Neck curls': ['Подъёмов головы лёжа', 'Boyun bükme', 'Жатып баш көтөрүү'],
+  'Animation: how to do a neck curl': [
+    'Анимация: как поднимать голову лёжа',
+    'Animasyon: boyun bükme nasıl yapılır',
+    'Анимация: жатып башты кантип көтөрүү керек',
+  ],
+  'Every {n} neck curls raise your level': [
+    'Каждые {n} подъёмов головы повышают уровень',
+    'Her {n} boyun bükme seviyeni yükseltir',
+    'Башты ар бир {n} көтөрүү деңгээлиңизди көтөрөт',
+  ],
+  'Neck curls left until level {n}: {left}': [
+    'Осталось подъёмов головы до уровня {n}: {left}',
+    '{n}. seviyeye kalan boyun bükme: {left}',
+    '{n}-деңгээлге чейин калган баш көтөрүү: {left}',
+  ],
+  'Working muscles: the front and the sides of the neck': [
+    'Работают мышцы передней и боковых сторон шеи',
+    'Çalışan kaslar: boynun önü ve yanları',
+    'Иштеген булчуңдар: моюндун алды жана капталдары',
+  ],
+  'Lie on your back, bend your knees and put your arms along your body.': [
+    'Лягте на спину, согните колени, руки положите вдоль тела.',
+    'Sırtüstü yat, dizlerini bük, kollarını vücudunun yanına koy.',
+    'Чалкаңыздан жатып, тизеңизди бүгүп, колуңузду денеңизди бойлото коюңуз.',
+  ],
+  'Slowly raise your head and bring your chin to your chest. Your shoulders stay on the floor.': [
+    'Медленно поднимите голову и подведите подбородок к груди. Плечи остаются на полу.',
+    'Başını yavaşça kaldır ve çeneni göğsüne yaklaştır. Omuzların yerde kalsın.',
+    'Башыңызды жай көтөрүп, ээгиңизди көкүрөгүңүзгө жакындатыңыз. Ийниңиз жерде калсын.',
+  ],
+  'Lower your head slowly, almost to the floor, and do not rest it there.': [
+    'Медленно опустите голову почти до пола, но не кладите её.',
+    'Başını yavaşça neredeyse yere kadar indir ama yere koyma.',
+    'Башыңызды жай, жерге тийер-тийбес түшүрүңүз, бирок жерге койбоңуз.',
+  ],
+  'Move slowly, without jerks. Stop if your neck hurts or your head spins; after a neck injury, ask a doctor first.': [
+    'Двигайтесь медленно, без рывков. Остановитесь, если шея болит или кружится голова; после травмы шеи сначала спросите врача.',
+    'Yavaş ve sarsmadan hareket et. Boynun ağrırsa veya başın dönerse dur; boyun yaralanması geçirdiysen önce doktora danış.',
+    'Жай, силкинбей кыймылдаңыз. Мойнуңуз ооруса же башыңыз айланса, токтоңуз; моюн жаракатынан кийин адегенде дарыгерге кайрылыңыз.',
+  ],
+  'Neck extension': ['Разгибание шеи', 'Boyun kaldırma', 'Моюнду түздөө'],
+  'Neck extensions': ['Разгибаний шеи', 'Boyun kaldırma', 'Моюнду түздөө'],
+  'Animation: how to do a neck extension on all fours': [
+    'Анимация: как разгибать шею на четвереньках',
+    'Animasyon: dört ayak üzerinde boyun kaldırma nasıl yapılır',
+    'Анимация: төрт аяктап туруп моюнду кантип түздөө керек',
+  ],
+  'Every {n} neck extensions raise your level': [
+    'Каждые {n} разгибаний шеи повышают уровень',
+    'Her {n} boyun kaldırma seviyeni yükseltir',
+    'Моюнду ар бир {n} түздөө деңгээлиңизди көтөрөт',
+  ],
+  'Neck extensions left until level {n}: {left}': [
+    'Осталось разгибаний шеи до уровня {n}: {left}',
+    '{n}. seviyeye kalan boyun kaldırma: {left}',
+    '{n}-деңгээлге чейин калган моюн түздөө: {left}',
+  ],
+  'Working muscles: the back of the neck and the upper trapezius': [
+    'Работают мышцы задней стороны шеи и верх трапеции',
+    'Çalışan kaslar: ense ve üst trapez',
+    'Иштеген булчуңдар: моюндун арты жана трапециянын үстү',
+  ],
+  'Stand on all fours: your hands under your shoulders, your knees under your hips, your back straight.': [
+    'Встаньте на четвереньки: ладони под плечами, колени под тазом, спина прямая.',
+    'Dört ayak üzerinde dur: ellerin omuzlarının, dizlerin kalçanın altında, sırtın düz olsun.',
+    'Төрт аяктап туруңуз: алаканыңыз ийиндин, тизеңиз жамбаштын астында, белиңиз түз болсун.',
+  ],
+  'Slowly lower your head and bring your chin to your chest.': [
+    'Медленно опустите голову и подведите подбородок к груди.',
+    'Başını yavaşça indir ve çeneni göğsüne yaklaştır.',
+    'Башыңызды жай түшүрүп, ээгиңизди көкүрөгүңүзгө жакындатыңыз.',
+  ],
+  'Raise your head until it is in line with your back or a little higher. Do not throw it back.': [
+    'Поднимите голову вровень со спиной или чуть выше. Не запрокидывайте её.',
+    'Başını sırtınla aynı hizaya veya biraz yukarısına kadar kaldır. Geriye atma.',
+    'Башыңызды белиңиз менен бир түз сызыкка же бир аз өйдө көтөрүңүз. Артка чалкалатпаңыз.',
+  ],
 } as const satisfies Record<string, readonly [ru: string, tr: string, ky: string]>;
 
 export type ExerciseMessage = keyof typeof EXERCISE_MESSAGES;

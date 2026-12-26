@@ -3,6 +3,8 @@ import { EXERCISE_MESSAGES } from '../core/i18n/exercise-messages';
 import { addMessages } from '../core/i18n/i18n';
 import { Message } from '../core/i18n/messages';
 import { Exercise } from '../ui/exercise';
+import { NECK_CURL } from '../ui/neck-curl';
+import { NECK_EXTENSION } from '../ui/neck-extension';
 import { PIKE_PUSH_UP } from '../ui/pike-push-up';
 import { PLANK } from '../ui/plank';
 import { PUSH_UP } from '../ui/push-up';
@@ -12,7 +14,8 @@ import { SQUAT } from '../ui/squat';
 addMessages(EXERCISE_MESSAGES);
 
 /** The exercises of the body training, named as in the API. */
-export type ExerciseId = 'push-ups' | 'squats' | 'plank' | 'pike-push-ups' | 'side-plank-raises';
+export type ExerciseId =
+  'push-ups' | 'squats' | 'plank' | 'pike-push-ups' | 'side-plank-raises' | 'neck-curls' | 'neck-extensions';
 
 /** What the pages say about an exercise and where its repetitions are in the level. */
 export interface ExerciseInfo {
@@ -134,6 +137,46 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     max: 1000,
     done: (l) => l.sidePlankRaises,
     target: (l) => l.sidePlankRaisesPerLevel,
+  },
+  'neck-curls': {
+    exercise: NECK_CURL,
+    link: '/level-up/neck-curls',
+    name: 'Neck curl',
+    plural: 'Neck curls',
+    animation: 'Animation: how to do a neck curl',
+    perLevel: 'Every {n} neck curls raise your level',
+    left: 'Neck curls left until level {n}: {left}',
+    muscles: 'Working muscles: the front and the sides of the neck',
+    steps: [
+      'Lie on your back, bend your knees and put your arms along your body.',
+      'Slowly raise your head and bring your chin to your chest. Your shoulders stay on the floor.',
+      'Lower your head slowly, almost to the floor, and do not rest it there.',
+      'Move slowly, without jerks. Stop if your neck hurts or your head spins; after a neck injury, ask a doctor first.',
+    ],
+    pace: 'Start a set and keep his pace: the repetitions count themselves.',
+    max: 1000,
+    done: (l) => l.neckCurls,
+    target: (l) => l.neckCurlsPerLevel,
+  },
+  'neck-extensions': {
+    exercise: NECK_EXTENSION,
+    link: '/level-up/neck-extensions',
+    name: 'Neck extension',
+    plural: 'Neck extensions',
+    animation: 'Animation: how to do a neck extension on all fours',
+    perLevel: 'Every {n} neck extensions raise your level',
+    left: 'Neck extensions left until level {n}: {left}',
+    muscles: 'Working muscles: the back of the neck and the upper trapezius',
+    steps: [
+      'Stand on all fours: your hands under your shoulders, your knees under your hips, your back straight.',
+      'Slowly lower your head and bring your chin to your chest.',
+      'Raise your head until it is in line with your back or a little higher. Do not throw it back.',
+      'Move slowly, without jerks. Stop if your neck hurts or your head spins; after a neck injury, ask a doctor first.',
+    ],
+    pace: 'Start a set and keep his pace: the repetitions count themselves.',
+    max: 1000,
+    done: (l) => l.neckExtensions,
+    target: (l) => l.neckExtensionsPerLevel,
   },
 };
 

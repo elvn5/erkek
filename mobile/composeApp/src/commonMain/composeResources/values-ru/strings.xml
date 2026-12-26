@@ -349,5 +349,24 @@
     <string name="side_plank_step_up">Поднимите таз, чтобы тело стало прямой линией.</string>
     <string name="side_plank_step_down">Опустите таз почти до пола. Отталкивайте пол предплечьем: плечо не должно проваливаться.</string>
     <string name="side_plank_step_sides">Половину повторений сделайте на одном боку, половину — на другом.</string>
+    <string name="neck_curl_title">Подъём головы лёжа</string>
+    <string name="neck_curl_plural">Подъёмов головы лёжа</string>
+    <string name="cd_neck_curl">Анимация: как поднимать голову лёжа</string>
+    <string name="neck_curl_per_level">Каждые %1$d подъёмов головы повышают уровень</string>
+    <string name="neck_curl_left">Осталось подъёмов головы до уровня %1$d: %2$s</string>
+    <string name="neck_curl_muscles">Работают мышцы передней и боковых сторон шеи</string>
+    <string name="neck_curl_step_lie">Лягте на спину, согните колени, руки положите вдоль тела.</string>
+    <string name="neck_curl_step_up">Медленно поднимите голову и подведите подбородок к груди. Плечи остаются на полу.</string>
+    <string name="neck_curl_step_down">Медленно опустите голову почти до пола, но не кладите её.</string>
+    <string name="neck_careful">Двигайтесь медленно, без рывков. Остановитесь, если шея болит или кружится голова; после травмы шеи сначала спросите врача.</string>
+    <string name="neck_extension_title">Разгибание шеи</string>
+    <string name="neck_extension_plural">Разгибаний шеи</string>
+    <string name="cd_neck_extension">Анимация: как разгибать шею на четвереньках</string>
+    <string name="neck_extension_per_level">Каждые %1$d разгибаний шеи повышают уровень</string>
+    <string name="neck_extension_left">Осталось разгибаний шеи до уровня %1$d: %2$s</string>
+    <string name="neck_extension_muscles">Работают мышцы задней стороны шеи и верх трапеции</string>
+    <string name="neck_extension_step_stand">Встаньте на четвереньки: ладони под плечами, колени под тазом, спина прямая.</string>
+    <string name="neck_extension_step_down">Медленно опустите голову и подведите подбородок к груди.</string>
+    <string name="neck_extension_step_up">Поднимите голову вровень со спиной или чуть выше. Не запрокидывайте её.</string>
     <string name="training_pace">Начните подход и держите его темп: повторения посчитаются сами.</string>
 </resources>

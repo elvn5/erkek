@@ -10,13 +10,15 @@ import { ExerciseId } from './pages/exercises';
 import { Vec, add, dot, matrices, momentAt, repsDone, sub } from './ui/exercise';
 import { ExerciseCanvas } from './ui/exercise-canvas';
 import { Orbit, VIEWS, camera } from './ui/orbit';
+import { NECK_CURL } from './ui/neck-curl';
+import { NECK_EXTENSION } from './ui/neck-extension';
 import { PIKE_PUSH_UP } from './ui/pike-push-up';
 import { PLANK } from './ui/plank';
 import { PUSH_UP } from './ui/push-up';
 import { SIDE_PLANK_RAISE } from './ui/side-plank-raise';
 import { SQUAT } from './ui/squat';
 
-const ALL = [PUSH_UP, SQUAT, PLANK, PIKE_PUSH_UP, SIDE_PLANK_RAISE];
+const ALL = [PUSH_UP, SQUAT, PLANK, PIKE_PUSH_UP, SIDE_PLANK_RAISE, NECK_CURL, NECK_EXTENSION];
 const distance = (a: Vec, b: Vec) => Math.hypot(...sub(a, b));
 
 /** Opens the training page with a level that has `done`. */
@@ -34,6 +36,10 @@ async function open(id: ExerciseId, done: Partial<Level>) {
     pikePushUpsPerLevel: 100,
     sidePlankRaises: 0,
     sidePlankRaisesPerLevel: 100,
+    neckCurls: 0,
+    neckCurlsPerLevel: 100,
+    neckExtensions: 0,
+    neckExtensionsPerLevel: 100,
   };
   setLang('en');
   // The canvas needs a browser that draws; here its events are enough.
@@ -146,6 +152,23 @@ describe('exercises', () => {
       expect(distance(fore.o, add(topUpper.o, topUpper.x, 30))).toBeCloseTo(0);
     }
   });
+
+  it.each([NECK_CURL, NECK_EXTENSION])(
+    '$model: only the head moves, up at the top, and the limbs hold together',
+    (e) => {
+      const [top, bottom] = [e.frames(0), e.frames(1)];
+      top.forEach((bone, i) => {
+        if (i !== 2) expect(bone).toEqual(bottom[i]);
+      });
+      const crown = (f: typeof top) => add(f[2].o, f[2].x, 22)[1];
+      expect(crown(top)).toBeGreaterThan(crown(bottom) + 12);
+      const [, body, , thigh, shin, upper, fore] = top;
+      expect(distance(add(shin.o, shin.x, 44), thigh.o)).toBeLessThan(0.1);
+      expect(distance(add(thigh.o, thigh.x, 42), add(add(body.o, body.x, 90), [0, 0, 8.8]))).toBeLessThan(0.3);
+      expect(distance(upper.o, add(add(body.o, body.x, 140), body.z, 18.5))).toBeCloseTo(0);
+      expect(distance(add(upper.o, upper.x, 30), fore.o)).toBeCloseTo(0);
+    },
+  );
 
   it('leaves a model as it is at the depth it was built for, and never deforms a bone', () => {
     for (const exercise of ALL) {
@@ -266,6 +289,8 @@ describe('exercises', () => {
     { id: 'squats', plural: 'Squats', reps: 'squats' },
     { id: 'pike-push-ups', plural: 'Pike push-ups', reps: 'pikePushUps' },
     { id: 'side-plank-raises', plural: 'Side plank raises', reps: 'sidePlankRaises' },
+    { id: 'neck-curls', plural: 'Neck curls', reps: 'neckCurls' },
+    { id: 'neck-extensions', plural: 'Neck extensions', reps: 'neckExtensions' },
   ] as const)('counts a set of $id, lets it be corrected and saves it once', async ({ id, plural, reps }) => {
     const { http, el, click, count, settle, toast, level } = await open(id, { [reps]: 95 });
     expect(el.textContent).toContain(`${plural} left until level 2: 5`);

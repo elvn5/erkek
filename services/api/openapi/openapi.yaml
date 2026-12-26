@@ -482,6 +482,56 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+  /api/v1/me/neck-curls/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Chosen by the client; sending the same set again does not count it twice
+        schema: { type: string, format: uuid }
+    put:
+      tags: [quests]
+      operationId: addNeckCurls
+      summary: Record a set of neck curls, which count towards the level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetRequest" }
+      responses:
+        "200":
+          description: The level after the set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Level" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/me/neck-extensions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Chosen by the client; sending the same set again does not count it twice
+        schema: { type: string, format: uuid }
+    put:
+      tags: [quests]
+      operationId: addNeckExtensions
+      summary: Record a set of neck extensions, which count towards the level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetRequest" }
+      responses:
+        "200":
+          description: The level after the set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Level" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/v1/me/history/{postId}:
     parameters:
       - $ref: "#/components/parameters/PostId"
@@ -1533,7 +1583,7 @@ components:
             - type: "null"
     Level:
       type: object
-      required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel, plankSeconds, plankSecondsPerLevel, pikePushUps, pikePushUpsPerLevel, sidePlankRaises, sidePlankRaisesPerLevel]
+      required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel, plankSeconds, plankSecondsPerLevel, pikePushUps, pikePushUpsPerLevel, sidePlankRaises, sidePlankRaisesPerLevel, neckCurls, neckCurlsPerLevel, neckExtensions, neckExtensionsPerLevel]
       properties:
         level: { type: integer, description: "Starts at 1; every finished quest adds one, and so does every PerLevel of an exercise, such as every pushUpsPerLevel push-ups" }
         questsCompleted: { type: integer }
@@ -1547,6 +1597,10 @@ components:
         pikePushUpsPerLevel: { type: integer }
         sidePlankRaises: { type: integer, description: All side plank raises so far }
         sidePlankRaisesPerLevel: { type: integer }
+        neckCurls: { type: integer, description: All neck curls so far }
+        neckCurlsPerLevel: { type: integer }
+        neckExtensions: { type: integer, description: All neck extensions so far }
+        neckExtensionsPerLevel: { type: integer }
     SetRequest:
       type: object
       required: [count]

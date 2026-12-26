@@ -341,5 +341,24 @@
     <string name="side_plank_step_up">Raise your hips until your body is one straight line.</string>
     <string name="side_plank_step_down">Lower your hips almost to the floor. Push the floor away with your forearm: your shoulder must not sink.</string>
     <string name="side_plank_step_sides">Do half of the repetitions on one side and half on the other.</string>
+    <string name="neck_curl_title">Neck curl</string>
+    <string name="neck_curl_plural">Neck curls</string>
+    <string name="cd_neck_curl">Animation: how to do a neck curl</string>
+    <string name="neck_curl_per_level">Every %1$d neck curls raise your level</string>
+    <string name="neck_curl_left">Neck curls left until level %1$d: %2$s</string>
+    <string name="neck_curl_muscles">Working muscles: the front and the sides of the neck</string>
+    <string name="neck_curl_step_lie">Lie on your back, bend your knees and put your arms along your body.</string>
+    <string name="neck_curl_step_up">Slowly raise your head and bring your chin to your chest. Your shoulders stay on the floor.</string>
+    <string name="neck_curl_step_down">Lower your head slowly, almost to the floor, and do not rest it there.</string>
+    <string name="neck_careful">Move slowly, without jerks. Stop if your neck hurts or your head spins; after a neck injury, ask a doctor first.</string>
+    <string name="neck_extension_title">Neck extension</string>
+    <string name="neck_extension_plural">Neck extensions</string>
+    <string name="cd_neck_extension">Animation: how to do a neck extension on all fours</string>
+    <string name="neck_extension_per_level">Every %1$d neck extensions raise your level</string>
+    <string name="neck_extension_left">Neck extensions left until level %1$d: %2$s</string>
+    <string name="neck_extension_muscles">Working muscles: the back of the neck and the upper trapezius</string>
+    <string name="neck_extension_step_stand">Stand on all fours: your hands under your shoulders, your knees under your hips, your back straight.</string>
+    <string name="neck_extension_step_down">Slowly lower your head and bring your chin to your chest.</string>
+    <string name="neck_extension_step_up">Raise your head until it is in line with your back or a little higher. Do not throw it back.</string>
     <string name="training_pace">Start a set and keep his pace: the repetitions count themselves.</string>
 </resources>

@@ -3,6 +3,8 @@ package com.erkek.app.ui
 import androidx.compose.ui.geometry.Rect
 import com.erkek.app.ui.training.Camera
 import com.erkek.app.ui.training.Orbit
+import com.erkek.app.ui.training.NeckCurl
+import com.erkek.app.ui.training.NeckExtension
 import com.erkek.app.ui.training.PikePushUp
 import com.erkek.app.ui.training.Plank
 import com.erkek.app.ui.training.PushUp
@@ -105,6 +107,21 @@ class ExercisesTest {
             assertEquals(0f, (upper.o - (body.o + body.x * 140f - body.z * 18.5f)).length, 0.05f)
             assertEquals(0f, (upper.o + upper.x * 30f - top[6].o).length, 0.05f)
             assertEquals(0f, (fore.o - top[6].o).length, 0.01f)
+        }
+    }
+
+    @Test
+    fun onlyTheHeadMovesInTheExercisesForTheNeck() {
+        for (exercise in listOf(NeckCurl, NeckExtension)) {
+            val top = exercise.frames(0f)
+            val bottom = exercise.frames(1f)
+            for (i in top.indices) if (i != 2) assertEquals(bottom[i], top[i])
+            assertTrue((top[2].o + top[2].x * 22f).y > (bottom[2].o + bottom[2].x * 22f).y + 12)
+            val body = top[1]
+            val (thigh, shin, upper, fore) = top.drop(3)
+            assertEquals(0f, (shin.o + shin.x * 44f - thigh.o).length, 0.1f)
+            assertEquals(0f, (thigh.o + thigh.x * 42f - (body.o + body.x * 90f).copy(z = 8.8f)).length, 0.3f)
+            assertEquals(0f, (upper.o + upper.x * 30f - fore.o).length, 0.05f)
         }
     }
 

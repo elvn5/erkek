@@ -13,6 +13,8 @@ const (
 	PlankSecondsPerLevel    = 300
 	PikePushUpsPerLevel     = 50
 	SidePlankRaisesPerLevel = 100
+	NeckCurlsPerLevel       = 100
+	NeckExtensionsPerLevel  = 100
 )
 
 // Exercise is an exercise of the body training; its value is the table with its sets.
@@ -24,6 +26,8 @@ const (
 	Plank           Exercise = "plank_sets"
 	PikePushUps     Exercise = "pike_push_up_sets"
 	SidePlankRaises Exercise = "side_plank_raise_sets"
+	NeckCurls       Exercise = "neck_curl_sets"
+	NeckExtensions  Exercise = "neck_extension_sets"
 )
 
 // check allows a set of up to 1000 repetitions or an hour of the plank, as the tables do.
@@ -52,6 +56,10 @@ type Level struct {
 	PikePushUpsPerLevel     int `bun:"-" json:"pikePushUpsPerLevel"`
 	SidePlankRaises         int `bun:"side_plank_raises" json:"sidePlankRaises"`
 	SidePlankRaisesPerLevel int `bun:"-" json:"sidePlankRaisesPerLevel"`
+	NeckCurls               int `bun:"neck_curls" json:"neckCurls"`
+	NeckCurlsPerLevel       int `bun:"-" json:"neckCurlsPerLevel"`
+	NeckExtensions          int `bun:"neck_extensions" json:"neckExtensions"`
+	NeckExtensionsPerLevel  int `bun:"-" json:"neckExtensionsPerLevel"`
 }
 
 func (s *Store) Level(ctx context.Context, userID string) (Level, error) {
@@ -62,15 +70,19 @@ func (s *Store) Level(ctx context.Context, userID string) (Level, error) {
 		       (SELECT coalesce(sum(count), 0) FROM squat_sets WHERE user_id = ?0)                   AS squats,
 		       (SELECT coalesce(sum(count), 0) FROM plank_sets WHERE user_id = ?0)                   AS plank_seconds,
 		       (SELECT coalesce(sum(count), 0) FROM pike_push_up_sets WHERE user_id = ?0)            AS pike_push_ups,
-		       (SELECT coalesce(sum(count), 0) FROM side_plank_raise_sets WHERE user_id = ?0)        AS side_plank_raises`,
+		       (SELECT coalesce(sum(count), 0) FROM side_plank_raise_sets WHERE user_id = ?0)        AS side_plank_raises,
+		       (SELECT coalesce(sum(count), 0) FROM neck_curl_sets WHERE user_id = ?0)               AS neck_curls,
+		       (SELECT coalesce(sum(count), 0) FROM neck_extension_sets WHERE user_id = ?0)          AS neck_extensions`,
 		userID).Scan(ctx, &l)
 	if err != nil {
 		return l, mapErr(err)
 	}
 	l.PushUpsPerLevel, l.SquatsPerLevel, l.PlankSecondsPerLevel = PushUpsPerLevel, SquatsPerLevel, PlankSecondsPerLevel
 	l.PikePushUpsPerLevel, l.SidePlankRaisesPerLevel = PikePushUpsPerLevel, SidePlankRaisesPerLevel
+	l.NeckCurlsPerLevel, l.NeckExtensionsPerLevel = NeckCurlsPerLevel, NeckExtensionsPerLevel
 	l.Level = 1 + l.QuestsCompleted + l.PushUps/PushUpsPerLevel + l.Squats/SquatsPerLevel + l.PlankSeconds/PlankSecondsPerLevel +
-		l.PikePushUps/PikePushUpsPerLevel + l.SidePlankRaises/SidePlankRaisesPerLevel
+		l.PikePushUps/PikePushUpsPerLevel + l.SidePlankRaises/SidePlankRaisesPerLevel +
+		l.NeckCurls/NeckCurlsPerLevel + l.NeckExtensions/NeckExtensionsPerLevel
 	return l, nil
 }
 

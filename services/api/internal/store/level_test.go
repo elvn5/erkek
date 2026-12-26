@@ -70,6 +70,13 @@ func TestLevel(t *testing.T) {
 	if l.PikePushUpsPerLevel != store.PikePushUpsPerLevel || l.SidePlankRaisesPerLevel != store.SidePlankRaisesPerLevel {
 		t.Fatalf("deltoids: %+v", l)
 	}
+	l, err = st.AddSet(ctx, store.NeckCurls, u.ID, first, 100, "2026-01-01")
+	check("100 neck curls", l, err, 13, 100)
+	l, err = st.AddSet(ctx, store.NeckExtensions, u.ID, first, 299, "2026-01-01")
+	check("299 neck extensions", l, err, 15, 100)
+	if l.NeckCurlsPerLevel != store.NeckCurlsPerLevel || l.NeckExtensionsPerLevel != store.NeckExtensionsPerLevel {
+		t.Fatalf("neck: %+v", l)
+	}
 
 	// Sets are per user, even with the same id.
 	l, err = st.AddSet(ctx, store.PushUps, other.ID, first, 5, "2026-01-01")
