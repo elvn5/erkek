@@ -6,7 +6,7 @@ import { forkJoin } from 'rxjs';
 import { longDate } from '../core/format';
 import { TPipe, TryTPipe } from '../core/i18n/i18n';
 import { PageHeader } from '../ui/page-header';
-import { EXERCISES } from './exercises';
+import { EXERCISES, amount } from './exercises';
 
 /** "Level up": the member's level, which grows with finished quests and exercises, and what it is made of. */
 @Component({
@@ -61,9 +61,9 @@ import { EXERCISES } from './exercises';
             <dd>{{ actions() }}</dd>
           </div>
           @for (e of exercises; track e.link) {
-            <div class="card">
+            <div class="card exercise">
               <dt class="muted">{{ e.plural | t }}</dt>
-              <dd>{{ e.done(l) }}</dd>
+              <dd>{{ amount(e, e.done(l)) }}</dd>
             </div>
           }
         </dl>
@@ -79,10 +79,10 @@ import { EXERCISES } from './exercises';
             </svg>
             <span class="grow">
               <b>{{ e.name | t }}</b>
-              <span class="muted">{{ e.perLevel | t: { n: target } }}</span>
+              <span class="muted">{{ e.perLevel | t: { n: e.exercise.hold ? target / 60 : target } }}</span>
               <span class="progress">
                 <span class="bar"><span [style.width.%]="((e.done(l) % target) / target) * 100"></span></span>
-                <b>{{ e.done(l) % target }} / {{ target }}</b>
+                <b>{{ amount(e, e.done(l) % target) }} / {{ amount(e, target) }}</b>
               </span>
             </span>
             <i class="pi pi-chevron-right muted" aria-hidden="true"></i>
@@ -168,9 +168,15 @@ import { EXERCISES } from './exercises';
     }
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 12px;
       margin: 12px 0;
+    }
+    .stats .card {
+      grid-column: span 3;
+    }
+    .stats .exercise {
+      grid-column: span 2;
     }
     .section {
       margin: 28px 0 12px;
@@ -228,9 +234,6 @@ import { EXERCISES } from './exercises';
       .level {
         align-self: center;
       }
-      .stats {
-        grid-template-columns: repeat(2, 1fr);
-      }
       .stats .card {
         padding: 12px;
       }
@@ -248,6 +251,7 @@ export class LevelPage {
   protected readonly recent = computed(() => [...(this.data()?.path.completed ?? [])].reverse());
   protected readonly date = longDate;
   protected readonly exercises = Object.values(EXERCISES);
+  protected readonly amount = amount;
 
   constructor() {
     const api = inject(SocialApi);

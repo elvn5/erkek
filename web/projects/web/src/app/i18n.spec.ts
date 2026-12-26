@@ -74,12 +74,14 @@ describe('languages', () => {
     const fixture = TestBed.createComponent(LevelPage);
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/v1/me/level').flush({
-      level: 5,
+      level: 6,
       questsCompleted: 1,
       pushUps: 237,
       pushUpsPerLevel: 100,
       squats: 140,
       squatsPerLevel: 100,
+      plankSeconds: 380,
+      plankSecondsPerLevel: 300,
     });
     http.expectOne('/api/v1/me/quests').flush({
       completed: [{ position: 1, title: 'First', target: 10, completedAt: '2026-12-01T00:00:00Z' }],
@@ -87,13 +89,15 @@ describe('languages', () => {
     });
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.level b')!.textContent).toBe('5');
-    expect([...el.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1', '13', '237', '140']);
+    expect(el.querySelector('.level b')!.textContent).toBe('6');
+    expect([...el.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1', '13', '237', '140', '6:20']);
     setLang('ru');
     await fixture.whenStable();
-    expect(el.textContent).toContain('До уровня 6');
+    expect(el.textContent).toContain('До уровня 7');
     expect(el.textContent).toContain('37 / 100');
     expect(el.textContent).toContain('40 / 100');
+    expect(el.textContent).toContain('1:20 / 5:00');
+    expect(el.textContent).toContain('Каждые 5 минут планки');
     expect(el.querySelector('a[href="/level-up/squats"]')).toBeTruthy();
   });
 });

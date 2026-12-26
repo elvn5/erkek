@@ -3,14 +3,13 @@ import { RouterLink } from '@angular/router';
 import { Level, SocialApi, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
 import { TPipe, t, tryT } from '../core/i18n/i18n';
+import { GET_READY } from '../ui/exercise';
 import { ExerciseCanvas } from '../ui/exercise-canvas';
-import { EXERCISES, ExerciseId } from './exercises';
-
-const MAX_IN_SET = 1000;
+import { EXERCISES, ExerciseId, amount } from './exercises';
 
 /**
  * "Body training", opened from the level page: one exercise on the whole screen. A set is done at the pace of the
- * animation, which counts the repetitions; the member corrects the number if needed and saves it towards the level.
+ * animation, which counts the repetitions, or the seconds of a position to hold; the member corrects the number if needed and saves it towards the level.
  */
 @Component({
   selector: 'app-body-training',
@@ -21,7 +20,7 @@ const MAX_IN_SET = 1000;
       [exercise]="info().exercise"
       [label]="info().animation"
       [counting]="step() === 'set'"
-      (count)="reps.set($event)"
+      (count)="counted($event)"
       (phase)="phase.set($event)"
     />
 
@@ -50,35 +49,42 @@ const MAX_IN_SET = 1000;
               >
                 <div [style.width.%]="(towards() / info().target(l)) * 100"></div>
               </div>
-              <span class="muted">{{ info().left | t: { n: l.level + 1, left: info().target(l) - towards() } }}</span>
+              <span class="muted">{{
+                info().left | t: { n: l.level + 1, left: show(info().target(l) - towards()) }
+              }}</span>
             </div>
           }
           <button type="button" class="pill-btn pill-accent main" (click)="start()">{{ 'Start a set' | t }}</button>
         }
         @case ('set') {
-          <b class="prompt">{{ prompt() }}</b>
-          <div class="reps" role="status">{{ reps() }}</div>
+          @if (reps() < 0) {
+            <b class="prompt">{{ 'Get into position' | t }}</b>
+            <div class="reps" role="status">{{ -reps() }}</div>
+          } @else {
+            <b class="prompt">{{ prompt() }}</b>
+            <div class="reps" [attr.role]="info().exercise.hold ? 'timer' : 'status'">{{ show(reps()) }}</div>
+          }
           <button type="button" class="pill-btn pill-inverse main" (click)="finish()">{{ 'Finish' | t }}</button>
         }
         @case ('review') {
-          <b class="prompt">{{ 'How many did you do?' | t }}</b>
+          <b class="prompt">{{ (info().exercise.hold ? 'How long did you hold it?' : 'How many did you do?') | t }}</b>
           <div class="correct">
             <button
               type="button"
               class="pill-btn pill-outline"
               [disabled]="reps() === 0"
-              [attr.aria-label]="'One less' | t"
-              (click)="reps.set(reps() - 1)"
+              [attr.aria-label]="(info().exercise.hold ? '5 seconds less' : 'One less') | t"
+              (click)="correct(-1)"
             >
               <i class="pi pi-minus"></i>
             </button>
-            <div class="reps" role="status">{{ reps() }}</div>
+            <div class="reps" role="status">{{ show(reps()) }}</div>
             <button
               type="button"
               class="pill-btn pill-outline"
-              [disabled]="reps() === max"
-              [attr.aria-label]="'One more' | t"
-              (click)="reps.set(reps() + 1)"
+              [disabled]="reps() === info().max"
+              [attr.aria-label]="(info().exercise.hold ? '5 seconds more' : 'One more') | t"
+              (click)="correct(1)"
             >
               <i class="pi pi-plus"></i>
             </button>
@@ -270,8 +276,8 @@ export class BodyTrainingPage {
   readonly exercise = input<ExerciseId>('push-ups');
   protected readonly info = computed(() => EXERCISES[this.exercise()]);
 
-  protected readonly max = MAX_IN_SET;
   protected readonly step = signal<'idle' | 'set' | 'review'>('idle');
+  /** Repetitions or seconds; negative while he gets into position. */
   protected readonly reps = signal(0);
   protected readonly phase = signal<'down' | 'up'>('down');
   protected readonly saving = signal(false);
@@ -282,7 +288,11 @@ export class BodyTrainingPage {
     return l ? this.info().done(l) % this.info().target(l) : 0;
   });
   protected readonly prompt = computed(() =>
-    this.phase() === 'down' ? '↓ ' + t('Down: breathe in') : '↑ ' + t('Up: breathe out'),
+    this.info().exercise.hold
+      ? t(this.phase() === 'down' ? 'Breathe in' : 'Breathe out')
+      : this.phase() === 'down'
+        ? '↓ ' + t('Down: breathe in')
+        : '↑ ' + t('Up: breathe out'),
   );
 
   /** Identifies the set, so that saving it again after a lost answer does not count it twice. */
@@ -296,16 +306,30 @@ export class BodyTrainingPage {
   }
 
   protected start(): void {
-    this.reps.set(0);
+    this.reps.set(this.info().exercise.hold ? -GET_READY : 0);
     this.setId = crypto.randomUUID();
     this.step.set('set');
     // Nobody touches the phone during a set, so keep its screen on where the browser can.
     this.wakeLock = navigator.wakeLock?.request('screen').catch(() => null) ?? null;
   }
 
+  protected counted(n: number): void {
+    this.reps.set(Math.min(this.info().max, n));
+  }
+
   protected finish(): void {
-    this.step.set('review');
+    // Stopped before the time began: there is nothing to save.
+    this.step.set(this.reps() < 0 ? 'idle' : 'review');
     this.letSleep();
+  }
+
+  protected show(n: number): string {
+    return amount(this.info(), n);
+  }
+
+  protected correct(direction: 1 | -1): void {
+    const by = this.info().exercise.hold ? 5 : 1;
+    this.reps.set(Math.min(this.info().max, Math.max(0, this.reps() + by * direction)));
   }
 
   protected save(): void {
@@ -320,7 +344,7 @@ export class BodyTrainingPage {
         this.toast.add({
           severity: 'success',
           summary: before && l.level > before ? t('You reached level {n}!', { n: l.level }) : t('Set saved'),
-          detail: `+${reps}`,
+          detail: `+${this.show(reps)}`,
           life: 4000,
         });
       },

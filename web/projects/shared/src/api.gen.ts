@@ -435,6 +435,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/plank/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Record a plank, whose seconds count towards the level */
+        put: operations["addPlank"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/history/{postId}": {
         parameters: {
             query?: never;
@@ -1232,7 +1252,7 @@ export interface components {
             current: components["schemas"]["CurrentQuest"] | null;
         };
         Level: {
-            /** @description Starts at 1; every finished quest, every pushUpsPerLevel push-ups and every squatsPerLevel squats add one */
+            /** @description Starts at 1; every finished quest, every pushUpsPerLevel push-ups, every squatsPerLevel squats and every plankSecondsPerLevel seconds of the plank add one */
             level: number;
             questsCompleted: number;
             /** @description All push-ups so far */
@@ -1241,8 +1261,15 @@ export interface components {
             /** @description All squats so far */
             squats: number;
             squatsPerLevel: number;
+            /** @description Seconds of all planks so far */
+            plankSeconds: number;
+            plankSecondsPerLevel: number;
         };
         SetRequest: {
+            count: number;
+        };
+        PlankRequest: {
+            /** @description The seconds it was held */
             count: number;
         };
         CompletedQuest: {
@@ -2258,6 +2285,36 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SetRequest"];
+            };
+        };
+        responses: {
+            /** @description The level after the set */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Level"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+        };
+    };
+    addPlank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Chosen by the client; sending the same set again does not count it twice */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlankRequest"];
             };
         };
         responses: {

@@ -327,7 +327,7 @@ class ApiClient(
 
     suspend fun level(): Level = authGet("me/level")
 
-    /** Records a set of an exercise; the same [id] never counts twice. */
+    /** Records a set of an exercise, for the plank its seconds; the same [id] never counts twice. */
     suspend fun addSet(exercise: TrainingSet, id: String, count: Int): Level = authorized {
         http.put("me/${exercise.path}/${id.encodeURLPathPart()}") {
             bearerAuth(it)

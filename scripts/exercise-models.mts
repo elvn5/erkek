@@ -30,6 +30,9 @@ const { add, dot, sub, unit } = (await import(
 const { PUSH_UP } = (await import(
   `${ui}/push-up.ts`
 )) as typeof import("../web/projects/web/src/app/ui/push-up.ts");
+const { PLANK } = (await import(
+  `${ui}/plank.ts`
+)) as typeof import("../web/projects/web/src/app/ui/plank.ts");
 const { SQUAT, TOES_OUT } = (await import(
   `${ui}/squat.ts`
 )) as typeof import("../web/projects/web/src/app/ui/squat.ts");
@@ -450,12 +453,16 @@ function meshSkin(
   const look = (p: Vec) => ({ ...skin(p), color: COLOR.skin });
   // Towards its end each part sinks a little under the other one, which hides the seam.
   const alongBody = (p: Vec) => local(m.frames[BODY], p)[0];
-  const bodyPart: Sdf = (p) =>
-    cut(
+  // Arms that reach past the head stay whole.
+  const bodyPart: Sdf = (p) => {
+    const armD = Math.min(m.arms[0](p), m.arms[1](p));
+    if (armD < m.bodyOnly(p)) return m.man(p);
+    return cut(
       m.man(p) + 0.6 * smooth((alongBody(p) - cutAt) / 4),
       alongBody(p) - cutAt - 4,
       0.5,
     );
+  };
   const headPart: Sdf = (p) =>
     cut(
       m.bodyOnly(p) + 0.6 * smooth((cutAt + 4 - alongBody(p)) / 4),
@@ -478,18 +485,24 @@ function meshFace(m: Man) {
   part(brows, 15, 0.5, COLOR.hair);
 }
 
-// ---- the push-up ----
+// ---- the push-up and the plank ----
 
-function buildPushUp() {
-  const frames = PUSH_UP.frames(PUSH_UP.restDepth);
+/**
+ * The man on his toes and hands. `tilt` is how far he looks ahead, `heat` finds the working muscles by the place in
+ * the body, how much the arm there works and whether it is cloth.
+ */
+function buildProne(
+  exercise: Exercise,
+  tilt: number,
+  heat: (onBody: Vec, arm: number, cloth: boolean) => number,
+) {
+  const frames = exercise.frames(exercise.restDepth);
   const [UPPER, FORE, UPPER2, FORE2] = [2, 3, 4, 5];
-  // The head looks a little ahead.
-  const TILT = 0.42;
   const b = frames[BODY];
   const head: Frame = {
     o: world(b, [153, 1.6, 0]),
-    x: unit(add(add([0, 0, 0], b.x, Math.cos(TILT)), b.y, Math.sin(TILT))),
-    y: unit(add(add([0, 0, 0], b.x, -Math.sin(TILT)), b.y, Math.cos(TILT))),
+    x: unit(add(add([0, 0, 0], b.x, Math.cos(tilt)), b.y, Math.sin(tilt))),
+    y: unit(add(add([0, 0, 0], b.x, -Math.sin(tilt)), b.y, Math.cos(tilt))),
     z: b.z,
   };
   const trunk = inFrame(b, all(3.5, legs, torso, neck));
@@ -545,19 +558,14 @@ function buildPushUp() {
   const hand = both(handFrom(wrist));
 
   everything = (p) => Math.min(m.man(p), shorts(p), shoe(p), hand(p), p[1]);
-  meshSkin(m, shorts, [-4, 0, -52], [170, 75, 52], (p) => {
-    const onBody = local(b, p);
+  meshSkin(m, shorts, [-4, 0, -52], [178, 75, 52], (p) => {
     const skin = armSkin(m, p);
-    return {
-      ...skin,
-      heat: Math.max(
-        near(pecs, onBody, 1.6),
-        near(abs, onBody, 1.2) * 0.6,
-        skin.heat,
-      ),
-    };
+    return { ...skin, heat: heat(local(b, p), skin.heat, false) };
   });
-  mesh(shorts, [50, 5, -26], [112, 70, 26], 2.1, plain(BODY, COLOR.shorts));
+  mesh(shorts, [50, 5, -26], [112, 70, 26], 2.1, (p) => ({
+    ...plain(BODY, COLOR.shorts)(),
+    heat: heat(local(b, p), 0, true),
+  }));
   mesh(band, [80, 5, -26], [112, 70, 26], 1.5, plain(BODY, COLOR.band));
   mesh(shoe, [-14, -1, -17], [14, 22, 17], 1.9, plain(FLOOR, COLOR.shoe));
   mesh(sole, [-14, -1, -17], [14, 20, 17], 1.4, plain(FLOOR, COLOR.sole));
@@ -573,6 +581,23 @@ function buildPushUp() {
   }
   meshFace(m);
 }
+
+const waist = ball([110, -2, 0], [16, 8, 13.4]);
+const seat = both(ball([88, 5.6, 7.6], [9, 7.6, 7.8], -0.15));
+
+const buildPushUp = () =>
+  buildProne(PUSH_UP, 0.42, (p, arm, cloth) =>
+    cloth ? 0 : Math.max(near(pecs, p, 1.6), near(abs, p, 1.2) * 0.6, arm),
+  );
+const buildPlank = () =>
+  buildProne(PLANK, 0.2, (p, arm) =>
+    Math.max(
+      near(abs, p, 2),
+      near(waist, p, 2.5) * smooth((4 - p[1]) / 6),
+      near(seat, p, 2.6) * 0.7,
+      arm * 0.7,
+    ),
+  );
 
 // ---- the squat ----
 
@@ -782,3 +807,4 @@ function write(exercise: Exercise, build: () => void) {
 
 write(PUSH_UP, buildPushUp);
 write(SQUAT, buildSquat);
+write(PLANK, buildPlank);

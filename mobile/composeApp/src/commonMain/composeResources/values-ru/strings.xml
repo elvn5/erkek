@@ -276,7 +276,7 @@
     <string name="pushup_side">Сбоку</string>
     <string name="pushup_front">Спереди</string>
     <string name="pushup_top">Сверху</string>
-    <string name="pushup_left">Осталось отжиманий до уровня %1$d: %2$d</string>
+    <string name="pushup_left">Осталось отжиманий до уровня %1$d: %2$s</string>
     <string name="pushup_start">Начать подход</string>
     <string name="pushup_finish">Закончить</string>
     <string name="pushup_how_many">Сколько получилось?</string>
@@ -291,11 +291,27 @@
     <string name="squat_title">Приседание</string>
     <string name="cd_squat">Анимация: как делать приседание</string>
     <string name="squat_per_level">Каждые %1$d приседаний повышают уровень</string>
-    <string name="squat_left">Осталось приседаний до уровня %1$d: %2$d</string>
+    <string name="squat_left">Осталось приседаний до уровня %1$d: %2$s</string>
     <string name="squat_muscles">Работают бёдра и ягодицы</string>
     <string name="squat_step_stand">Поставьте ноги на ширину плеч, носки чуть разверните наружу.</string>
     <string name="squat_step_hips">Отведите таз назад и сгибайте колени в сторону носков. Спину держите прямой.</string>
     <string name="squat_step_down">Опускайтесь, пока бёдра не станут параллельны полу. Пятки не отрывайте.</string>
     <string name="squat_step_up">Оттолкнитесь всей стопой и полностью выпрямитесь.</string>
     <string name="squat_pace">Начните подход и приседайте в его темпе: повторения посчитаются сами.</string>
+    <string name="plank_title">Планка</string>
+    <string name="cd_plank">Анимация: как держать планку</string>
+    <string name="plank_per_level">Каждые %1$d минут планки повышают уровень</string>
+    <string name="plank_left">Осталось планки до уровня %1$d: %2$s</string>
+    <string name="plank_muscles">Работают пресс, плечи и ягодицы</string>
+    <string name="plank_step_arms">Поставьте предплечья на пол, локти — точно под плечами.</string>
+    <string name="plank_step_line">Встаньте на носки и держите тело прямой линией от головы до пяток.</string>
+    <string name="plank_step_core">Напрягите пресс и ягодицы. Не прогибайтесь в пояснице.</string>
+    <string name="plank_step_breathe">Смотрите в пол и дышите ровно.</string>
+    <string name="plank_pace">Начните подход: у вас 5 секунд, чтобы встать в планку, дальше время пойдёт само.</string>
+    <string name="plank_ready">Примите положение</string>
+    <string name="plank_in">Вдох</string>
+    <string name="plank_out">Выдох</string>
+    <string name="plank_how_long">Сколько продержались?</string>
+    <string name="plank_less">На 5 секунд меньше</string>
+    <string name="plank_more">На 5 секунд больше</string>
 </resources>

@@ -29,6 +29,8 @@ export interface Exercise {
   model: string;
   /** The depth at which the model was built. */
   restDepth: number;
+  /** A position to hold: seconds count instead of repetitions, and the movement is only breathing. */
+  hold?: boolean;
   /** The bones, in the order the model numbers them, at `depth`: 0 is the top of the movement, 1 its bottom. */
   frames(depth: number): Frame[];
   boxes: Record<Projection, Box>;
@@ -93,8 +95,17 @@ const UP = 1.2;
 const TOP = 0.6;
 const CYCLE = DOWN + BOTTOM + UP + TOP;
 
-/** The endless exercise at `seconds` from its start. */
-export function momentAt(seconds: number): { depth: number; phase: 'down' | 'up' } {
+/** One breath while holding a position. */
+const BREATH = 4;
+/** Seconds to get into a position before its time counts. */
+export const GET_READY = 5;
+
+/** The endless exercise at `seconds` from its start; while holding, `down` is breathing in. */
+export function momentAt(seconds: number, hold = false): { depth: number; phase: 'down' | 'up' } {
+  if (hold) {
+    const b = (((seconds % BREATH) + BREATH) % BREATH) / BREATH;
+    return { depth: ease(2 * b), phase: b < 0.5 ? 'down' : 'up' };
+  }
   const t = seconds % CYCLE;
   if (t < DOWN + BOTTOM) return { depth: ease(Math.min(1, t / DOWN)), phase: 'down' };
   return { depth: 1 - ease(Math.min(1, (t - DOWN - BOTTOM) / UP)), phase: 'up' };

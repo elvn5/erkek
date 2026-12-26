@@ -59,7 +59,7 @@ private fun squatFrames(depth: Float): List<Frame> {
     val fore = arm(upper.o + upper.x * UPPER_ARM, raised + 12, aside = mix(0.04f, -0.06f, depth))
 
     val near = listOf(leg(knee.joint, hip), leg(Ankle, knee.joint), upper, fore)
-    val far = near.map { Frame(it.o.mirrored(), it.x.mirrored(), it.y.mirrored(), it.z.mirrored()) }
+    val far = near.map { it.mirrored() }
     return listOf(Floor, body, head) + near + far
 }
 

@@ -268,7 +268,7 @@
     <string name="pushup_side">From the side</string>
     <string name="pushup_front">From the front</string>
     <string name="pushup_top">From above</string>
-    <string name="pushup_left">Push-ups left until level %1$d: %2$d</string>
+    <string name="pushup_left">Push-ups left until level %1$d: %2$s</string>
     <string name="pushup_start">Start a set</string>
     <string name="pushup_finish">Finish</string>
     <string name="pushup_how_many">How many did you do?</string>
@@ -283,11 +283,27 @@
     <string name="squat_title">Squat</string>
     <string name="cd_squat">Animation: how to do a squat</string>
     <string name="squat_per_level">Every %1$d squats raise your level</string>
-    <string name="squat_left">Squats left until level %1$d: %2$d</string>
+    <string name="squat_left">Squats left until level %1$d: %2$s</string>
     <string name="squat_muscles">Working muscles: thighs and glutes</string>
     <string name="squat_step_stand">Stand with your feet shoulder-width apart, toes turned slightly out.</string>
     <string name="squat_step_hips">Push your hips back and bend your knees in the direction of your toes. Keep your back straight.</string>
     <string name="squat_step_down">Go down until your thighs are level with the floor. Your heels stay on the floor.</string>
     <string name="squat_step_up">Push through your whole foot and stand up straight.</string>
     <string name="squat_pace">Start a set and keep his pace: the squats count themselves.</string>
+    <string name="plank_title">Plank</string>
+    <string name="cd_plank">Animation: how to hold a plank</string>
+    <string name="plank_per_level">Every %1$d minutes of plank raise your level</string>
+    <string name="plank_left">Plank left until level %1$d: %2$s</string>
+    <string name="plank_muscles">Working muscles: core, shoulders and glutes</string>
+    <string name="plank_step_arms">Put your forearms on the floor, elbows right under your shoulders.</string>
+    <string name="plank_step_line">Stand on your toes and keep your body in one line from head to heels.</string>
+    <string name="plank_step_core">Tighten your stomach and glutes. Don’t let your lower back sag.</string>
+    <string name="plank_step_breathe">Look at the floor and breathe evenly.</string>
+    <string name="plank_pace">Start a set: you have 5 seconds to get into position, then the time runs by itself.</string>
+    <string name="plank_ready">Get into position</string>
+    <string name="plank_in">Breathe in</string>
+    <string name="plank_out">Breathe out</string>
+    <string name="plank_how_long">How long did you hold it?</string>
+    <string name="plank_less">5 seconds less</string>
+    <string name="plank_more">5 seconds more</string>
 </resources>

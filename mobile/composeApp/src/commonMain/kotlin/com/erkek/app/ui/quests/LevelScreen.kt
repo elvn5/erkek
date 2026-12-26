@@ -143,13 +143,13 @@ private fun LevelContent(path: QuestPath, level: Level) {
         item { Box(Modifier.padding(top = 16.dp)) { LevelCard(path, level) } }
         item {
             Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Stat(stringResource(Res.string.level_quests_completed), level.questsCompleted, Modifier.weight(1f))
-                Stat(stringResource(Res.string.level_actions_done), path.actions, Modifier.weight(1f))
+                Stat(stringResource(Res.string.level_quests_completed), level.questsCompleted.toString(), Modifier.weight(1f))
+                Stat(stringResource(Res.string.level_actions_done), path.actions.toString(), Modifier.weight(1f))
             }
         }
         item {
             Row(Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Training.entries.forEach { Stat(stringResource(it.plural), it.done(level), Modifier.weight(1f)) }
+                Training.entries.forEach { Stat(stringResource(it.plural), it.amount(it.done(level)), Modifier.weight(1f)) }
             }
         }
         item {
@@ -213,9 +213,9 @@ private fun LevelCard(path: QuestPath, level: Level) = CardFrame {
 }
 
 @Composable
-private fun Stat(label: String, value: Int, modifier: Modifier) = CardFrame(modifier) {
+private fun Stat(label: String, value: String, modifier: Modifier) = CardFrame(modifier) {
     Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(value.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+    Text(value, maxLines = 1, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
 }
 
 /** Opens an exercise of the body training. */
@@ -228,10 +228,10 @@ private fun TrainingCard(training: Training, level: Level) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(training.title), fontWeight = FontWeight.Bold)
                 Text(
-                    stringResource(training.perLevel, training.target(level)),
+                    stringResource(training.perLevel, training.target(level) / if (training.exercise.hold) 60 else 1),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                GoldProgress(training.towardsNext(level), training.target(level), Modifier.padding(top = 8.dp))
+                GoldProgress(training.towardsNext(level), training.target(level), Modifier.padding(top = 8.dp), training::amount)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }

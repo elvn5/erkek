@@ -407,6 +407,31 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+  /api/v1/me/plank/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Chosen by the client; sending the same set again does not count it twice
+        schema: { type: string, format: uuid }
+    put:
+      tags: [quests]
+      operationId: addPlank
+      summary: Record a plank, whose seconds count towards the level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlankRequest" }
+      responses:
+        "200":
+          description: The level after the set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Level" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/v1/me/history/{postId}:
     parameters:
       - $ref: "#/components/parameters/PostId"
@@ -1458,19 +1483,26 @@ components:
             - type: "null"
     Level:
       type: object
-      required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel]
+      required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel, plankSeconds, plankSecondsPerLevel]
       properties:
-        level: { type: integer, description: "Starts at 1; every finished quest, every pushUpsPerLevel push-ups and every squatsPerLevel squats add one" }
+        level: { type: integer, description: "Starts at 1; every finished quest, every pushUpsPerLevel push-ups, every squatsPerLevel squats and every plankSecondsPerLevel seconds of the plank add one" }
         questsCompleted: { type: integer }
         pushUps: { type: integer, description: All push-ups so far }
         pushUpsPerLevel: { type: integer }
         squats: { type: integer, description: All squats so far }
         squatsPerLevel: { type: integer }
+        plankSeconds: { type: integer, description: Seconds of all planks so far }
+        plankSecondsPerLevel: { type: integer }
     SetRequest:
       type: object
       required: [count]
       properties:
         count: { type: integer, minimum: 1, maximum: 1000 }
+    PlankRequest:
+      type: object
+      required: [count]
+      properties:
+        count: { type: integer, minimum: 1, maximum: 3600, description: The seconds it was held }
     CompletedQuest:
       type: object
       required: [position, title, target, completedAt]

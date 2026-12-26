@@ -23,7 +23,9 @@ data class Vec(val x: Float, val y: Float, val z: Float) {
 }
 
 /** A bone's place: where it starts and its three axes, [x] along the bone. */
-data class Frame(val o: Vec, val x: Vec, val y: Vec, val z: Vec)
+data class Frame(val o: Vec, val x: Vec, val y: Vec, val z: Vec) {
+    fun mirrored() = Frame(o.mirrored(), x.mirrored(), y.mirrored(), z.mirrored())
+}
 
 /** What a view shows, in centimetres of its own axes: [left] and [top] are the coordinates of its corner. */
 class ViewBox(val left: Float, val top: Float, val width: Float, val height: Float)
@@ -45,6 +47,8 @@ class Exercise(
     /** How far a centimetre of height throws the shadow that is seen from above: back and up the screen. */
     val shadowBack: Float,
     val shadowUp: Float,
+    /** A position to hold: seconds count instead of repetitions, and the movement is only breathing. */
+    val hold: Boolean = false,
     /** The bones, in the order the model numbers them, at a depth: 0 is the top of the movement, 1 its bottom. */
     val frames: (depth: Float) -> List<Frame>,
 ) {
@@ -96,8 +100,17 @@ private const val CYCLE = DOWN + BOTTOM + UP + TOP
 
 data class Moment(val depth: Float, val goingDown: Boolean)
 
-/** The endless exercise at [seconds] from its start. */
-fun momentAt(seconds: Float): Moment {
+/** One breath while holding a position. */
+private const val BREATH = 4f
+/** Seconds to get into a position before its time counts. */
+const val GET_READY = 5
+
+/** The endless exercise at [seconds] from its start; while holding, going down is breathing in. */
+fun momentAt(seconds: Float, hold: Boolean = false): Moment {
+    if (hold) {
+        val b = seconds.mod(BREATH) / BREATH
+        return Moment(ease(2 * b), goingDown = b < 0.5f)
+    }
     val t = seconds % CYCLE
     if (t < DOWN + BOTTOM) return Moment(ease(min(1f, t / DOWN)), goingDown = true)
     return Moment(1 - ease(min(1f, (t - DOWN - BOTTOM) / UP)), goingDown = false)

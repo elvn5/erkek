@@ -257,7 +257,7 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = 
 internal fun QuestProgress(quest: CurrentQuest, modifier: Modifier = Modifier) = GoldProgress(quest.progress, quest.target, modifier)
 
 @Composable
-internal fun GoldProgress(value: Int, target: Int, modifier: Modifier = Modifier) {
+internal fun GoldProgress(value: Int, target: Int, modifier: Modifier = Modifier, show: (Int) -> String = Int::toString) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         LinearProgressIndicator(
             progress = { (value.toFloat() / target).coerceIn(0f, 1f) },
@@ -269,7 +269,7 @@ internal fun GoldProgress(value: Int, target: Int, modifier: Modifier = Modifier
             drawStopIndicator = {},
         )
         Spacer(Modifier.width(12.dp))
-        Text("$value / $target", fontWeight = FontWeight.Bold)
+        Text("${show(value)} / ${show(target)}", fontWeight = FontWeight.Bold)
     }
 }
 

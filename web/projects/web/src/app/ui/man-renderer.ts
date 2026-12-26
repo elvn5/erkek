@@ -132,7 +132,7 @@ export class ManRenderer {
     this.pose = matrices(this.exercise, depth, this.pose);
     gl.uniformMatrix4fv(this.at('pose'), false, this.pose);
     gl.uniform2fv(this.at('slant'), this.exercise.shadow);
-    gl.uniform1f(this.at('effort'), 0.25 + 0.6 * depth);
+    gl.uniform1f(this.at('effort'), this.exercise.hold ? 0.6 + 0.25 * depth : 0.25 + 0.6 * depth);
     const shorts = linear(accent);
     const band = shorts.map((c) => c * 0.35);
     gl.uniform3fv(

@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { TPipe, t } from '../core/i18n/i18n';
 import { Message } from '../core/i18n/messages';
-import { Exercise, Projection, momentAt, repsDone } from './exercise';
+import { Exercise, GET_READY, Projection, momentAt, repsDone } from './exercise';
 import { arrange } from './exercise-views';
 import { ManRenderer } from './man-renderer';
 
@@ -59,9 +59,12 @@ export class ExerciseCanvas {
   readonly exercise = input.required<Exercise>();
   /** What the animation shows, for those who do not see it. */
   readonly label = input.required<Message>();
-  /** Turning it on starts the exercise again from the top; then every finished repetition is reported. */
+  /**
+   * Turning it on starts the exercise again from the top; then every finished repetition is reported. A position to
+   * hold reports its seconds instead, from -GET_READY while he gets ready.
+   */
   readonly counting = input(false);
-  /** Repetitions finished since counting started. */
+  /** Repetitions finished since counting started, or seconds held. */
   readonly count = output<number>();
   readonly phase = output<'down' | 'up'>();
 
@@ -77,7 +80,9 @@ export class ExerciseCanvas {
   constructor() {
     const destroy = inject(DestroyRef);
     effect(() => {
-      if (this.counting()) this.seconds = this.reported = 0;
+      if (!this.counting()) return;
+      this.seconds = this.exercise().hold ? -GET_READY : 0;
+      this.reported = -Infinity;
     });
     afterNextRender(() => {
       const ctx = this.canvas().nativeElement.getContext('2d');
@@ -92,7 +97,7 @@ export class ExerciseCanvas {
         last = now;
         this.report();
         // Without motion: the bottom of the movement, the position that says most.
-        this.draw(still ? 1 : momentAt(this.seconds).depth);
+        this.draw(still ? 1 : momentAt(this.seconds, this.exercise().hold).depth);
         frame = requestAnimationFrame(tick);
       };
 
@@ -114,9 +119,9 @@ export class ExerciseCanvas {
   }
 
   private report(): void {
-    const { phase } = momentAt(this.seconds);
+    const { phase } = momentAt(this.seconds, this.exercise().hold);
     if (phase !== this.lastPhase) this.phase.emit((this.lastPhase = phase) as 'down' | 'up');
-    const done = repsDone(this.seconds);
+    const done = this.exercise().hold ? Math.floor(this.seconds) : repsDone(this.seconds);
     if (this.counting() && done > this.reported) this.count.emit((this.reported = done));
   }
 

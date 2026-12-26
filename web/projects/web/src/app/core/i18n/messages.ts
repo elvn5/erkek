@@ -431,6 +431,58 @@ export const MESSAGES = {
     'Sete başla ve onun temposuna uy: squatlar kendiliğinden sayılır.',
     'Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.',
   ],
+  Plank: ['Планка', 'Plank', 'Планка'],
+  'Every {n} minutes of plank raise your level': [
+    'Каждые {n} минут планки повышают уровень',
+    'Her {n} dakika plank seviyeni yükseltir',
+    'Планканын ар бир {n} мүнөтү деңгээлиңизди көтөрөт',
+  ],
+  'Animation: how to hold a plank': [
+    'Анимация: как держать планку',
+    'Animasyon: plank nasıl yapılır',
+    'Анимация: планканы кантип кармоо керек',
+  ],
+  'Working muscles: core, shoulders and glutes': [
+    'Работают пресс, плечи и ягодицы',
+    'Çalışan kaslar: karın, omuz ve kalça',
+    'Иштеген булчуңдар: ич, ийин жана жамбаш',
+  ],
+  'Put your forearms on the floor, elbows right under your shoulders.': [
+    'Поставьте предплечья на пол, локти — точно под плечами.',
+    'Ön kollarını yere koy, dirseklerin tam omuzlarının altında olsun.',
+    'Билегиңизди жерге коюңуз, чыканактар ийиндин так астында болсун.',
+  ],
+  'Stand on your toes and keep your body in one line from head to heels.': [
+    'Встаньте на носки и держите тело прямой линией от головы до пяток.',
+    'Ayak parmaklarının üzerinde dur ve vücudunu baştan topuğa düz bir çizgide tut.',
+    'Буттун учуна туруп, денеңизди баштан согончокко чейин түз кармаңыз.',
+  ],
+  'Tighten your stomach and glutes. Don’t let your lower back sag.': [
+    'Напрягите пресс и ягодицы. Не прогибайтесь в пояснице.',
+    'Karnını ve kalçanı sık. Belinin çökmesine izin verme.',
+    'Ичиңизди жана жамбашыңызды чыңаңыз. Белиңизди ылдый түшүрбөңүз.',
+  ],
+  'Look at the floor and breathe evenly.': [
+    'Смотрите в пол и дышите ровно.',
+    'Yere bak ve düzenli nefes al.',
+    'Жерге карап, бир калыпта дем алыңыз.',
+  ],
+  'Plank left until level {n}: {left}': [
+    'Осталось планки до уровня {n}: {left}',
+    '{n}. seviyeye kalan plank: {left}',
+    '{n}-деңгээлге чейин калган планка: {left}',
+  ],
+  'Start a set: you have 5 seconds to get into position, then the time runs by itself.': [
+    'Начните подход: у вас 5 секунд, чтобы встать в планку, дальше время пойдёт само.',
+    'Sete başla: pozisyon almak için 5 saniyen var, sonra süre kendiliğinden işler.',
+    'Көнүгүүнү баштаңыз: планкага турууга 5 секунд бар, андан кийин убакыт өзү жүрөт.',
+  ],
+  'Get into position': ['Примите положение', 'Pozisyon al', 'Даярданыңыз'],
+  'Breathe in': ['Вдох', 'Nefes al', 'Дем алыңыз'],
+  'Breathe out': ['Выдох', 'Nefes ver', 'Дем чыгарыңыз'],
+  'How long did you hold it?': ['Сколько продержались?', 'Ne kadar dayandın?', 'Канча убакыт кармадыңыз?'],
+  '5 seconds less': ['На 5 секунд меньше', '5 saniye eksik', '5 секундга азайтуу'],
+  '5 seconds more': ['На 5 секунд больше', '5 saniye fazla', '5 секундга көбөйтүү'],
 
   // ---- settings ----
   'Your account': ['Ваш аккаунт', 'Hesabın', 'Аккаунтуңуз'],

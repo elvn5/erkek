@@ -1,6 +1,7 @@
 package com.erkek.app.ui
 
 import androidx.compose.ui.geometry.Rect
+import com.erkek.app.ui.training.Plank
 import com.erkek.app.ui.training.PushUp
 import com.erkek.app.ui.training.Squat
 import com.erkek.app.ui.training.Vec
@@ -50,8 +51,28 @@ class ExercisesTest {
     }
 
     @Test
+    fun thePlankKeepsTheElbowsUnderTheShouldersAndTheFeetInTheShoes() {
+        for (depth in listOf(0f, 0.5f, 1f)) {
+            val (_, body, upper, fore, upper2) = Plank.frames(depth)
+            assertEquals(30f, (upper.o - fore.o).length, 0.01f)
+            assertEquals(0f, (fore.o - Vec(138.5f, 4.8f, 18.5f)).length, 0.01f)
+            assertEquals(upper.o.x, fore.o.x, 1.5f)
+            assertEquals(-upper.o.z, upper2.o.z, 0.01f)
+            assertTrue((body.o - Vec(0f, 14f, 0f)).length < 1.5f)
+        }
+    }
+
+    @Test
+    fun breathesEvenlyWhileHoldingAlsoBeforeTheTimeStarts() {
+        assertEquals(0.5f, momentAt(1f, hold = true).depth, 0.01f)
+        assertTrue(momentAt(1f, hold = true).goingDown)
+        assertFalse(momentAt(3f, hold = true).goingDown)
+        assertEquals(momentAt(1f, hold = true), momentAt(-3f, hold = true))
+    }
+
+    @Test
     fun aModelStaysAsItIsAtTheDepthItWasBuiltFor() {
-        for (exercise in listOf(PushUp, Squat)) {
+        for (exercise in listOf(PushUp, Squat, Plank)) {
             exercise.matrices(exercise.restDepth).forEachIndexed { i, v -> assertEquals(if (i % 12 % 5 == 0) 1f else 0f, v, 0.001f) }
         }
     }
@@ -74,7 +95,7 @@ class ExercisesTest {
     @Test
     fun theThreeViewsFitAnyScreenWithoutOverlaps() {
         val areas = listOf(Rect(10f, 20f, 385f, 560f), Rect(0f, 0f, 1280f, 500f), Rect(0f, 0f, 560f, 300f))
-        for (boxes in listOf(PushUp.boxes, Squat.boxes)) for (area in areas) {
+        for (boxes in listOf(PushUp.boxes, Squat.boxes, Plank.boxes)) for (area in areas) {
             val views = arrange(boxes, area)
             val rects = views.corners.map { (v, at) ->
                 val box = boxes.getValue(v)

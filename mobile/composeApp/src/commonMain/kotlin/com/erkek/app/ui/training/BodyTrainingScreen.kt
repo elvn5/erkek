@@ -70,6 +70,12 @@ import com.erkek.app.data.Level
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.action_save
 import com.erkek.app.resources.body_title
+import com.erkek.app.resources.plank_how_long
+import com.erkek.app.resources.plank_in
+import com.erkek.app.resources.plank_less
+import com.erkek.app.resources.plank_more
+import com.erkek.app.resources.plank_out
+import com.erkek.app.resources.plank_ready
 import com.erkek.app.resources.pushup_close
 import com.erkek.app.resources.pushup_discard
 import com.erkek.app.resources.pushup_down
@@ -95,20 +101,21 @@ import com.erkek.app.ui.toUiError
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 private val Work = Color(0xFFF4212E)
-private const val MAX_IN_SET = 1000
 
-/** Doing a set at the pace of the animation, which counts it; then the number is corrected if needed and saved. */
+/** Doing a set at the pace of the animation, which counts its repetitions or seconds; then the number is corrected if needed and saved. */
 class BodyTrainingViewModel(private val container: AppContainer, val training: Training) : ViewModel() {
     enum class Step { Idle, Set, Review }
 
     var step by mutableStateOf(Step.Idle)
         private set
+    /** Repetitions or seconds; negative while he gets into position. */
     var reps by mutableIntStateOf(0)
         private set
     /** Time of the animation. */
@@ -122,6 +129,7 @@ class BodyTrainingViewModel(private val container: AppContainer, val training: T
 
     /** Identifies the set, so that saving it again after a lost answer does not count it twice. */
     private var setId = ""
+    private val hold = training.exercise.hold
 
     init {
         viewModelScope.launch { runCatching { container.api.level() }.onSuccess { level = it } }
@@ -130,27 +138,28 @@ class BodyTrainingViewModel(private val container: AppContainer, val training: T
     /** Moves the animation on. In the background there are no frames: the exercise waits. */
     fun tick(elapsed: Float) {
         seconds += min(0.5f, elapsed)
-        if (step == Step.Set) reps = min(MAX_IN_SET, repsDone(seconds))
+        if (step == Step.Set) reps = min(training.max, if (hold) floor(seconds).toInt() else repsDone(seconds))
     }
 
     @OptIn(ExperimentalUuidApi::class)
     fun start() {
         setId = Uuid.random().toString()
-        reps = 0
-        seconds = 0f
+        reps = if (hold) -GET_READY else 0
+        seconds = reps.toFloat()
         step = Step.Set
     }
 
     fun finish() {
-        step = Step.Review
+        // Stopped before the time began: there is nothing to save.
+        step = if (reps < 0) Step.Idle else Step.Review
     }
 
     fun discard() {
         step = Step.Idle
     }
 
-    fun correct(by: Int) {
-        reps = (reps + by).coerceIn(0, MAX_IN_SET)
+    fun correct(direction: Int) {
+        reps = (reps + direction * if (hold) 5 else 1).coerceIn(0, training.max)
     }
 
     /** [onSaved] gets the new level when the set raised it. */
@@ -236,6 +245,7 @@ private val PANEL_WIDTH = 260.dp
 private fun ColumnScope.Controls(vm: BodyTrainingViewModel) {
     val snackbar = LocalSnackbar.current
     val scope = rememberCoroutineScope()
+    val hold = vm.training.exercise.hold
     val main = Modifier.fillMaxWidth().height(50.dp)
     when (vm.step) {
         BodyTrainingViewModel.Step.Idle -> {
@@ -243,9 +253,9 @@ private fun ColumnScope.Controls(vm: BodyTrainingViewModel) {
             vm.level?.let { level ->
                 val towards = vm.training.towardsNext(level)
                 val target = vm.training.target(level)
-                GoldProgress(towards, target)
+                GoldProgress(towards, target, show = vm.training::amount)
                 Text(
-                    stringResource(vm.training.left, level.level + 1, target - towards),
+                    stringResource(vm.training.left, level.level + 1, vm.training.amount(target - towards)),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
@@ -253,16 +263,22 @@ private fun ColumnScope.Controls(vm: BodyTrainingViewModel) {
             Button(onClick = vm::start, modifier = main) { Text(stringResource(Res.string.pushup_start), fontWeight = FontWeight.Bold) }
         }
         BodyTrainingViewModel.Step.Set -> {
-            Prompt(vm)
-            Reps(vm.reps)
+            if (vm.reps < 0) {
+                Text(stringResource(Res.string.plank_ready), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                Reps((-vm.reps).toString())
+            } else {
+                Prompt(vm)
+                // A clock read aloud every second would only be in the way.
+                Reps(vm.training.amount(vm.reps), aloud = !hold)
+            }
             Button(onClick = vm::finish, modifier = main) { Text(stringResource(Res.string.pushup_finish), fontWeight = FontWeight.Bold) }
         }
         BodyTrainingViewModel.Step.Review -> {
-            Text(stringResource(Res.string.pushup_how_many), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(if (hold) Res.string.plank_how_long else Res.string.pushup_how_many), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Correct("−", stringResource(Res.string.pushup_less), enabled = vm.reps > 0 && !vm.saving) { vm.correct(-1) }
-                Reps(vm.reps)
-                Correct("+", stringResource(Res.string.pushup_more), enabled = vm.reps < MAX_IN_SET && !vm.saving) { vm.correct(1) }
+                Correct("−", stringResource(if (hold) Res.string.plank_less else Res.string.pushup_less), enabled = vm.reps > 0 && !vm.saving) { vm.correct(-1) }
+                Reps(vm.training.amount(vm.reps))
+                Correct("+", stringResource(if (hold) Res.string.plank_more else Res.string.pushup_more), enabled = vm.reps < vm.training.max && !vm.saving) { vm.correct(1) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = vm::discard, enabled = !vm.saving, modifier = Modifier.weight(1f).height(50.dp)) {
@@ -291,18 +307,23 @@ private fun ColumnScope.Controls(vm: BodyTrainingViewModel) {
 
 @Composable
 private fun Prompt(vm: BodyTrainingViewModel) {
-    val goingDown by remember(vm) { derivedStateOf { momentAt(vm.seconds).goingDown } }
+    val hold = vm.training.exercise.hold
+    val goingDown by remember(vm) { derivedStateOf { momentAt(vm.seconds, hold).goingDown } }
     Text(
-        if (goingDown) "↓ " + stringResource(Res.string.pushup_down) else "↑ " + stringResource(Res.string.pushup_up),
+        when {
+            hold -> stringResource(if (goingDown) Res.string.plank_in else Res.string.plank_out)
+            goingDown -> "↓ " + stringResource(Res.string.pushup_down)
+            else -> "↑ " + stringResource(Res.string.pushup_up)
+        },
         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold,
     )
 }
 
 @Composable
-private fun Reps(count: Int) = Text(
-    count.toString(),
+private fun Reps(count: String, aloud: Boolean = true) = Text(
+    count,
     fontSize = 60.sp, lineHeight = 60.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
-    modifier = Modifier.widthIn(min = 110.dp).semantics { liveRegion = LiveRegionMode.Polite },
+    modifier = Modifier.widthIn(min = 110.dp).semantics { if (aloud) liveRegion = LiveRegionMode.Polite },
 )
 
 @Composable
@@ -363,7 +384,7 @@ private fun ExerciseCanvas(vm: BodyTrainingViewModel, left: Dp, top: Dp, right: 
         val scale = views.scale
         val length = exercise.mat.front - exercise.mat.back
         val width = 2 * exercise.mat.side
-        val depth = momentAt(vm.seconds).depth
+        val depth = momentAt(vm.seconds, exercise.hold).depth
 
         views.corners.forEach { (view, corner) ->
             val box = exercise.boxes.getValue(view)

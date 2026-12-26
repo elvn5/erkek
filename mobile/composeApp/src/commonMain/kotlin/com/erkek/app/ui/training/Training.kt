@@ -18,6 +18,9 @@ enum class Training(
     val muscles: StringResource,
     val steps: List<StringResource>,
     val pace: StringResource,
+    /** The most one set may hold. */
+    val max: Int,
+    /** Repetitions, or seconds of a position to hold. */
     val done: (Level) -> Int,
     val target: (Level) -> Int,
 ) {
@@ -31,7 +34,7 @@ enum class Training(
         muscles = Res.string.pushup_muscles,
         steps = listOf(Res.string.pushup_step_hands, Res.string.pushup_step_line, Res.string.pushup_step_down, Res.string.pushup_step_up),
         pace = Res.string.pushup_pace,
-        done = Level::pushUps, target = Level::pushUpsPerLevel,
+        max = 1000, done = Level::pushUps, target = Level::pushUpsPerLevel,
     ),
     Squats(
         Squat, TrainingSet.Squats,
@@ -43,9 +46,24 @@ enum class Training(
         muscles = Res.string.squat_muscles,
         steps = listOf(Res.string.squat_step_stand, Res.string.squat_step_hips, Res.string.squat_step_down, Res.string.squat_step_up),
         pace = Res.string.squat_pace,
-        done = Level::squats, target = Level::squatsPerLevel,
+        max = 1000, done = Level::squats, target = Level::squatsPerLevel,
+    ),
+    Planks(
+        Plank, TrainingSet.Plank,
+        title = Res.string.plank_title,
+        plural = Res.string.plank_title,
+        animation = Res.string.cd_plank,
+        perLevel = Res.string.plank_per_level,
+        left = Res.string.plank_left,
+        muscles = Res.string.plank_muscles,
+        steps = listOf(Res.string.plank_step_arms, Res.string.plank_step_line, Res.string.plank_step_core, Res.string.plank_step_breathe),
+        pace = Res.string.plank_pace,
+        max = 3600, done = Level::plankSeconds, target = Level::plankSecondsPerLevel,
     );
 
     /** Repetitions done towards the next level. */
     fun towardsNext(level: Level): Int = done(level) % target(level)
+
+    /** Repetitions as they are, seconds as 1:05. */
+    fun amount(n: Int): String = if (exercise.hold) "${n / 60}:${(n % 60).toString().padStart(2, '0')}" else n.toString()
 }

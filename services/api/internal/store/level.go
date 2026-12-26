@@ -6,14 +6,12 @@ import (
 	"github.com/uptrace/bun"
 )
 
-// How many repetitions of each exercise raise the level by one.
+// How much of each exercise raises the level by one: repetitions, and seconds of the plank.
 const (
-	PushUpsPerLevel = 100
-	SquatsPerLevel  = 100
+	PushUpsPerLevel      = 100
+	SquatsPerLevel       = 100
+	PlankSecondsPerLevel = 300
 )
-
-// MaxRepsInSet is the most one set may hold, as in the tables of the sets.
-const MaxRepsInSet = 1000
 
 // Exercise is an exercise of the body training; its value is the table with its sets.
 type Exercise string
@@ -21,17 +19,32 @@ type Exercise string
 const (
 	PushUps Exercise = "push_up_sets"
 	Squats  Exercise = "squat_sets"
+	Plank   Exercise = "plank_sets"
 )
 
+// check allows a set of up to 1000 repetitions or an hour of the plank, as the tables do.
+func (e Exercise) check(count int) error {
+	switch {
+	case e == Plank && (count < 1 || count > 3600):
+		return ValidationError{Msg: "a plank is 1–3600 seconds"}
+	case e != Plank && (count < 1 || count > 1000):
+		return ValidationError{Msg: "a set is 1–1000 repetitions"}
+	}
+	return nil
+}
+
 // Level is the user's level and what it is made of: it starts at 1 and grows by one with
-// every finished quest, every PushUpsPerLevel push-ups and every SquatsPerLevel squats.
+// every finished quest, every PushUpsPerLevel push-ups, every SquatsPerLevel squats and
+// every PlankSecondsPerLevel seconds of the plank.
 type Level struct {
-	Level           int `bun:"-" json:"level"`
-	QuestsCompleted int `bun:"quests_completed" json:"questsCompleted"`
-	PushUps         int `bun:"push_ups" json:"pushUps"`
-	PushUpsPerLevel int `bun:"-" json:"pushUpsPerLevel"`
-	Squats          int `bun:"squats" json:"squats"`
-	SquatsPerLevel  int `bun:"-" json:"squatsPerLevel"`
+	Level                int `bun:"-" json:"level"`
+	QuestsCompleted      int `bun:"quests_completed" json:"questsCompleted"`
+	PushUps              int `bun:"push_ups" json:"pushUps"`
+	PushUpsPerLevel      int `bun:"-" json:"pushUpsPerLevel"`
+	Squats               int `bun:"squats" json:"squats"`
+	SquatsPerLevel       int `bun:"-" json:"squatsPerLevel"`
+	PlankSeconds         int `bun:"plank_seconds" json:"plankSeconds"`
+	PlankSecondsPerLevel int `bun:"-" json:"plankSecondsPerLevel"`
 }
 
 func (s *Store) Level(ctx context.Context, userID string) (Level, error) {
@@ -39,20 +52,21 @@ func (s *Store) Level(ctx context.Context, userID string) (Level, error) {
 	err := s.db.NewRaw(`
 		SELECT (SELECT count(*) FROM quest_progress WHERE user_id = ?0 AND completed_at IS NOT NULL) AS quests_completed,
 		       (SELECT coalesce(sum(count), 0) FROM push_up_sets WHERE user_id = ?0)                 AS push_ups,
-		       (SELECT coalesce(sum(count), 0) FROM squat_sets WHERE user_id = ?0)                   AS squats`,
+		       (SELECT coalesce(sum(count), 0) FROM squat_sets WHERE user_id = ?0)                   AS squats,
+		       (SELECT coalesce(sum(count), 0) FROM plank_sets WHERE user_id = ?0)                   AS plank_seconds`,
 		userID).Scan(ctx, &l)
 	if err != nil {
 		return l, mapErr(err)
 	}
-	l.PushUpsPerLevel, l.SquatsPerLevel = PushUpsPerLevel, SquatsPerLevel
-	l.Level = 1 + l.QuestsCompleted + l.PushUps/PushUpsPerLevel + l.Squats/SquatsPerLevel
+	l.PushUpsPerLevel, l.SquatsPerLevel, l.PlankSecondsPerLevel = PushUpsPerLevel, SquatsPerLevel, PlankSecondsPerLevel
+	l.Level = 1 + l.QuestsCompleted + l.PushUps/PushUpsPerLevel + l.Squats/SquatsPerLevel + l.PlankSeconds/PlankSecondsPerLevel
 	return l, nil
 }
 
-// AddSet records a set of an exercise. A set that is already there is left as it is.
+// AddSet records a set of an exercise: its repetitions, or the seconds of a plank. A set that is already there is left as it is.
 func (s *Store) AddSet(ctx context.Context, exercise Exercise, userID, setID string, count int) (Level, error) {
-	if count < 1 || count > MaxRepsInSet {
-		return Level{}, ValidationError{Msg: "a set is 1–1000 repetitions"}
+	if err := exercise.check(count); err != nil {
+		return Level{}, err
 	}
 	_, err := s.db.NewRaw(`
 		INSERT INTO ? (user_id, id, count) VALUES (?, ?, ?)

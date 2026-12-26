@@ -48,6 +48,19 @@ func TestLevel(t *testing.T) {
 		t.Fatalf("squats: %+v", l)
 	}
 
+	// Five minutes of the plank are a level too, and one plank may be longer than 1000 seconds.
+	l, err = st.AddSet(ctx, store.Plank, u.ID, first, 299)
+	check("299 seconds", l, err, 5, 100)
+	l, err = st.AddSet(ctx, store.Plank, u.ID, "22222222-2222-4222-8222-222222222222", 1201)
+	check("1500 seconds", l, err, 10, 100)
+	if l.PlankSeconds != 1500 || l.PlankSecondsPerLevel != store.PlankSecondsPerLevel {
+		t.Fatalf("plank: %+v", l)
+	}
+	var tooLong store.ValidationError
+	if _, err := st.AddSet(ctx, store.Plank, u.ID, "33333333-3333-4333-8333-333333333333", 3601); !errors.As(err, &tooLong) {
+		t.Fatalf("a plank of 3601 seconds: %v", err)
+	}
+
 	// Sets are per user, even with the same id.
 	l, err = st.AddSet(ctx, store.PushUps, other.ID, first, 5)
 	check("other user", l, err, 1, 5)

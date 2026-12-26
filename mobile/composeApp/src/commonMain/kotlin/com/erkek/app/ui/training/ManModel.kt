@@ -79,7 +79,7 @@ class ManModel(private val exercise: Exercise, file: ByteArray) {
     /** Moves the vertices with the bones and lights them. */
     private fun pose(depth: Float, accent: Color) {
         exercise.matrices(depth, matrices)
-        val effort = 0.25f + 0.6f * depth
+        val effort = if (exercise.hold) 0.6f + 0.25f * depth else 0.25f + 0.6f * depth
         val palette = FloatArray(Palette.size * 3)
         Palette.forEachIndexed { i, color ->
             val c = if (i == SHORTS || i == BAND) accent else color

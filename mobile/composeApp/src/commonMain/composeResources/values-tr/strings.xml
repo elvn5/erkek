@@ -268,7 +268,7 @@
     <string name="pushup_side">Yandan</string>
     <string name="pushup_front">Önden</string>
     <string name="pushup_top">Üstten</string>
-    <string name="pushup_left">%1$d. seviyeye kalan şınav: %2$d</string>
+    <string name="pushup_left">%1$d. seviyeye kalan şınav: %2$s</string>
     <string name="pushup_start">Sete başla</string>
     <string name="pushup_finish">Bitir</string>
     <string name="pushup_how_many">Kaç tane yaptın?</string>
@@ -283,11 +283,27 @@
     <string name="squat_title">Squat</string>
     <string name="cd_squat">Animasyon: squat nasıl yapılır</string>
     <string name="squat_per_level">Her %1$d squat seviyeni yükseltir</string>
-    <string name="squat_left">%1$d. seviyeye kalan squat: %2$d</string>
+    <string name="squat_left">%1$d. seviyeye kalan squat: %2$s</string>
     <string name="squat_muscles">Çalışan kaslar: uyluk ve kalça</string>
     <string name="squat_step_stand">Ayaklarını omuz genişliğinde aç, parmak uçlarını hafifçe dışa çevir.</string>
     <string name="squat_step_hips">Kalçanı geriye it ve dizlerini ayak uçlarının yönünde bük. Sırtını düz tut.</string>
     <string name="squat_step_down">Uylukların yere paralel olana kadar in. Topukların yerden kalkmasın.</string>
     <string name="squat_step_up">Tüm ayağınla yeri it ve tamamen doğrul.</string>
     <string name="squat_pace">Sete başla ve onun temposuna uy: squatlar kendiliğinden sayılır.</string>
+    <string name="plank_title">Plank</string>
+    <string name="cd_plank">Animasyon: plank nasıl yapılır</string>
+    <string name="plank_per_level">Her %1$d dakika plank seviyeni yükseltir</string>
+    <string name="plank_left">%1$d. seviyeye kalan plank: %2$s</string>
+    <string name="plank_muscles">Çalışan kaslar: karın, omuz ve kalça</string>
+    <string name="plank_step_arms">Ön kollarını yere koy, dirseklerin tam omuzlarının altında olsun.</string>
+    <string name="plank_step_line">Ayak parmaklarının üzerinde dur ve vücudunu baştan topuğa düz bir çizgide tut.</string>
+    <string name="plank_step_core">Karnını ve kalçanı sık. Belinin çökmesine izin verme.</string>
+    <string name="plank_step_breathe">Yere bak ve düzenli nefes al.</string>
+    <string name="plank_pace">Sete başla: pozisyon almak için 5 saniyen var, sonra süre kendiliğinden işler.</string>
+    <string name="plank_ready">Pozisyon al</string>
+    <string name="plank_in">Nefes al</string>
+    <string name="plank_out">Nefes ver</string>
+    <string name="plank_how_long">Ne kadar dayandın?</string>
+    <string name="plank_less">5 saniye eksik</string>
+    <string name="plank_more">5 saniye fazla</string>
 </resources>

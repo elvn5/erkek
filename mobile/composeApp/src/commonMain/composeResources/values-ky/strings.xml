@@ -268,7 +268,7 @@
     <string name="pushup_side">Капталынан</string>
     <string name="pushup_front">Алдынан</string>
     <string name="pushup_top">Үстүнөн</string>
-    <string name="pushup_left">%1$d-деңгээлге чейин калган жерден түртүнүү: %2$d</string>
+    <string name="pushup_left">%1$d-деңгээлге чейин калган жерден түртүнүү: %2$s</string>
     <string name="pushup_start">Көнүгүүнү баштоо</string>
     <string name="pushup_finish">Бүтүрүү</string>
     <string name="pushup_how_many">Канча жолу жасадыңыз?</string>
@@ -283,11 +283,27 @@
     <string name="squat_title">Отуруп-туруу</string>
     <string name="cd_squat">Анимация: кантип отуруп-туруу керек</string>
     <string name="squat_per_level">Ар бир %1$d жолу отуруп-туруу деңгээлиңизди көтөрөт</string>
-    <string name="squat_left">%1$d-деңгээлге чейин калган отуруп-туруу: %2$d</string>
+    <string name="squat_left">%1$d-деңгээлге чейин калган отуруп-туруу: %2$s</string>
     <string name="squat_muscles">Иштеген булчуңдар: сан жана жамбаш</string>
     <string name="squat_step_stand">Бутуңузду ийин кеңдигинде коюп, таман учун бир аз сыртка буруңуз.</string>
     <string name="squat_step_hips">Жамбашыңызды артка алып, тизеңизди таман учтары караган тарапка бүгүңүз. Белиңизди түз кармаңыз.</string>
     <string name="squat_step_down">Саныңыз жерге параллель болгуча түшүңүз. Согончогуңузду жерден көтөрбөңүз.</string>
     <string name="squat_step_up">Бүт таманыңыз менен түртүп, толук түз туруңуз.</string>
     <string name="squat_pace">Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.</string>
+    <string name="plank_title">Планка</string>
+    <string name="cd_plank">Анимация: планканы кантип кармоо керек</string>
+    <string name="plank_per_level">Планканын ар бир %1$d мүнөтү деңгээлиңизди көтөрөт</string>
+    <string name="plank_left">%1$d-деңгээлге чейин калган планка: %2$s</string>
+    <string name="plank_muscles">Иштеген булчуңдар: ич, ийин жана жамбаш</string>
+    <string name="plank_step_arms">Билегиңизди жерге коюңуз, чыканактар ийиндин так астында болсун.</string>
+    <string name="plank_step_line">Буттун учуна туруп, денеңизди баштан согончокко чейин түз кармаңыз.</string>
+    <string name="plank_step_core">Ичиңизди жана жамбашыңызды чыңаңыз. Белиңизди ылдый түшүрбөңүз.</string>
+    <string name="plank_step_breathe">Жерге карап, бир калыпта дем алыңыз.</string>
+    <string name="plank_pace">Көнүгүүнү баштаңыз: планкага турууга 5 секунд бар, андан кийин убакыт өзү жүрөт.</string>
+    <string name="plank_ready">Даярданыңыз</string>
+    <string name="plank_in">Дем алыңыз</string>
+    <string name="plank_out">Дем чыгарыңыз</string>
+    <string name="plank_how_long">Канча убакыт кармадыңыз?</string>
+    <string name="plank_less">5 секундга азайтуу</string>
+    <string name="plank_more">5 секундга көбөйтүү</string>
 </resources>
