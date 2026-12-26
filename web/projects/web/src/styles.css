@@ -103,6 +103,8 @@
 }
 .profile-menu {
   min-width: 240px;
+  /* From the 36px avatar to the bar's lower edge, then an 8px gap. PrimeNG may set its own inline margin. */
+  margin-top: calc((var(--topbar-h) - 36px) / 2 + 8px) !important;
 }
 .profile-menu-head {
   display: flex;
