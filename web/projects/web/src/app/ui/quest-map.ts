@@ -56,11 +56,13 @@ const GOLD_DARK = '#c98a00';
 const SPACING = 170;
 /** Room above the topmost stop, under the page header. */
 const TOP = 150;
-/** Room below the first stop. */
+/** Room below the first stop, more when the quest window beside it is taller. */
 const BOTTOM = 110;
 /** Below this width the road keeps to the left and the window always sits on its right. */
 const NARROW = 640;
 const POPOVER_GAP = 56;
+/** Between the quest window and the bottom edge. */
+const POPOVER_MARGIN = 24;
 /** Unknown stops drawn in the fog after the current quest. They are decoration, not real quests. */
 const FOG_NODES = 2;
 
@@ -76,7 +78,9 @@ const FOG_NODES = 2;
     <canvas #canvas class="quest-map-canvas" role="img" [attr.aria-label]="label()"></canvas>
     @if (popover(); as p) {
       <div
+        #window
         class="quest-popover"
+        [class.quest-popover-moving]="moving()"
         [class.quest-popover-left]="p.side === 'left'"
         [style.left.px]="p.left"
         [style.top.px]="p.top"
@@ -98,6 +102,8 @@ const FOG_NODES = 2;
     .quest-popover {
       position: absolute;
       transform: translateY(-50%);
+    }
+    .quest-popover-moving {
       transition:
         top 0.6s ease,
         left 0.6s ease;
@@ -126,13 +132,17 @@ export class QuestMap {
   readonly path = input.required<QuestPath>();
 
   protected readonly popover = signal<Popover | null>(null);
+  /** The window glides to the next quest, but stands still while the page opens. */
+  protected readonly moving = signal(false);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly window = viewChild<ElementRef<HTMLElement>>('window');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private ctx: CanvasRenderingContext2D | null = null;
   private width = 0;
   private height = 0;
+  private windowHeight = 0;
   private nodes: MapNode[] = [];
   private palette!: Palette;
   private frame = 0;
@@ -170,10 +180,37 @@ export class QuestMap {
       });
     });
 
+    // The road rises when the quest window needs the room.
+    effect((onCleanup) => {
+      const el = this.window()?.nativeElement;
+      if (!el) return;
+      let frame = 0;
+      // On the next frame: the new layout changes sizes that are being reported now.
+      const resize = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(measure);
+      });
+      const measure = () => {
+        if (el.offsetHeight === this.windowHeight) return;
+        const first = !this.windowHeight;
+        this.windowHeight = el.offsetHeight;
+        this.layout();
+        this.scrollToAnchor(first ? 'instant' : 'smooth');
+      };
+      resize.observe(el);
+      onCleanup(() => {
+        cancelAnimationFrame(frame);
+        resize.disconnect();
+      });
+    });
+
     effect(() => {
       const path = this.path();
       const advanced = this.lastCompleted >= 0 && path.completed.length > this.lastCompleted;
-      if (advanced) this.shownProgress = 0;
+      if (advanced) {
+        this.shownProgress = 0;
+        this.moving.set(true);
+      }
       this.lastCompleted = path.completed.length;
       if (this.ctx) {
         // The map grows when a stop is added, so lay it out first. The gorilla roars just above the stop the
@@ -217,10 +254,12 @@ export class QuestMap {
     const narrow = width < NARROW;
     const centerX = narrow ? 64 : width / 2;
     const amplitude = narrow ? 26 : Math.min(width * 0.2, 170);
-    const height = Math.max(window.innerHeight, TOP + BOTTOM + (nodes.length - 1) * SPACING);
+    // The window's stop comes right after the finished ones.
+    const bottom = Math.max(BOTTOM, this.windowHeight / 2 + POPOVER_MARGIN - completed.length * SPACING);
+    const height = Math.max(window.innerHeight, TOP + bottom + (nodes.length - 1) * SPACING);
     nodes.forEach((n, i) => {
       n.x = centerX + Math.sin(i * 1.15 + 0.4) * amplitude;
-      n.y = height - BOTTOM - i * SPACING;
+      n.y = height - bottom - i * SPACING;
     });
 
     const dpr = window.devicePixelRatio || 1;

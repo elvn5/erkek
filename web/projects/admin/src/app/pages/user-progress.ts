@@ -40,7 +40,7 @@ import { LoadError } from '../ui/load-error';
         @for (q of started(); track q.questId) {
           <div class="progress-row">
             <div class="grow">
-              <b>{{ q.position }}. {{ q.title }}</b>
+              <b>{{ q.position ? q.position + '. ' : '' }}{{ q.title }}</b>
               <div class="muted">
                 {{ q.progress }} of {{ q.target }} · started {{ dateTime(q.startedAt) }}
                 @if (q.completedAt) {

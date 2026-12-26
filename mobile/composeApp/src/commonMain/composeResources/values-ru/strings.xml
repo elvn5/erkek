@@ -195,6 +195,18 @@
     <string name="quest_complete_next">Квест пройден! Открыт новый квест.</string>
     <string name="quests_done_title">Все квесты пока пройдены</string>
     <string name="quests_done_text">Ты прошёл всю открытую дорогу. Новые квесты появятся здесь.</string>
+    <string name="bmi_title">Как рассчитать индекс массы тела</string>
+    <string name="bmi_formula">ИМТ = вес, кг ÷ (рост, м × рост, м)</string>
+    <string name="bmi_step_measure">Взвесьтесь утром до еды и измерьте рост без обуви. Например, 70 кг и 1,78 м.</string>
+    <string name="bmi_step_square">Умножьте рост на рост: 1,78 × 1,78 = 3,17.</string>
+    <string name="bmi_step_divide">Разделите вес на результат: 70 ÷ 3,17 = 22,1. Это и есть ИМТ.</string>
+    <string name="bmi_under">Меньше 18,5</string>
+    <string name="bmi_under_text">Вес ниже нормы: пора набирать</string>
+    <string name="bmi_normal">18,5–24,9</string>
+    <string name="bmi_normal_text">Норма: набирайте постепенно</string>
+    <string name="bmi_over">25 и больше</string>
+    <string name="bmi_over_text">Вес выше нормы: тренируйтесь без лишних калорий</string>
+    <string name="bmi_note">Индекс рассчитан на взрослых и не отличает мышцы от жира. Если у вас хроническая болезнь или индекс далёк от нормы, сначала посоветуйтесь с врачом.</string>
     <string name="cd_quest_map">Карта квестов: пройдено %1$d</string>
 
     <!-- stories -->

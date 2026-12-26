@@ -187,6 +187,18 @@
     <string name="quest_complete_next">Görev tamamlandı! Yeni bir görev açıldı.</string>
     <string name="quests_done_title">Şimdilik tüm görevler tamam</string>
     <string name="quests_done_text">Açık olan tüm yolu yürüdün. Yeni görevler burada görünecek.</string>
+    <string name="bmi_title">Vücut kitle indeksi nasıl hesaplanır</string>
+    <string name="bmi_formula">VKİ = kilo, kg ÷ (boy, m × boy, m)</string>
+    <string name="bmi_step_measure">Sabah yemekten önce tartıl ve boyunu ayakkabısız ölç. Örneğin 70 kg ve 1,78 m.</string>
+    <string name="bmi_step_square">Boyunu kendisiyle çarp: 1,78 × 1,78 = 3,17.</string>
+    <string name="bmi_step_divide">Kilonu sonuca böl: 70 ÷ 3,17 = 22,1. Bu senin VKİ’n.</string>
+    <string name="bmi_under">18,5’in altı</string>
+    <string name="bmi_under_text">Zayıf: kilo alma zamanı</string>
+    <string name="bmi_normal">18,5–24,9</string>
+    <string name="bmi_normal_text">Normal: yavaş yavaş al</string>
+    <string name="bmi_over">25 ve üzeri</string>
+    <string name="bmi_over_text">Normalin üstü: fazla kalori almadan çalış</string>
+    <string name="bmi_note">İndeks yetişkinler içindir ve kası yağdan ayırmaz. Kronik bir hastalığın varsa veya indeksin normalden çok uzaksa önce doktora danış.</string>
     <string name="cd_quest_map">Görev haritası: %1$d görev tamamlandı</string>
 
     <!-- stories -->

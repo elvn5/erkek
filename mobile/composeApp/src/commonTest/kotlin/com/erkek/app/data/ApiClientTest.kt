@@ -170,7 +170,7 @@ class ApiClientTest {
             assertEquals(HttpMethod.Post, req.method)
             respond(
                 """{"completed":[{"position":1,"title":"First","target":10,"completedAt":"2026-01-01T00:00:00Z"}],""" +
-                    """"current":{"position":2,"title":"Second","description":"d","target":3,"progress":0,"startedAt":null}}""",
+                    """"current":{"position":2,"title":"Second","description":"d","target":3,"progress":0,"startedAt":null,"card":"bmi"}}""",
                 HttpStatusCode.OK,
                 jsonHeaders,
             )
@@ -181,6 +181,7 @@ class ApiClientTest {
         assertEquals(listOf("First"), path.completed.map { it.title })
         assertEquals(2, path.current?.position)
         assertEquals(3, path.current?.target)
+        assertEquals("bmi", path.current?.card)
     }
 
     @Test

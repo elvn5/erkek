@@ -187,6 +187,18 @@
     <string name="quest_complete_next">Квест аткарылды! Жаңы квест ачылды.</string>
     <string name="quests_done_title">Азырынча бардык квесттер аткарылды</string>
     <string name="quests_done_text">Сиз ачык жолдун баарын басып өттүңүз. Жаңы квесттер ушул жерде чыгат.</string>
+    <string name="bmi_title">Дене салмагынын индексин кантип эсептөө керек</string>
+    <string name="bmi_formula">ДСИ = салмак, кг ÷ (бой, м × бой, м)</string>
+    <string name="bmi_step_measure">Эртең менен тамакка чейин салмагыңызды, бут кийимсиз боюңузду өлчөңүз. Мисалы, 70 кг жана 1,78 м.</string>
+    <string name="bmi_step_square">Боюңузду өзүнө көбөйтүңүз: 1,78 × 1,78 = 3,17.</string>
+    <string name="bmi_step_divide">Салмагыңызды чыккан санга бөлүңүз: 70 ÷ 3,17 = 22,1. Бул сиздин ДСИ.</string>
+    <string name="bmi_under">18,5тен төмөн</string>
+    <string name="bmi_under_text">Салмак аз: салмак кошуу керек</string>
+    <string name="bmi_normal">18,5–24,9</string>
+    <string name="bmi_normal_text">Кадимки салмак: акырындап кошуңуз</string>
+    <string name="bmi_over">25 жана андан жогору</string>
+    <string name="bmi_over_text">Салмак көп: ашыкча калориясыз машыгыңыз</string>
+    <string name="bmi_note">Индекс чоңдор үчүн эсептелген жана булчуңду майдан айырмалабайт. Өнөкөт ооруңуз болсо же индекс нормадан алыс болсо, адегенде дарыгер менен кеңешиңиз.</string>
     <string name="cd_quest_map">Квест картасы: %1$d квест аткарылды</string>
 
     <!-- stories -->

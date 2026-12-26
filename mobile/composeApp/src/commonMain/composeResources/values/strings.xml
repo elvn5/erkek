@@ -187,6 +187,18 @@
     <string name="quest_complete_next">Quest complete! A new quest is open.</string>
     <string name="quests_done_title">All quests done for now</string>
     <string name="quests_done_text">You’ve walked the whole road that’s open. New quests will appear here.</string>
+    <string name="bmi_title">How to calculate your body mass index</string>
+    <string name="bmi_formula">BMI = weight, kg ÷ (height, m × height, m)</string>
+    <string name="bmi_step_measure">Weigh yourself in the morning before you eat and measure your height without shoes. For example, 70 kg and 1.78 m.</string>
+    <string name="bmi_step_square">Multiply your height by itself: 1.78 × 1.78 = 3.17.</string>
+    <string name="bmi_step_divide">Divide your weight by the result: 70 ÷ 3.17 = 22.1. This is your BMI.</string>
+    <string name="bmi_under">Below 18.5</string>
+    <string name="bmi_under_text">Underweight: time to gain</string>
+    <string name="bmi_normal">18.5–24.9</string>
+    <string name="bmi_normal_text">Normal: gain slowly</string>
+    <string name="bmi_over">25 and above</string>
+    <string name="bmi_over_text">Above normal: train without extra calories</string>
+    <string name="bmi_note">The index is for adults and does not tell muscle from fat. If you have a chronic illness or your index is far from normal, talk to a doctor first.</string>
     <string name="cd_quest_map">Quest map: %1$d quests completed</string>
 
     <!-- stories -->

@@ -294,6 +294,52 @@ export const MESSAGES = {
     'Açık olan tüm yolu yürüdün. Yeni görevler burada görünecek.',
     'Сиз ачык жолдун баарын басып өттүңүз. Жаңы квесттер ушул жерде чыгат.',
   ],
+  'How to calculate your body mass index': [
+    'Как рассчитать индекс массы тела',
+    'Vücut kitle indeksi nasıl hesaplanır',
+    'Дене салмагынын индексин кантип эсептөө керек',
+  ],
+  'BMI = weight, kg ÷ (height, m × height, m)': [
+    'ИМТ = вес, кг ÷ (рост, м × рост, м)',
+    'VKİ = kilo, kg ÷ (boy, m × boy, m)',
+    'ДСИ = салмак, кг ÷ (бой, м × бой, м)',
+  ],
+  'Weigh yourself in the morning before you eat and measure your height without shoes. For example, 70 kg and 1.78 m.':
+    [
+      'Взвесьтесь утром до еды и измерьте рост без обуви. Например, 70 кг и 1,78 м.',
+      'Sabah yemekten önce tartıl ve boyunu ayakkabısız ölç. Örneğin 70 kg ve 1,78 m.',
+      'Эртең менен тамакка чейин салмагыңызды, бут кийимсиз боюңузду өлчөңүз. Мисалы, 70 кг жана 1,78 м.',
+    ],
+  'Multiply your height by itself: 1.78 × 1.78 = 3.17.': [
+    'Умножьте рост на рост: 1,78 × 1,78 = 3,17.',
+    'Boyunu kendisiyle çarp: 1,78 × 1,78 = 3,17.',
+    'Боюңузду өзүнө көбөйтүңүз: 1,78 × 1,78 = 3,17.',
+  ],
+  'Divide your weight by the result: 70 ÷ 3.17 = 22.1. This is your BMI.': [
+    'Разделите вес на результат: 70 ÷ 3,17 = 22,1. Это и есть ИМТ.',
+    'Kilonu sonuca böl: 70 ÷ 3,17 = 22,1. Bu senin VKİ’n.',
+    'Салмагыңызды чыккан санга бөлүңүз: 70 ÷ 3,17 = 22,1. Бул сиздин ДСИ.',
+  ],
+  'Below 18.5': ['Меньше 18,5', '18,5’in altı', '18,5тен төмөн'],
+  'Underweight: time to gain': [
+    'Вес ниже нормы: пора набирать',
+    'Zayıf: kilo alma zamanı',
+    'Салмак аз: салмак кошуу керек',
+  ],
+  '18.5–24.9': ['18,5–24,9', '18,5–24,9', '18,5–24,9'],
+  'Normal: gain slowly': ['Норма: набирайте постепенно', 'Normal: yavaş yavaş al', 'Кадимки салмак: акырындап кошуңуз'],
+  '25 and above': ['25 и больше', '25 ve üzeri', '25 жана андан жогору'],
+  'Above normal: train without extra calories': [
+    'Вес выше нормы: тренируйтесь без лишних калорий',
+    'Normalin üstü: fazla kalori almadan çalış',
+    'Салмак көп: ашыкча калориясыз машыгыңыз',
+  ],
+  'The index is for adults and does not tell muscle from fat. If you have a chronic illness or your index is far from normal, talk to a doctor first.':
+    [
+      'Индекс рассчитан на взрослых и не отличает мышцы от жира. Если у вас хроническая болезнь или индекс далёк от нормы, сначала посоветуйтесь с врачом.',
+      'İndeks yetişkinler içindir ve kası yağdan ayırmaz. Kronik bir hastalığın varsa veya indeksin normalden çok uzaksa önce doktora danış.',
+      'Индекс чоңдор үчүн эсептелген жана булчуңду майдан айырмалабайт. Өнөкөт ооруңуз болсо же индекс нормадан алыс болсо, адегенде дарыгер менен кеңешиңиз.',
+    ],
   'Quest complete!': ['Квест выполнен!', 'Görev tamamlandı!', 'Квест аткарылды!'],
   'A new quest is open.': ['Открыт новый квест.', 'Yeni bir görev açıldı.', 'Жаңы квест ачылды.'],
   '{n} quest completed|{n} quests completed': [

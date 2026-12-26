@@ -135,12 +135,12 @@ func TestAdminProgress(t *testing.T) {
 
 	var quests []store.UserQuest
 	h.call("GET", base, tok, nil, http.StatusOK, &quests)
-	if len(quests) != 1 || quests[0].Started || quests[0].Target != 10 {
+	if len(quests) != 1 || quests[0].Started || quests[0].Target != 30 {
 		t.Fatalf("fresh: %+v", quests)
 	}
 	one := base + "/" + quests[0].QuestID
 	h.call("DELETE", one, tok, nil, http.StatusNotFound, nil)
-	for _, bad := range []any{map[string]any{}, map[string]any{"progress": -1}, map[string]any{"progress": 11}, map[string]any{"progress": "x"}} {
+	for _, bad := range []any{map[string]any{}, map[string]any{"progress": -1}, map[string]any{"progress": 31}, map[string]any{"progress": "x"}} {
 		h.call("PUT", one, tok, bad, http.StatusBadRequest, nil)
 	}
 	h.call("PUT", one, tok, map[string]int{"progress": 0}, http.StatusOK, &quests)
@@ -149,18 +149,18 @@ func TestAdminProgress(t *testing.T) {
 	}
 
 	// The user's own path sees the change, and reaching the target finishes the quest.
-	h.call("PUT", one, tok, map[string]int{"progress": 9}, http.StatusOK, nil)
+	h.call("PUT", one, tok, map[string]int{"progress": 29}, http.StatusOK, nil)
 	var path store.QuestPath
 	h.call("GET", "/api/v1/me/quests", u.AccessToken, nil, http.StatusOK, &path)
-	if path.Current == nil || path.Current.Progress != 9 {
+	if path.Current == nil || path.Current.Progress != 29 {
 		t.Fatalf("path: %+v", path)
 	}
-	h.call("PUT", one, tok, map[string]int{"progress": 10}, http.StatusOK, &quests)
+	h.call("PUT", one, tok, map[string]int{"progress": 30}, http.StatusOK, &quests)
 	if quests[0].CompletedAt == nil {
 		t.Fatalf("completed: %+v", quests)
 	}
 	first := *quests[0].CompletedAt
-	h.call("PUT", one, tok, map[string]int{"progress": 10}, http.StatusOK, &quests)
+	h.call("PUT", one, tok, map[string]int{"progress": 30}, http.StatusOK, &quests)
 	if !quests[0].CompletedAt.Equal(first) {
 		t.Fatal("the first completion time must be kept")
 	}

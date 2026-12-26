@@ -127,6 +127,8 @@ private val Narrow = 600.dp
 private val NarrowCenter = 66.dp
 private val NarrowAmplitude = 16.dp
 private val PopoverGap = 50.dp
+/** Between the quest window and the bottom edge. */
+private val PopoverMargin = 24.dp
 
 private class Palette(
     val bg: Color,
@@ -197,10 +199,13 @@ fun QuestMap(
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val narrow = maxWidth < Narrow
         val width = with(density) { maxWidth.toPx() }
-        val layout = remember(path, width, minHeight) {
+        var windowHeight by remember { mutableIntStateOf(0) }
+        val layout = remember(path, width, minHeight, windowHeight) {
             with(density) {
+                // The road rises when the quest window needs the room; its stop comes right after the finished ones.
+                val bottom = max(Bottom.toPx(), windowHeight / 2f + PopoverMargin.toPx() - path.completed.size * Spacing.toPx())
                 layoutQuestMap(
-                    path, width, minHeight.toPx(), Top.toPx(), Bottom.toPx(), Spacing.toPx(),
+                    path, width, minHeight.toPx(), Top.toPx(), bottom, Spacing.toPx(),
                     narrow, NarrowCenter.toPx(), NarrowAmplitude.toPx(),
                 )
             }
@@ -230,7 +235,8 @@ fun QuestMap(
             seenCompleted = path.completed.size
         }
         val anchor = stops.anchor()
-        LaunchedEffect(anchor?.y) { anchor?.let { onAnchor(it.y) } }
+        // Once the window is measured, so that the screen opens at the right place.
+        LaunchedEffect(anchor?.y, windowHeight > 0) { if (windowHeight > 0) anchor?.let { onAnchor(it.y) } }
 
         Canvas(Modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
             drawRect(palette.bg)
@@ -265,7 +271,6 @@ fun QuestMap(
             val gap = with(density) { PopoverGap.toPx() }
             val room = with(density) { (if (right) width - anchor.x - gap else anchor.x - gap).toDp() - 16.dp }
             val windowWidth = room.coerceIn(200.dp, 340.dp)
-            var windowHeight by remember { mutableIntStateOf(0) }
             val left = if (right) anchor.x + gap else anchor.x - gap - with(density) { windowWidth.toPx() }
             Box(
                 Modifier

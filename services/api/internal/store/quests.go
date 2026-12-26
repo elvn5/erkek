@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// CompletedQuest is a quest the user has already finished. Its description is left out:
+// CompletedQuest is a quest the user has already finished; Position counts them in the order they were finished. Its description is left out:
 // the path only needs a title for the milestone.
 type CompletedQuest struct {
 	Position    int       `bun:"position" json:"position"`
@@ -23,6 +23,8 @@ type CurrentQuest struct {
 	Target      int        `bun:"target" json:"target"`
 	Progress    int        `bun:"progress" json:"progress"`
 	StartedAt   *time.Time `bun:"started_at" json:"startedAt"`
+	// The card attached to the quest, such as "bmi"; nil when there is none.
+	Card *string `bun:"card" json:"card"`
 }
 
 // QuestPath is what a user may see of the path: what they finished and the current quest.
@@ -33,22 +35,25 @@ type QuestPath struct {
 	Current *CurrentQuest `json:"current"`
 }
 
+// A quest without a position has left the path: it is never current, but stays among the finished ones of whoever did
+// it. So quests are numbered by the user's own path.
 const currentQuestSQL = `
-SELECT q.id, q.position, q.title, q.description, q.target,
+SELECT q.id, q.title, q.description, q.target, q.card,
+       (SELECT count(*) + 1 FROM quest_progress WHERE user_id = ?0 AND completed_at IS NOT NULL) AS position,
        coalesce(p.progress, 0) AS progress, p.started_at
 FROM quests q
 LEFT JOIN quest_progress p ON p.quest_id = q.id AND p.user_id = ?0
-WHERE p.completed_at IS NULL
+WHERE p.completed_at IS NULL AND q.position IS NOT NULL
 ORDER BY q.position
 LIMIT 1`
 
 func (s *Store) QuestPath(ctx context.Context, userID string) (QuestPath, error) {
 	path := QuestPath{Completed: []CompletedQuest{}}
 	err := s.db.NewRaw(`
-		SELECT q.position, q.title, q.target, p.completed_at
+		SELECT row_number() OVER (ORDER BY p.completed_at, q.position) AS position, q.title, q.target, p.completed_at
 		FROM quest_progress p JOIN quests q ON q.id = p.quest_id
 		WHERE p.user_id = ?0 AND p.completed_at IS NOT NULL
-		ORDER BY q.position`, userID).Scan(ctx, &path.Completed)
+		ORDER BY 1`, userID).Scan(ctx, &path.Completed)
 	if err != nil {
 		return path, mapErr(err)
 	}

@@ -1567,7 +1567,7 @@ components:
         completedAt: { type: string, format: date-time }
     CurrentQuest:
       type: object
-      required: [position, title, description, target, progress, startedAt]
+      required: [position, title, description, target, progress, startedAt, card]
       properties:
         position: { type: integer }
         title: { type: string }
@@ -1575,6 +1575,7 @@ components:
         target: { type: integer, description: "How many times the action must be done" }
         progress: { type: integer }
         startedAt: { type: [string, "null"], format: date-time }
+        card: { type: [string, "null"], description: "The card attached to the quest; bmi tells how to calculate the body mass index" }
     Error:
       type: object
       required: [error]

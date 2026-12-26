@@ -236,6 +236,7 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onStep: () -> Unit) = 
             modifier = Modifier.padding(top = 8.dp),
         )
     }
+    if (quest.card == "bmi") BmiCard(Modifier.padding(top = 12.dp))
     QuestProgress(quest, Modifier.padding(top = 14.dp))
     Button(
         onClick = onStep,

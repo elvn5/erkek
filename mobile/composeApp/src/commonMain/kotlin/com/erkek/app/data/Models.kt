@@ -180,6 +180,8 @@ data class CurrentQuest(
     val target: Int = 1,
     val progress: Int = 0,
     val startedAt: String? = null,
+    /** The card attached to the quest, such as "bmi". */
+    val card: String? = null,
 )
 
 /** The level starts at 1; every finished quest, and every …PerLevel of each exercise add one. */

@@ -1334,6 +1334,8 @@ export interface components {
             progress: number;
             /** Format: date-time */
             startedAt: string | null;
+            /** @description The card attached to the quest; bmi tells how to calculate the body mass index */
+            card: string | null;
         };
         Error: {
             error: string;

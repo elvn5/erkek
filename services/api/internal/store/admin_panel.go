@@ -90,6 +90,7 @@ func (s *Store) Dashboard(ctx context.Context) (Dashboard, error) {
 	err = s.db.NewRaw(`
 		SELECT q.id, q.position, q.title, count(p.user_id) AS started, count(p.completed_at) AS completed
 		FROM quests q LEFT JOIN quest_progress p ON p.quest_id = q.id
+		WHERE q.position IS NOT NULL
 		GROUP BY q.id ORDER BY q.position`).Scan(ctx, &d.Quests)
 	return d, mapErr(err)
 }
@@ -220,17 +221,19 @@ type UserQuest struct {
 	CompletedAt *time.Time `bun:"completed_at" json:"completedAt"`
 }
 
-// UserQuests lists every quest in path order with the user's progress.
+// UserQuests lists every quest in path order with the user's progress, then those that left the path, with position 0,
+// if the user had started them.
 func (s *Store) UserQuests(ctx context.Context, userID string) ([]UserQuest, error) {
 	if _, err := s.UserByID(ctx, userID); err != nil {
 		return nil, err
 	}
 	out := []UserQuest{}
 	err := s.db.NewRaw(`
-		SELECT q.id AS quest_id, q.position, q.title, q.target, p.user_id IS NOT NULL AS started,
+		SELECT q.id AS quest_id, coalesce(q.position, 0) AS position, q.title, q.target, p.user_id IS NOT NULL AS started,
 		       coalesce(p.progress, 0) AS progress, p.started_at, p.completed_at
 		FROM quests q LEFT JOIN quest_progress p ON p.quest_id = q.id AND p.user_id = ?
-		ORDER BY q.position`, userID).Scan(ctx, &out)
+		WHERE q.position IS NOT NULL OR p.user_id IS NOT NULL
+		ORDER BY q.position NULLS LAST`, userID).Scan(ctx, &out)
 	return out, mapErr(err)
 }
 

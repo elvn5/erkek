@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { QuestPath, SocialApi, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
 import { TPipe, TryTPipe, t, tryT } from '../core/i18n/i18n';
+import { BmiCard } from '../ui/bmi-card';
 import { QuestMap } from '../ui/quest-map';
 
 /** The quest path on its own full screen: the road climbs from the bottom, one quest at a time. */
 @Component({
   selector: 'app-quests',
-  imports: [QuestMap, RouterLink, TPipe, TryTPipe],
+  imports: [BmiCard, QuestMap, RouterLink, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="quests-bar">
@@ -27,6 +28,9 @@ import { QuestMap } from '../ui/quest-map';
             <h2 class="quest-title">{{ q.title }}</h2>
             @if (q.description) {
               <p class="quest-text">{{ q.description }}</p>
+            }
+            @if (q.card === 'bmi') {
+              <app-bmi-card />
             }
             <div class="quest-progress">
               <div
@@ -137,6 +141,9 @@ import { QuestMap } from '../ui/quest-map';
     }
     .quest-step {
       gap: 8px;
+      max-width: 100%;
+      padding-inline: 14px;
+      font-size: 14px;
       margin-top: 12px;
       min-height: 36px;
       font-weight: 700;

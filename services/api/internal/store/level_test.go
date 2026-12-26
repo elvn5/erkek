@@ -31,7 +31,7 @@ func TestLevel(t *testing.T) {
 	check("100", l, err, 2, 100)
 
 	// Finished quests add to it.
-	for range 10 {
+	for range 30 {
 		if _, err := st.AdvanceQuest(ctx, u.ID); err != nil {
 			t.Fatal(err)
 		}
