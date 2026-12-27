@@ -82,6 +82,36 @@ export function compactNumber(n: number): string {
   return short.toLocaleString(LOCALE[lang() === 'ky' ? 'ru' : lang()]) + suffix;
 }
 
+/** Kyrgyz writes numbers as Russian does. */
+const numberLocale = () => LOCALE[lang() === 'ky' ? 'ru' : lang()];
+
+/** An amount of money without a currency: "−1,250", "99.5". */
+export function money(n: number): string {
+  const digits = Math.abs(n) < 100 ? 2 : 0;
+  // Never "-0".
+  const rounded = Number(n.toFixed(digits)) || 0;
+  return rounded.toLocaleString(numberLocale(), { maximumFractionDigits: digits }).replace('-', '−');
+}
+
+/** The same for an axis or a bubble: "−1.2K". */
+export function shortMoney(n: number): string {
+  return Math.abs(n) < 1000 ? money(n) : (n < 0 ? '−' : '') + compactNumber(Math.abs(n));
+}
+
+/** 0.125 is "12.5%". */
+export function percent(share: number): string {
+  return `${(Number((share * 100).toFixed(1)) || 0).toLocaleString(numberLocale())}%`.replace('-', '−');
+}
+
+/** A calendar day like "2026-12-05": "Dec 5"; with `month` only its month and year. */
+export function dayLabel(day: string, month = false): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return formatDate(
+    new Date(y, m - 1, d),
+    month ? { month: 'short', year: 'numeric' } : { month: 'short', day: 'numeric' },
+  );
+}
+
 /** A plural text for a compact number: "3 posts", "1.2K posts". Shortened thousands always count as many. */
 export function counted(message: Message, n: number): string {
   return plural(message, Math.min(n, 1000), compactNumber(n));
