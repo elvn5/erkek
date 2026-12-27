@@ -359,14 +359,14 @@
     <string name="nutrition_product_14">Dried fruit, a handful</string>
     <string name="nutrition_note">These are rough figures for healthy adults. If you have diabetes, kidney disease or another chronic illness, talk to a doctor before you change your diet.</string>
     <string name="level_title">Body level-up</string>
-    <string name="level_subtitle">Finished quests and exercises raise your level</string>
-    <string name="level_label">Level</string>
-    <string name="level_until">Until level %1$d</string>
+    <string name="level_subtitle">Finished quests and exercises raise the level of your body</string>
+    <string name="level_label">Body level</string>
+    <string name="level_until">Until body level %1$d</string>
     <string name="level_go_to_quest">Go to the quest</string>
     <string name="level_quests_completed">Quests completed</string>
     <string name="level_actions_done">Actions done</string>
     <string name="level_completed_quests">Completed quests</string>
-    <string name="level_none_completed">No completed quests yet. Each one raises your level.</string>
+    <string name="level_none_completed">No completed quests yet. Each one raises the level of your body.</string>
     <string name="menu_open">Profile menu</string>
     <string name="settings_appearance">Theme and language</string>
     <string name="settings_dark_theme">Dark theme</string>
@@ -377,7 +377,7 @@
 
     <!-- body training -->
     <string name="body_title">Body training</string>
-    <string name="pushup_per_level">Every %1$d push-ups raise your level</string>
+    <string name="pushup_per_level">Every %1$d push-ups raise your body level</string>
     <string name="pushup_title">Push-up</string>
     <string name="pushup_down">Down: breathe in</string>
     <string name="pushup_up">Up: breathe out</string>
@@ -394,7 +394,7 @@
     <string name="pushup_top">From above</string>
     <string name="body_turn">Drag to turn</string>
     <string name="body_3d">Back to the 3D view</string>
-    <string name="pushup_left">Push-ups left until level %1$d: %2$s</string>
+    <string name="pushup_left">Push-ups left until body level %1$d: %2$s</string>
     <string name="pushup_start">Start a set</string>
     <string name="pushup_finish">Finish</string>
     <string name="pushup_how_many">How many did you do?</string>
@@ -402,13 +402,13 @@
     <string name="pushup_more">One more</string>
     <string name="pushup_discard">Don’t save</string>
     <string name="pushup_saved">Set saved</string>
-    <string name="pushup_new_level">You reached level %1$d!</string>
+    <string name="pushup_new_level">Your body reached level %1$d!</string>
     <string name="pushup_close">Close</string>
     <string name="level_squats">Squats</string>
     <string name="squat_title">Squat</string>
     <string name="cd_squat">Animation: how to do a squat</string>
-    <string name="squat_per_level">Every %1$d squats raise your level</string>
-    <string name="squat_left">Squats left until level %1$d: %2$s</string>
+    <string name="squat_per_level">Every %1$d squats raise your body level</string>
+    <string name="squat_left">Squats left until body level %1$d: %2$s</string>
     <string name="squat_muscles">Working muscles: thighs and glutes</string>
     <string name="squat_step_stand">Stand with your feet shoulder-width apart, toes turned slightly out.</string>
     <string name="squat_step_hips">Push your hips back and bend your knees in the direction of your toes. Keep your back straight.</string>
@@ -416,8 +416,8 @@
     <string name="squat_step_up">Push through your whole foot and stand up straight.</string>
     <string name="plank_title">Plank</string>
     <string name="cd_plank">Animation: how to hold a plank</string>
-    <string name="plank_per_level">Every %1$d minutes of plank raise your level</string>
-    <string name="plank_left">Plank left until level %1$d: %2$s</string>
+    <string name="plank_per_level">Every %1$d minutes of plank raise your body level</string>
+    <string name="plank_left">Plank left until body level %1$d: %2$s</string>
     <string name="plank_muscles">Working muscles: core, shoulders and glutes</string>
     <string name="plank_step_arms">Put your forearms on the floor, elbows right under your shoulders.</string>
     <string name="plank_step_line">Stand on your toes and keep your body in one line from head to heels.</string>
@@ -433,8 +433,8 @@
     <string name="pike_title">Pike push-up</string>
     <string name="pike_plural">Pike push-ups</string>
     <string name="cd_pike">Animation: how to do a pike push-up</string>
-    <string name="pike_per_level">Every %1$d pike push-ups raise your level</string>
-    <string name="pike_left">Pike push-ups left until level %1$d: %2$s</string>
+    <string name="pike_per_level">Every %1$d pike push-ups raise your body level</string>
+    <string name="pike_left">Pike push-ups left until body level %1$d: %2$s</string>
     <string name="pike_muscles">Working muscles: front deltoids, triceps and upper chest</string>
     <string name="pike_step_corner">Stand on your hands and toes and push your hips up, so that your body makes a corner. Keep your legs straight.</string>
     <string name="pike_step_hands">Place your hands slightly wider than your shoulders, fingers ahead.</string>
@@ -443,8 +443,8 @@
     <string name="side_plank_title">Side plank raise</string>
     <string name="side_plank_plural">Side plank raises</string>
     <string name="cd_side_plank">Animation: how to raise your hips in a side plank</string>
-    <string name="side_plank_per_level">Every %1$d side plank raises raise your level</string>
-    <string name="side_plank_left">Side plank raises left until level %1$d: %2$s</string>
+    <string name="side_plank_per_level">Every %1$d side plank raises raise your body level</string>
+    <string name="side_plank_left">Side plank raises left until body level %1$d: %2$s</string>
     <string name="side_plank_muscles">Working muscles: middle deltoid of the lower arm and the side of the core</string>
     <string name="side_plank_step_lie">Lie on your side and stand on your forearm, the elbow right under your shoulder, one foot on the other.</string>
     <string name="side_plank_step_up">Raise your hips until your body is one straight line.</string>
@@ -453,8 +453,8 @@
     <string name="neck_curl_title">Neck curl</string>
     <string name="neck_curl_plural">Neck curls</string>
     <string name="cd_neck_curl">Animation: how to do a neck curl</string>
-    <string name="neck_curl_per_level">Every %1$d neck curls raise your level</string>
-    <string name="neck_curl_left">Neck curls left until level %1$d: %2$s</string>
+    <string name="neck_curl_per_level">Every %1$d neck curls raise your body level</string>
+    <string name="neck_curl_left">Neck curls left until body level %1$d: %2$s</string>
     <string name="neck_curl_muscles">Working muscles: the front and the sides of the neck</string>
     <string name="neck_curl_step_lie">Lie on your back, bend your knees and put your arms along your body.</string>
     <string name="neck_curl_step_up">Slowly raise your head and bring your chin to your chest. Your shoulders stay on the floor.</string>
@@ -463,8 +463,8 @@
     <string name="neck_extension_title">Neck extension</string>
     <string name="neck_extension_plural">Neck extensions</string>
     <string name="cd_neck_extension">Animation: how to do a neck extension on all fours</string>
-    <string name="neck_extension_per_level">Every %1$d neck extensions raise your level</string>
-    <string name="neck_extension_left">Neck extensions left until level %1$d: %2$s</string>
+    <string name="neck_extension_per_level">Every %1$d neck extensions raise your body level</string>
+    <string name="neck_extension_left">Neck extensions left until body level %1$d: %2$s</string>
     <string name="neck_extension_muscles">Working muscles: the back of the neck and the upper trapezius</string>
     <string name="neck_extension_step_stand">Stand on all fours: your hands under your shoulders, your knees under your hips, your back straight.</string>
     <string name="neck_extension_step_down">Slowly lower your head and bring your chin to your chest.</string>
@@ -508,4 +508,26 @@
     <string name="chat_empty">No messages yet</string>
     <string name="chat_read">Read</string>
     <string name="chat_closed">You can only write to friends</string>
+
+    <!-- the user's own level -->
+    <string name="member_level">Level %1$d</string>
+    <string name="member_xp">%1$d of %2$d XP</string>
+    <string name="quest_xp">+%1$d XP</string>
+
+    <!-- relationships -->
+    <string name="relationships_title">Relationships</string>
+    <string name="relationships_subtitle">How to meet, date and build a relationship</string>
+    <string name="relationships_meet">How to start a conversation</string>
+    <string name="relationships_meet_1">Come up from the front, calmly and with a smile. Say hello and introduce yourself: “Hi, I’m …”.</string>
+    <string name="relationships_meet_2">Say honestly what caught your attention: her style, the book in her hands, her laugh. One sincere detail is better than a prepared line.</string>
+    <string name="relationships_meet_3">Ask open questions and listen more than you speak. Short answers and a look to the side mean she is not in the mood: wish her a good day and go.</string>
+    <string name="relationships_date">The first date</string>
+    <string name="relationships_date_1">Invite her to something specific: a place, a day and a time. “Coffee on Saturday at three?” is easier to answer than “let’s meet some day”.</string>
+    <string name="relationships_date_2">Choose a public place where you can talk and keep the first meeting short: an hour or an hour and a half.</string>
+    <string name="relationships_date_3">Come on time and tidy, and put your phone away. Tell about yourself without boasting and be curious about her life.</string>
+    <string name="relationships_build">How to build a relationship</string>
+    <string name="relationships_build_1">Keep your word: call when you said you would. Trust grows from small promises that are kept.</string>
+    <string name="relationships_build_2">Speak about what you feel and want, directly and calmly. Discuss a quarrel the same day, without insults.</string>
+    <string name="relationships_build_3">Keep your own life: work, training and friends. Support hers too.</string>
+    <string name="relationships_note">“No” means no: do not press, do not follow and do not write again. Get closer only when you both clearly want it and both are adults.</string>
 </resources>

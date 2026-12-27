@@ -16,7 +16,7 @@ import { GUIDES, GuideId } from './guides';
   imports: [BmiCard, BmiForm, PageHeader, ProductChecklist, SectionQuest, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="guide.title | t" [subtitle]="guide.subtitle | t" />
+    <app-page-header [tone]="id" [title]="guide.title | t" [subtitle]="guide.subtitle | t" />
     <div class="body">
       @if (quest(); as q) {
         <app-section-quest class="card quest" [quest]="q" />
@@ -81,7 +81,7 @@ import { GUIDES, GuideId } from './guides';
   `,
 })
 export class GuidePage {
-  private readonly id: GuideId = inject(ActivatedRoute).snapshot.data['guide'];
+  protected readonly id: GuideId = inject(ActivatedRoute).snapshot.data['guide'];
   protected readonly guide = GUIDES[this.id];
   private readonly path = signal<QuestPath | null>(null);
   private readonly toast = inject(MessageService);

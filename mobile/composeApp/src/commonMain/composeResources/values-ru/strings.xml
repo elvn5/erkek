@@ -367,14 +367,14 @@
     <string name="nutrition_product_14">Сухофрукты, горсть</string>
     <string name="nutrition_note">Это примерные цифры для здоровых взрослых. Если у вас диабет, болезнь почек или другая хроническая болезнь, посоветуйтесь с врачом до смены рациона.</string>
     <string name="level_title">Прокачка тела</string>
-    <string name="level_subtitle">Уровень растёт за квесты и упражнения</string>
-    <string name="level_label">Уровень</string>
-    <string name="level_until">До уровня %1$d</string>
+    <string name="level_subtitle">Уровень тела растёт за квесты и упражнения</string>
+    <string name="level_label">Уровень тела</string>
+    <string name="level_until">До уровня тела %1$d</string>
     <string name="level_go_to_quest">Перейти к квесту</string>
     <string name="level_quests_completed">Квестов пройдено</string>
     <string name="level_actions_done">Действий выполнено</string>
     <string name="level_completed_quests">Пройденные квесты</string>
-    <string name="level_none_completed">Пройденных квестов пока нет. Каждый из них повышает уровень.</string>
+    <string name="level_none_completed">Пройденных квестов пока нет. Каждый из них повышает уровень тела.</string>
     <string name="menu_open">Меню профиля</string>
     <string name="settings_appearance">Тема и язык</string>
     <string name="settings_dark_theme">Тёмная тема</string>
@@ -385,7 +385,7 @@
 
     <!-- body training -->
     <string name="body_title">Тренировка тела</string>
-    <string name="pushup_per_level">Каждые %1$d отжиманий повышают уровень</string>
+    <string name="pushup_per_level">Каждые %1$d отжиманий повышают уровень тела</string>
     <string name="pushup_title">Отжимание</string>
     <string name="pushup_down">Вниз — вдох</string>
     <string name="pushup_up">Вверх — выдох</string>
@@ -402,7 +402,7 @@
     <string name="pushup_top">Сверху</string>
     <string name="body_turn">Потяните, чтобы повернуть</string>
     <string name="body_3d">Вернуться к 3D-виду</string>
-    <string name="pushup_left">Осталось отжиманий до уровня %1$d: %2$s</string>
+    <string name="pushup_left">Осталось отжиманий до уровня тела %1$d: %2$s</string>
     <string name="pushup_start">Начать подход</string>
     <string name="pushup_finish">Закончить</string>
     <string name="pushup_how_many">Сколько получилось?</string>
@@ -410,13 +410,13 @@
     <string name="pushup_more">На одно больше</string>
     <string name="pushup_discard">Не сохранять</string>
     <string name="pushup_saved">Подход сохранён</string>
-    <string name="pushup_new_level">Новый уровень: %1$d!</string>
+    <string name="pushup_new_level">Новый уровень тела: %1$d!</string>
     <string name="pushup_close">Закрыть</string>
     <string name="level_squats">Приседаний</string>
     <string name="squat_title">Приседание</string>
     <string name="cd_squat">Анимация: как делать приседание</string>
-    <string name="squat_per_level">Каждые %1$d приседаний повышают уровень</string>
-    <string name="squat_left">Осталось приседаний до уровня %1$d: %2$s</string>
+    <string name="squat_per_level">Каждые %1$d приседаний повышают уровень тела</string>
+    <string name="squat_left">Осталось приседаний до уровня тела %1$d: %2$s</string>
     <string name="squat_muscles">Работают бёдра и ягодицы</string>
     <string name="squat_step_stand">Поставьте ноги на ширину плеч, носки чуть разверните наружу.</string>
     <string name="squat_step_hips">Отведите таз назад и сгибайте колени в сторону носков. Спину держите прямой.</string>
@@ -424,8 +424,8 @@
     <string name="squat_step_up">Оттолкнитесь всей стопой и полностью выпрямитесь.</string>
     <string name="plank_title">Планка</string>
     <string name="cd_plank">Анимация: как держать планку</string>
-    <string name="plank_per_level">Каждые %1$d минут планки повышают уровень</string>
-    <string name="plank_left">Осталось планки до уровня %1$d: %2$s</string>
+    <string name="plank_per_level">Каждые %1$d минут планки повышают уровень тела</string>
+    <string name="plank_left">Осталось планки до уровня тела %1$d: %2$s</string>
     <string name="plank_muscles">Работают пресс, плечи и ягодицы</string>
     <string name="plank_step_arms">Поставьте предплечья на пол, локти — точно под плечами.</string>
     <string name="plank_step_line">Встаньте на носки и держите тело прямой линией от головы до пяток.</string>
@@ -441,8 +441,8 @@
     <string name="pike_title">Отжимание уголком</string>
     <string name="pike_plural">Отжиманий уголком</string>
     <string name="cd_pike">Анимация: как отжиматься уголком</string>
-    <string name="pike_per_level">Каждые %1$d отжиманий уголком повышают уровень</string>
-    <string name="pike_left">Осталось отжиманий уголком до уровня %1$d: %2$s</string>
+    <string name="pike_per_level">Каждые %1$d отжиманий уголком повышают уровень тела</string>
+    <string name="pike_left">Осталось отжиманий уголком до уровня тела %1$d: %2$s</string>
     <string name="pike_muscles">Работают передние дельты, трицепсы и верх груди</string>
     <string name="pike_step_corner">Встаньте на руки и носки и поднимите таз вверх, чтобы тело стало уголком. Ноги прямые.</string>
     <string name="pike_step_hands">Поставьте ладони чуть шире плеч, пальцы вперёд.</string>
@@ -451,8 +451,8 @@
     <string name="side_plank_title">Подъём в боковой планке</string>
     <string name="side_plank_plural">Подъёмов в боковой планке</string>
     <string name="cd_side_plank">Анимация: как поднимать таз в боковой планке</string>
-    <string name="side_plank_per_level">Каждые %1$d подъёмов в боковой планке повышают уровень</string>
-    <string name="side_plank_left">Осталось подъёмов в боковой планке до уровня %1$d: %2$s</string>
+    <string name="side_plank_per_level">Каждые %1$d подъёмов в боковой планке повышают уровень тела</string>
+    <string name="side_plank_left">Осталось подъёмов в боковой планке до уровня тела %1$d: %2$s</string>
     <string name="side_plank_muscles">Работают средняя дельта опорной руки и косые мышцы живота</string>
     <string name="side_plank_step_lie">Лягте на бок и обопритесь на предплечье: локоть точно под плечом, стопа на стопе.</string>
     <string name="side_plank_step_up">Поднимите таз, чтобы тело стало прямой линией.</string>
@@ -461,8 +461,8 @@
     <string name="neck_curl_title">Подъём головы лёжа</string>
     <string name="neck_curl_plural">Подъёмов головы лёжа</string>
     <string name="cd_neck_curl">Анимация: как поднимать голову лёжа</string>
-    <string name="neck_curl_per_level">Каждые %1$d подъёмов головы повышают уровень</string>
-    <string name="neck_curl_left">Осталось подъёмов головы до уровня %1$d: %2$s</string>
+    <string name="neck_curl_per_level">Каждые %1$d подъёмов головы повышают уровень тела</string>
+    <string name="neck_curl_left">Осталось подъёмов головы до уровня тела %1$d: %2$s</string>
     <string name="neck_curl_muscles">Работают мышцы передней и боковых сторон шеи</string>
     <string name="neck_curl_step_lie">Лягте на спину, согните колени, руки положите вдоль тела.</string>
     <string name="neck_curl_step_up">Медленно поднимите голову и подведите подбородок к груди. Плечи остаются на полу.</string>
@@ -471,8 +471,8 @@
     <string name="neck_extension_title">Разгибание шеи</string>
     <string name="neck_extension_plural">Разгибаний шеи</string>
     <string name="cd_neck_extension">Анимация: как разгибать шею на четвереньках</string>
-    <string name="neck_extension_per_level">Каждые %1$d разгибаний шеи повышают уровень</string>
-    <string name="neck_extension_left">Осталось разгибаний шеи до уровня %1$d: %2$s</string>
+    <string name="neck_extension_per_level">Каждые %1$d разгибаний шеи повышают уровень тела</string>
+    <string name="neck_extension_left">Осталось разгибаний шеи до уровня тела %1$d: %2$s</string>
     <string name="neck_extension_muscles">Работают мышцы задней стороны шеи и верх трапеции</string>
     <string name="neck_extension_step_stand">Встаньте на четвереньки: ладони под плечами, колени под тазом, спина прямая.</string>
     <string name="neck_extension_step_down">Медленно опустите голову и подведите подбородок к груди.</string>
@@ -516,4 +516,26 @@
     <string name="chat_empty">Сообщений пока нет</string>
     <string name="chat_read">Прочитано</string>
     <string name="chat_closed">Писать можно только друзьям</string>
+
+    <!-- the user's own level -->
+    <string name="member_level">Уровень %1$d</string>
+    <string name="member_xp">%1$d из %2$d опыта</string>
+    <string name="quest_xp">+%1$d опыта</string>
+
+    <!-- relationships -->
+    <string name="relationships_title">Отношения</string>
+    <string name="relationships_subtitle">Как познакомиться, провести свидание и построить отношения</string>
+    <string name="relationships_meet">Как начать разговор</string>
+    <string name="relationships_meet_1">Подойдите спереди, спокойно и с улыбкой. Поздоровайтесь и представьтесь: «Привет, меня зовут …».</string>
+    <string name="relationships_meet_2">Честно скажите, что вас зацепило: стиль, книга в руках, смех. Одна искренняя деталь лучше заученной фразы.</string>
+    <string name="relationships_meet_3">Задавайте открытые вопросы и слушайте больше, чем говорите. Короткие ответы и взгляд в сторону значат, что она не настроена: пожелайте хорошего дня и идите дальше.</string>
+    <string name="relationships_date">Первое свидание</string>
+    <string name="relationships_date_1">Зовите на что-то конкретное: место, день и время. На «Кофе в субботу в три?» ответить проще, чем на «давай как-нибудь встретимся».</string>
+    <string name="relationships_date_2">Выберите людное место, где удобно говорить, и не затягивайте первую встречу: часа-полутора достаточно.</string>
+    <string name="relationships_date_3">Приходите вовремя и опрятным, уберите телефон. Рассказывайте о себе без хвастовства и интересуйтесь её жизнью.</string>
+    <string name="relationships_build">Как строить отношения</string>
+    <string name="relationships_build_1">Держите слово: обещали позвонить — позвоните. Доверие растёт из мелких выполненных обещаний.</string>
+    <string name="relationships_build_2">Говорите о своих чувствах и желаниях прямо и спокойно. Ссору обсуждайте в тот же день и без оскорблений.</string>
+    <string name="relationships_build_3">Не бросайте свою жизнь: дело, тренировки, друзей. И поддерживайте её в том, что важно ей.</string>
+    <string name="relationships_note">«Нет» значит нет: не давите, не идите следом и не пишите снова. Сближайтесь, только когда этого явно хотите вы оба и оба совершеннолетние.</string>
 </resources>

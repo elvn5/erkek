@@ -39,7 +39,7 @@ const NEAR_END_PX = 120;
   imports: [RouterLink, Menu, PageHeader, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [back]="true" [title]="'@' + username()">
+    <app-page-header tone="community" [back]="true" [title]="'@' + username()">
       <button actions type="button" class="icon-btn" [attr.aria-label]="'More' | t" (click)="menu.toggle($event)">
         <i class="pi pi-ellipsis-h"></i>
       </button>

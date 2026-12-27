@@ -12,12 +12,14 @@ import { ProgressSpinner } from 'primeng/progressspinner';
 import { Textarea } from 'primeng/textarea';
 import { compactNumber, counted, displayName, joined } from '../core/format';
 import { TPipe, TryTPipe, t, tryT } from '../core/i18n/i18n';
+import { MemberLevel } from '../core/member-level.service';
 import { SeoService } from '../core/seo.service';
 import { reportUser } from '../core/report';
 import { Avatar } from '../ui/avatar';
 import { FeedList, FeedLoader } from '../ui/feed-list';
 import { FollowButton } from '../ui/follow-button';
 import { PageHeader } from '../ui/page-header';
+import { MemberLevelBar } from '../ui/member-level-bar';
 import { RichText } from '../ui/rich-text';
 
 @Component({
@@ -26,6 +28,7 @@ import { RichText } from '../ui/rich-text';
     RouterLink,
     ReactiveFormsModule,
     PageHeader,
+    MemberLevelBar,
     Avatar,
     RichText,
     FeedList,
@@ -42,7 +45,7 @@ import { RichText } from '../ui/rich-text';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (profile(); as p) {
-      <app-page-header [back]="true" [title]="name(p)" [subtitle]="posts(p.postsCount)" />
+      <app-page-header tone="profile" [back]="true" [title]="name(p)" [subtitle]="posts(p.postsCount)" />
       <div class="profile-banner"></div>
       <header class="profile-head">
         <div class="profile-avatar"><app-avatar [user]="p" [size]="134" [link]="false" /></div>
@@ -69,6 +72,10 @@ import { RichText } from '../ui/rich-text';
             <span class="follows-you">{{ 'Follows you' | t }}</span>
           }
         </div>
+        @if (p.isMe) {
+          <!-- Only your own: how far others are with the quests stays private. -->
+          <app-member-level class="profile-level" />
+        }
         @if (p.bio) {
           <p class="profile-bio"><app-rich-text [text]="p.bio" /></p>
         }
@@ -133,14 +140,14 @@ import { RichText } from '../ui/rich-text';
         </form>
       </p-dialog>
     } @else if (missing()) {
-      <app-page-header [back]="true" [title]="'Profile' | t" />
+      <app-page-header tone="profile" [back]="true" [title]="'Profile' | t" />
       <div class="profile-banner"></div>
       <div class="empty">
         <h2>{{ 'This account doesn’t exist' | t }}</h2>
         <p>{{ 'Try searching for another.' | t }}</p>
       </div>
     } @else {
-      <app-page-header [back]="true" [title]="'Profile' | t" />
+      <app-page-header tone="profile" [back]="true" [title]="'Profile' | t" />
       <div class="feed-loading"><p-progress-spinner strokeWidth="4" styleClass="spinner" /></div>
     }
   `,
@@ -149,6 +156,7 @@ export class ProfilePage {
   private readonly api = inject(SocialApi);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(MessageService);
+  private readonly member = inject(MemberLevel);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   /** Route param and route data. */
@@ -199,6 +207,7 @@ export class ProfilePage {
       this.api.profile(username).subscribe({
         next: (p) => {
           this.profile.set(p);
+          if (p.isMe) this.member.refresh();
           this.describe(p, tab);
         },
         error: (err: HttpErrorResponse) => {

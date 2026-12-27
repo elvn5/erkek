@@ -23,6 +23,13 @@ func TestQuestPath(t *testing.T) {
 		path.Current.Card == nil || *path.Current.Card != "bmi" || path.Current.Section == nil || *path.Current.Section != "nutrition" {
 		t.Fatalf("fresh path: %+v %+v", path, path.Current)
 	}
+	level := func(step string, level, xp int) {
+		t.Helper()
+		if path.Level != level || path.XP != xp || path.XPPerLevel != 1000 {
+			t.Fatalf("%s: level %d with %d of %d", step, path.Level, path.XP, path.XPPerLevel)
+		}
+	}
+	level("fresh", 1, 0)
 
 	sets := 0
 	train := func(day int) {
@@ -77,6 +84,7 @@ func TestQuestPath(t *testing.T) {
 	if len(path.Completed) != 1 || path.Current.Position != 2 || path.Current.Progress != 0 || !path.Current.Training {
 		t.Fatalf("after quest 1: %+v %+v", path, path.Current)
 	}
+	level("after quest 1", 1, 500)
 
 	// Training counts quest 2, once a day, and nothing else does.
 	measure(23, 72)
@@ -91,6 +99,7 @@ func TestQuestPath(t *testing.T) {
 	if path.Current.Position != 2 || path.Current.Progress != 11 || path.Current.StartedAt == nil {
 		t.Fatalf("after 11 days: %+v", path.Current)
 	}
+	level("training alone", 1, 500)
 
 	// The 12th day finishes quest 2 and opens quest 3, the business — only now is it visible.
 	train(12)
@@ -98,11 +107,21 @@ func TestQuestPath(t *testing.T) {
 		path.Current.Progress != 0 || path.Current.Card != nil || path.Current.Section == nil || *path.Current.Section != "business" {
 		t.Fatalf("after quest 2: %+v %+v", path, path.Current)
 	}
+	level("after quest 2", 2, 1500)
+
+	// Quest 4 belongs to the relationships.
+	byHand(10)
+	if len(path.Completed) != 3 || path.Current == nil || path.Current.Position != 4 || path.Current.XP != 2000 ||
+		path.Current.Section == nil || *path.Current.Section != "relationships" {
+		t.Fatalf("after quest 3: %+v %+v", path, path.Current)
+	}
+	level("after quest 3", 4, 3000)
 
 	byHand(10)
-	if len(path.Completed) != 3 || path.Current != nil {
+	if len(path.Completed) != 4 || path.Current != nil {
 		t.Fatalf("after all quests: %+v", path)
 	}
+	level("after all quests", 6, 5000)
 	var ve store.ValidationError
 	if _, err := st.AdvanceQuest(ctx, u.ID); !errors.As(err, &ve) {
 		t.Fatalf("advance with no quest left: %v", err)
@@ -147,7 +166,7 @@ func TestRetiredQuest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(quests) != 4 || quests[0].Position != 1 || quests[3].Position != 0 || quests[3].Progress != 4 {
+	if len(quests) != 5 || quests[0].Position != 1 || quests[4].Position != 0 || quests[4].Progress != 4 {
 		t.Fatalf("panel: %+v", quests)
 	}
 }

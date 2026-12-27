@@ -70,6 +70,7 @@ describe('the current quest', () => {
     };
     expect(await link('business')).toBe('/business');
     expect(await link('nutrition')).toBe('/nutrition');
+    expect(await link('relationships')).toBe('/relationships');
     expect(await link('later')).toBeUndefined();
     expect(await link(null)).toBeUndefined();
   });

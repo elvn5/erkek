@@ -40,7 +40,7 @@ interface SettingsLink {
   template: `
     <div class="settings">
       <section class="settings-list">
-        <app-page-header [title]="'Settings' | t" />
+        <app-page-header tone="settings" [title]="'Settings' | t" />
         @for (s of sections; track s.link) {
           <a class="settings-link" [routerLink]="s.link" routerLinkActive="active">
             <i [class]="s.icon"></i>
@@ -90,7 +90,7 @@ export class SettingsPage {
   imports: [ReactiveFormsModule, PageHeader, Button, InputText, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Account information' | t" />
+    <app-page-header tone="settings" [title]="'Account information' | t" />
     @if (auth.user(); as u) {
       <form class="settings-body stack" [formGroup]="form" (ngSubmit)="save()">
         <label
@@ -175,7 +175,7 @@ export class AccountSettings {
   imports: [ReactiveFormsModule, PageHeader, Button, Password, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Change your password' | t" />
+    <app-page-header tone="settings" [title]="'Change your password' | t" />
     <form class="settings-body stack" [formGroup]="form" (ngSubmit)="save()">
       <label for="current-password">{{ 'Current password' | t }}</label>
       <p-password
@@ -237,7 +237,7 @@ export class PasswordSettings {
   imports: [PageHeader, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Sessions' | t" [subtitle]="'Devices signed in to your account' | t" />
+    <app-page-header tone="settings" [title]="'Sessions' | t" [subtitle]="'Devices signed in to your account' | t" />
     @if (error()) {
       <p class="settings-body error">{{ error() | tryT }}</p>
     }
@@ -308,7 +308,7 @@ export class DevicesSettings {
   imports: [PageHeader, Button, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Notifications' | t" subtitle="Telegram" />
+    <app-page-header tone="settings" [title]="'Notifications' | t" subtitle="Telegram" />
     <div class="settings-body stack">
       @if (auth.user()?.telegramChatId) {
         <p>
@@ -365,7 +365,7 @@ export class TelegramSettings {
   imports: [FormsModule, PageHeader, Avatar, Preferences, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Display' | t" />
+    <app-page-header tone="settings" [title]="'Display' | t" />
     <div class="settings-body stack">
       <p class="muted">
         {{

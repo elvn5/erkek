@@ -1,5 +1,10 @@
 package com.erkek.app.ui.social
 
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.compose.foundation.layout.widthIn
+import com.erkek.app.ui.ScreenTitle
+import com.erkek.app.ui.Tone
+import com.erkek.app.ui.titleBarHeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,13 +111,10 @@ fun ProfileScreen(vm: ProfileViewModel, isTab: Boolean) {
     Scaffold(
         topBar = {
             TopAppBar(
+                expandedHeight = titleBarHeight,
                 title = {
-                    if (p != null) Column {
-                        Text(p.displayName(), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            pluralStringResource(Res.plurals.profile_posts_count, p.postsCount, compactNumber(p.postsCount)),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    if (p != null) {
+                        ScreenTitle(p.displayName(), Tone.Profile, pluralStringResource(Res.plurals.profile_posts_count, p.postsCount, compactNumber(p.postsCount)))
                     }
                 },
                 navigationIcon = { if (!isTab) BackButton() },
@@ -206,6 +208,8 @@ private fun ProfileHeader(p: Profile, followBusy: Boolean, onEdit: () -> Unit, o
                 Text("@${p.username}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (p.followsYou) FollowsYouBadge(Modifier.padding(start = 6.dp))
             }
+            // Only your own: how far others are with the quests stays private.
+            if (p.isMe) OwnLevel()
             if (p.bio.isNotBlank()) RichText(p.bio)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (p.location.isNotBlank()) Meta(Icons.Filled.LocationOn, p.location)
@@ -224,6 +228,18 @@ private fun ProfileHeader(p: Profile, followBusy: Boolean, onEdit: () -> Unit, o
             }
         }
     }
+}
+
+@Composable
+private fun OwnLevel() {
+    val container = LocalContainer.current
+    val level by container.level.state.collectAsStateWithLifecycle()
+    // Also on the way back from the quests.
+    LifecycleStartEffect(container) {
+        container.background { container.level.refresh() }
+        onStopOrDispose {}
+    }
+    level?.let { MemberLevel(it, Modifier.widthIn(max = 320.dp).padding(vertical = 4.dp)) }
 }
 
 @Composable
@@ -298,12 +314,8 @@ fun FollowsScreen(vm: FollowsViewModel, username: String, startWithFollowers: Bo
         topBar = {
             Column {
                 TopAppBar(
-                    title = {
-                        Column {
-                            Text(profile?.displayName() ?: username, fontWeight = FontWeight.Bold)
-                            Text("@$username", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    },
+                    expandedHeight = titleBarHeight,
+                    title = { ScreenTitle(profile?.displayName() ?: username, Tone.Profile, "@$username") },
                     navigationIcon = { BackButton() },
                 )
                 SocialTabs(

@@ -37,6 +37,7 @@ Disallow: /quests
 Disallow: /level-up
 Disallow: /nutrition$
 Disallow: /business$
+Disallow: /relationships$
 Disallow: /write
 Disallow: /login
 Disallow: /register

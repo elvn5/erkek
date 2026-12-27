@@ -135,7 +135,7 @@ func TestAdminProgress(t *testing.T) {
 
 	var quests []store.UserQuest
 	h.call("GET", base, tok, nil, http.StatusOK, &quests)
-	if len(quests) != 3 || quests[0].Started || quests[0].Target != 1 {
+	if len(quests) != 4 || quests[0].Started || quests[0].Target != 1 {
 		t.Fatalf("fresh: %+v", quests)
 	}
 	// The first two are done, so the third one, done by hand, is current.

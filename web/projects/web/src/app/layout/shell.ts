@@ -18,16 +18,30 @@ import { filter, map } from 'rxjs';
 import { CommunityService } from '../core/community.service';
 import { displayName } from '../core/format';
 import { TPipe, t } from '../core/i18n/i18n';
+import { MemberLevel } from '../core/member-level.service';
 import { LiveNotifications } from '../core/live-notifications.service';
 import { Avatar } from '../ui/avatar';
 import { ComposeDialog } from '../ui/compose-dialog';
+import { MemberLevelBar } from '../ui/member-level-bar';
 import { Preferences } from '../ui/preferences';
 import { Footer } from './footer';
 
 /** App frame: a sticky top bar (logo left; notifications and the profile menu, or a sign-in icon, right) and the page column, with the footer below. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, Menu, ComposeDialog, Footer, Logo, Preferences, TPipe],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    Avatar,
+    Menu,
+    ComposeDialog,
+    Footer,
+    Logo,
+    MemberLevelBar,
+    Preferences,
+    TPipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="topbar">
@@ -81,7 +95,7 @@ import { Footer } from './footer';
         <button
           type="button"
           class="topbar-avatar"
-          (click)="profile.toggle($event)"
+          (click)="member.refresh(); profile.toggle($event)"
           [attr.aria-label]="'Profile menu' | t"
           aria-haspopup="menu"
         >
@@ -95,6 +109,7 @@ import { Footer } from './footer';
                 <b class="ellipsis">{{ name(me) }}</b>
                 <span class="muted ellipsis">&#64;{{ me.username }}</span>
               </span>
+              <app-member-level class="profile-menu-level" />
             </a>
           </ng-template>
           <ng-template #end>
@@ -117,6 +132,7 @@ export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly live = inject(LiveNotifications);
   protected readonly community = inject(CommunityService);
+  protected readonly member = inject(MemberLevel);
   private readonly router = inject(Router);
   protected name = displayName;
 
@@ -143,6 +159,7 @@ export class Shell {
       { label: t('Nutrition'), icon: 'pi icon-meal', routerLink: '/nutrition' },
       { label: t('Body level-up'), icon: 'pi pi-chart-line', routerLink: '/level-up' },
       { label: t('Business'), icon: 'pi pi-briefcase', routerLink: '/business' },
+      { label: t('Relationships'), icon: 'pi pi-heart', routerLink: '/relationships' },
       { label: t('Quests'), icon: 'pi pi-map', routerLink: '/quests' },
       {
         label: t('Community'),

@@ -7,24 +7,30 @@ import (
 	"github.com/uptrace/bun"
 )
 
+// XPPerLevel is how much experience raises the user's level by one.
+const XPPerLevel = 1000
+
 // CompletedQuest is a quest the user has already finished; Position counts them in the order they were finished. Its description is left out:
 // the path only needs a title for the milestone.
 type CompletedQuest struct {
 	Position    int       `bun:"position" json:"position"`
 	Title       string    `bun:"title" json:"title"`
 	Target      int       `bun:"target" json:"target"`
+	XP          int       `bun:"xp" json:"xp"`
 	CompletedAt time.Time `bun:"completed_at" json:"completedAt"`
 }
 
 // CurrentQuest is the one quest the user is working on now.
 type CurrentQuest struct {
-	ID          string     `bun:"id" json:"-"`
-	Position    int        `bun:"position" json:"position"`
-	Title       string     `bun:"title" json:"title"`
-	Description string     `bun:"description" json:"description"`
-	Target      int        `bun:"target" json:"target"`
-	Progress    int        `bun:"progress" json:"progress"`
-	StartedAt   *time.Time `bun:"started_at" json:"startedAt"`
+	ID          string `bun:"id" json:"-"`
+	Position    int    `bun:"position" json:"position"`
+	Title       string `bun:"title" json:"title"`
+	Description string `bun:"description" json:"description"`
+	Target      int    `bun:"target" json:"target"`
+	Progress    int    `bun:"progress" json:"progress"`
+	// The experience it gives when it is finished.
+	XP        int        `bun:"xp" json:"xp"`
+	StartedAt *time.Time `bun:"started_at" json:"startedAt"`
 	// The card attached to the quest, such as "bmi"; nil when there is none.
 	Card *string `bun:"card" json:"card"`
 	// The section to read for the quest, such as "nutrition"; nil when there is none.
@@ -41,12 +47,17 @@ type QuestPath struct {
 	Completed []CompletedQuest `json:"completed"`
 	// Nil when every quest available so far is done.
 	Current *CurrentQuest `json:"current"`
+	// The user's level: it starts at 1 and grows with every XPPerLevel of experience. Only finished quests give experience,
+	// so this is not the Level of the body training.
+	Level      int `json:"level"`
+	XP         int `json:"xp"`
+	XPPerLevel int `json:"xpPerLevel"`
 }
 
 // A quest without a position has left the path: it is never current, but stays among the finished ones of whoever did
 // it. So quests are numbered by the user's own path.
 const currentQuestSQL = `
-SELECT q.id, q.title, q.description, q.target, q.card, q.section, q.training, q.bmi_above::float8 AS bmi_above,
+SELECT q.id, q.title, q.description, q.target, q.xp, q.card, q.section, q.training, q.bmi_above::float8 AS bmi_above,
        (SELECT count(*) + 1 FROM quest_progress WHERE user_id = ?0 AND completed_at IS NOT NULL) AS position,
        coalesce(p.progress, 0) AS progress, p.started_at
 FROM quests q
@@ -56,15 +67,20 @@ ORDER BY q.position
 LIMIT 1`
 
 func (s *Store) QuestPath(ctx context.Context, userID string) (QuestPath, error) {
-	path := QuestPath{Completed: []CompletedQuest{}}
+	path := QuestPath{Completed: []CompletedQuest{}, XPPerLevel: XPPerLevel}
 	err := s.db.NewRaw(`
-		SELECT row_number() OVER (ORDER BY p.completed_at, q.position) AS position, q.title, q.target, p.completed_at
+		SELECT row_number() OVER (ORDER BY p.completed_at, q.position) AS position, q.title, q.target, q.xp, p.completed_at
 		FROM quest_progress p JOIN quests q ON q.id = p.quest_id
 		WHERE p.user_id = ?0 AND p.completed_at IS NOT NULL
 		ORDER BY 1`, userID).Scan(ctx, &path.Completed)
 	if err != nil {
 		return path, mapErr(err)
 	}
+
+	for _, q := range path.Completed {
+		path.XP += q.XP
+	}
+	path.Level = 1 + path.XP/XPPerLevel
 
 	var cur []CurrentQuest
 	if err := s.db.NewRaw(currentQuestSQL, userID).Scan(ctx, &cur); err != nil {

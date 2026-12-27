@@ -121,7 +121,7 @@ describe('languages', () => {
     ]);
     setLang('ru');
     await fixture.whenStable();
-    expect(el.textContent).toContain('До уровня 8');
+    expect(el.textContent).toContain('До уровня тела 8');
     expect(el.textContent).toContain('37 / 100');
     expect(el.textContent).toContain('40 / 100');
     expect(el.textContent).toContain('1:20 / 5:00');

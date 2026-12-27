@@ -1,5 +1,8 @@
 package com.erkek.app.ui.social
 
+import com.erkek.app.ui.ScreenTitle
+import com.erkek.app.ui.Tone
+import com.erkek.app.ui.titleBarHeight
 import androidx.compose.ui.draw.clip
 import com.erkek.app.resources.story_edited
 import com.erkek.app.resources.story_title
@@ -282,7 +285,8 @@ fun PostDetailScreen(vm: PostDetailViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (detail?.post?.isStory == true) Res.string.story_title else Res.string.post_title)) },
+                expandedHeight = titleBarHeight,
+                title = { ScreenTitle(stringResource(if (detail?.post?.isStory == true) Res.string.story_title else Res.string.post_title), Tone.Stories) },
                 navigationIcon = { BackButton() },
             )
         },
@@ -518,7 +522,7 @@ fun SectionTitle(text: String) {
 fun NotificationsScreen(vm: NotificationsViewModel) {
     DisposableEffect(vm) { onDispose { vm.left() } }
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(Res.string.notifications_title), fontWeight = FontWeight.Bold) }) },
+        topBar = { TopAppBar(title = { ScreenTitle(stringResource(Res.string.notifications_title), Tone.Notifications) }, expandedHeight = titleBarHeight) },
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
     ) { padding ->
         val paged = vm.list

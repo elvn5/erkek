@@ -1,5 +1,8 @@
 package com.erkek.app.ui.quests
 
+import com.erkek.app.ui.ScreenTitle
+import com.erkek.app.ui.Tone
+import com.erkek.app.ui.titleBarHeight
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,16 +112,8 @@ fun LevelScreen(vm: LevelViewModel) {
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton() },
-                title = {
-                    Column {
-                        Text(stringResource(Res.string.level_title), fontWeight = FontWeight.Bold)
-                        Text(
-                            stringResource(Res.string.level_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
+                expandedHeight = titleBarHeight,
+                title = { ScreenTitle(stringResource(Res.string.level_title), Tone.Body, stringResource(Res.string.level_subtitle)) },
             )
         },
         contentWindowInsets = WindowInsets(0),

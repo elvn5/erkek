@@ -1,5 +1,8 @@
 package com.erkek.app.ui.business
 
+import com.erkek.app.ui.ScreenTitle
+import com.erkek.app.ui.Tone
+import com.erkek.app.ui.titleBarHeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -113,16 +116,8 @@ fun BusinessScreen(vm: BusinessViewModel) {
             Column {
                 TopAppBar(
                     navigationIcon = { BackButton() },
-                    title = {
-                        Column {
-                            Text(stringResource(Res.string.business_title), fontWeight = FontWeight.Bold)
-                            Text(
-                                stringResource(Res.string.business_subtitle),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    },
+                    expandedHeight = titleBarHeight,
+                    title = { ScreenTitle(stringResource(Res.string.business_title), Tone.Business, stringResource(Res.string.business_subtitle)) },
                 )
                 SocialTabs(listOf(stringResource(Res.string.business_tab_niches), stringResource(Res.string.business_tab_metrics)), tab) { tab = it }
             }

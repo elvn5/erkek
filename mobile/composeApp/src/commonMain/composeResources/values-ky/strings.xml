@@ -359,14 +359,14 @@
     <string name="nutrition_product_14">Кургатылган жемиш, бир ууч</string>
     <string name="nutrition_note">Бул дени сак чоңдор үчүн болжолдуу сандар. Кант диабети, бөйрөк оорусу же башка өнөкөт ооруңуз болсо, тамактанууну өзгөртүүдөн мурун дарыгер менен кеңешиңиз.</string>
     <string name="level_title">Денени өнүктүрүү</string>
-    <string name="level_subtitle">Квесттер жана көнүгүүлөр деңгээлиңизди көтөрөт</string>
-    <string name="level_label">Деңгээл</string>
-    <string name="level_until">%1$d-деңгээлге чейин</string>
+    <string name="level_subtitle">Квесттер жана көнүгүүлөр денеңиздин деңгээлин көтөрөт</string>
+    <string name="level_label">Дене деңгээли</string>
+    <string name="level_until">Дененин %1$d-деңгээлине чейин</string>
     <string name="level_go_to_quest">Квестке өтүү</string>
     <string name="level_quests_completed">Аткарылган квест</string>
     <string name="level_actions_done">Жасалган аракет</string>
     <string name="level_completed_quests">Аткарылган квесттер</string>
-    <string name="level_none_completed">Азырынча аткарылган квест жок. Ар бири деңгээлиңизди көтөрөт.</string>
+    <string name="level_none_completed">Азырынча аткарылган квест жок. Ар бири денеңиздин деңгээлин көтөрөт.</string>
     <string name="menu_open">Профиль менюсу</string>
     <string name="settings_appearance">Тема жана тил</string>
     <string name="settings_dark_theme">Караңгы тема</string>
@@ -377,7 +377,7 @@
 
     <!-- body training -->
     <string name="body_title">Дене машыгуусу</string>
-    <string name="pushup_per_level">Ар бир %1$d жолу жерден түртүнүү деңгээлиңизди көтөрөт</string>
+    <string name="pushup_per_level">Ар бир %1$d жолу жерден түртүнүү денеңиздин деңгээлин көтөрөт</string>
     <string name="pushup_title">Жерден түртүнүү</string>
     <string name="pushup_down">Ылдый — дем алыңыз</string>
     <string name="pushup_up">Өйдө — дем чыгарыңыз</string>
@@ -394,7 +394,7 @@
     <string name="pushup_top">Үстүнөн</string>
     <string name="body_turn">Буруу үчүн сүйрөңүз</string>
     <string name="body_3d">3D көрүнүшкө кайтуу</string>
-    <string name="pushup_left">%1$d-деңгээлге чейин калган жерден түртүнүү: %2$s</string>
+    <string name="pushup_left">Дененин %1$d-деңгээлине чейин калган жерден түртүнүү: %2$s</string>
     <string name="pushup_start">Көнүгүүнү баштоо</string>
     <string name="pushup_finish">Бүтүрүү</string>
     <string name="pushup_how_many">Канча жолу жасадыңыз?</string>
@@ -402,13 +402,13 @@
     <string name="pushup_more">Бирге көбөйтүү</string>
     <string name="pushup_discard">Сактабоо</string>
     <string name="pushup_saved">Көнүгүү сакталды</string>
-    <string name="pushup_new_level">Жаңы деңгээл: %1$d!</string>
+    <string name="pushup_new_level">Дененин жаңы деңгээли: %1$d!</string>
     <string name="pushup_close">Жабуу</string>
     <string name="level_squats">Отуруп-туруу</string>
     <string name="squat_title">Отуруп-туруу</string>
     <string name="cd_squat">Анимация: кантип отуруп-туруу керек</string>
-    <string name="squat_per_level">Ар бир %1$d жолу отуруп-туруу деңгээлиңизди көтөрөт</string>
-    <string name="squat_left">%1$d-деңгээлге чейин калган отуруп-туруу: %2$s</string>
+    <string name="squat_per_level">Ар бир %1$d жолу отуруп-туруу денеңиздин деңгээлин көтөрөт</string>
+    <string name="squat_left">Дененин %1$d-деңгээлине чейин калган отуруп-туруу: %2$s</string>
     <string name="squat_muscles">Иштеген булчуңдар: сан жана жамбаш</string>
     <string name="squat_step_stand">Бутуңузду ийин кеңдигинде коюп, таман учун бир аз сыртка буруңуз.</string>
     <string name="squat_step_hips">Жамбашыңызды артка алып, тизеңизди таман учтары караган тарапка бүгүңүз. Белиңизди түз кармаңыз.</string>
@@ -416,8 +416,8 @@
     <string name="squat_step_up">Бүт таманыңыз менен түртүп, толук түз туруңуз.</string>
     <string name="plank_title">Планка</string>
     <string name="cd_plank">Анимация: планканы кантип кармоо керек</string>
-    <string name="plank_per_level">Планканын ар бир %1$d мүнөтү деңгээлиңизди көтөрөт</string>
-    <string name="plank_left">%1$d-деңгээлге чейин калган планка: %2$s</string>
+    <string name="plank_per_level">Планканын ар бир %1$d мүнөтү денеңиздин деңгээлин көтөрөт</string>
+    <string name="plank_left">Дененин %1$d-деңгээлине чейин калган планка: %2$s</string>
     <string name="plank_muscles">Иштеген булчуңдар: ич, ийин жана жамбаш</string>
     <string name="plank_step_arms">Билегиңизди жерге коюңуз, чыканактар ийиндин так астында болсун.</string>
     <string name="plank_step_line">Буттун учуна туруп, денеңизди баштан согончокко чейин түз кармаңыз.</string>
@@ -433,8 +433,8 @@
     <string name="pike_title">Бурч түрүндө түртүнүү</string>
     <string name="pike_plural">Бурч түрүндө түртүнүү</string>
     <string name="cd_pike">Анимация: бурч түрүндө кантип түртүнүү керек</string>
-    <string name="pike_per_level">Бурч түрүндөгү ар бир %1$d түртүнүү деңгээлиңизди көтөрөт</string>
-    <string name="pike_left">%1$d-деңгээлге чейин калган бурч түрүндөгү түртүнүү: %2$s</string>
+    <string name="pike_per_level">Бурч түрүндөгү ар бир %1$d түртүнүү денеңиздин деңгээлин көтөрөт</string>
+    <string name="pike_left">Дененин %1$d-деңгээлине чейин калган бурч түрүндөгү түртүнүү: %2$s</string>
     <string name="pike_muscles">Иштеген булчуңдар: ийиндин алдыңкы бөлүгү, трицепс жана көкүрөктүн үстү</string>
     <string name="pike_step_corner">Колуңузга жана буттун учуна туруп, жамбашыңызды өйдө көтөрүңүз: денеңиз бурч түзсүн. Бутуңуз түз болсун.</string>
     <string name="pike_step_hands">Алаканыңызды ийинден бир аз кенен коюңуз, манжалар алдыга карасын.</string>
@@ -443,8 +443,8 @@
     <string name="side_plank_title">Каптал планкада көтөрүлүү</string>
     <string name="side_plank_plural">Каптал планкада көтөрүлүү</string>
     <string name="cd_side_plank">Анимация: каптал планкада жамбашты кантип көтөрүү керек</string>
-    <string name="side_plank_per_level">Каптал планкадагы ар бир %1$d көтөрүлүү деңгээлиңизди көтөрөт</string>
-    <string name="side_plank_left">%1$d-деңгээлге чейин калган каптал планкадагы көтөрүлүү: %2$s</string>
+    <string name="side_plank_per_level">Каптал планкадагы ар бир %1$d көтөрүлүү денеңиздин деңгээлин көтөрөт</string>
+    <string name="side_plank_left">Дененин %1$d-деңгээлине чейин калган каптал планкадагы көтөрүлүү: %2$s</string>
     <string name="side_plank_muscles">Иштеген булчуңдар: таянган колдун ийнинин ортоңку бөлүгү жана ичтин капталы</string>
     <string name="side_plank_step_lie">Капталыңызга жатып, билегиңизге таяныңыз: чыканак ийиндин так астында, бут буттун үстүндө болсун.</string>
     <string name="side_plank_step_up">Денеңиз түз сызык болгонго чейин жамбашыңызды көтөрүңүз.</string>
@@ -453,8 +453,8 @@
     <string name="neck_curl_title">Жатып баш көтөрүү</string>
     <string name="neck_curl_plural">Жатып баш көтөрүү</string>
     <string name="cd_neck_curl">Анимация: жатып башты кантип көтөрүү керек</string>
-    <string name="neck_curl_per_level">Башты ар бир %1$d көтөрүү деңгээлиңизди көтөрөт</string>
-    <string name="neck_curl_left">%1$d-деңгээлге чейин калган баш көтөрүү: %2$s</string>
+    <string name="neck_curl_per_level">Башты ар бир %1$d көтөрүү денеңиздин деңгээлин көтөрөт</string>
+    <string name="neck_curl_left">Дененин %1$d-деңгээлине чейин калган баш көтөрүү: %2$s</string>
     <string name="neck_curl_muscles">Иштеген булчуңдар: моюндун алды жана капталдары</string>
     <string name="neck_curl_step_lie">Чалкаңыздан жатып, тизеңизди бүгүп, колуңузду денеңизди бойлото коюңуз.</string>
     <string name="neck_curl_step_up">Башыңызды жай көтөрүп, ээгиңизди көкүрөгүңүзгө жакындатыңыз. Ийниңиз жерде калсын.</string>
@@ -463,8 +463,8 @@
     <string name="neck_extension_title">Моюнду түздөө</string>
     <string name="neck_extension_plural">Моюнду түздөө</string>
     <string name="cd_neck_extension">Анимация: төрт аяктап туруп моюнду кантип түздөө керек</string>
-    <string name="neck_extension_per_level">Моюнду ар бир %1$d түздөө деңгээлиңизди көтөрөт</string>
-    <string name="neck_extension_left">%1$d-деңгээлге чейин калган моюн түздөө: %2$s</string>
+    <string name="neck_extension_per_level">Моюнду ар бир %1$d түздөө денеңиздин деңгээлин көтөрөт</string>
+    <string name="neck_extension_left">Дененин %1$d-деңгээлине чейин калган моюн түздөө: %2$s</string>
     <string name="neck_extension_muscles">Иштеген булчуңдар: моюндун арты жана трапециянын үстү</string>
     <string name="neck_extension_step_stand">Төрт аяктап туруңуз: алаканыңыз ийиндин, тизеңиз жамбаштын астында, белиңиз түз болсун.</string>
     <string name="neck_extension_step_down">Башыңызды жай түшүрүп, ээгиңизди көкүрөгүңүзгө жакындатыңыз.</string>
@@ -508,4 +508,26 @@
     <string name="chat_empty">Азырынча билдирүү жок</string>
     <string name="chat_read">Окулду</string>
     <string name="chat_closed">Досторго гана жаза аласың</string>
+
+    <!-- the user's own level -->
+    <string name="member_level">%1$d-деңгээл</string>
+    <string name="member_xp">%1$d / %2$d тажрыйба</string>
+    <string name="quest_xp">+%1$d тажрыйба</string>
+
+    <!-- relationships -->
+    <string name="relationships_title">Мамилелер</string>
+    <string name="relationships_subtitle">Кантип таанышып, жолугуп, мамиле куруу керек</string>
+    <string name="relationships_meet">Сүйлөшүүнү кантип баштоо керек</string>
+    <string name="relationships_meet_1">Алдынан, жайбаракат жана жылмайып басып барыңыз. Саламдашып, өзүңүздү тааныштырыңыз: «Салам, менин атым …».</string>
+    <string name="relationships_meet_2">Эмне көңүлүңүздү бурганын чынчыл айтыңыз: стили, колундагы китеби, күлкүсү. Бир чын сөз жатталган сөздөн жакшы.</string>
+    <string name="relationships_meet_3">Ачык суроолорду берип, сүйлөгөндөн көп угуңуз. Кыска жооптор жана башка жакты кароо анын каалабаганын билдирет: жакшы күн каалап, жолуңузду улаңыз.</string>
+    <string name="relationships_date">Биринчи жолугушуу</string>
+    <string name="relationships_date_1">Так нерсеге чакырыңыз: жер, күн жана убакыт. «Ишембиде саат үчтө кофе ичебизби?» дегенге «бир күнү жолугалы» дегенге караганда жооп берүү оңой.</string>
+    <string name="relationships_date_2">Сүйлөшүүгө ыңгайлуу, эл бар жерди тандаңыз жана биринчи жолугушууну созбоңуз: бир-бир жарым саат жетиштүү.</string>
+    <string name="relationships_date_3">Убагында жана тыкан келиңиз, телефонду алып коюңуз. Мактанбай өзүңүз жөнүндө айтып, анын жашоосуна кызыгыңыз.</string>
+    <string name="relationships_build">Мамилени кантип куруу керек</string>
+    <string name="relationships_build_1">Сөзүңүздө туруңуз: чалам десеңиз, чалыңыз. Ишеним аткарылган майда убадалардан өсөт.</string>
+    <string name="relationships_build_2">Сезимиңизди жана каалооңузду түз, жайбаракат айтыңыз. Урушту ошол эле күнү, кемсинтпей талкуулаңыз.</string>
+    <string name="relationships_build_3">Өз жашооңузду таштабаңыз: иш, машыгуу, достор. Анын жашоосун да колдоңуз.</string>
+    <string name="relationships_note">«Жок» — бул жок: кысым көрсөтпөңүз, артынан барбаңыз, кайра жазбаңыз. Экөөңөр тең ачык кааласаңар жана экөөңөр тең бойго жеткен болсоңор гана жакындашыңыз.</string>
 </resources>

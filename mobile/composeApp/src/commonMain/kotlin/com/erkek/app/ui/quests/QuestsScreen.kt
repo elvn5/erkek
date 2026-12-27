@@ -1,5 +1,9 @@
 package com.erkek.app.ui.quests
 
+import com.erkek.app.resources.quest_xp
+import com.erkek.app.ui.ScreenTitle
+import com.erkek.app.ui.Tone
+import com.erkek.app.ui.titleBarHeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.navigationBars
@@ -142,16 +146,8 @@ fun QuestsScreen(vm: QuestsViewModel, onBack: () -> Unit, onTrain: () -> Unit) {
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.action_back)) }
                 },
-                title = {
-                    Column {
-                        Text(stringResource(Res.string.quests_title), fontWeight = FontWeight.Bold)
-                        Text(
-                            stringResource(Res.string.quests_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
+                expandedHeight = titleBarHeight,
+                title = { ScreenTitle(stringResource(Res.string.quests_title), Tone.Quests, stringResource(Res.string.quests_subtitle)) },
             )
         },
         contentWindowInsets = WindowInsets(0),
@@ -239,7 +235,8 @@ internal fun CardFrame(modifier: Modifier = Modifier, content: @Composable Colum
 @Composable
 private fun QuestCard(quest: CurrentQuest, busy: Boolean, community: Boolean, onTrain: () -> Unit, onStep: () -> Unit) = CardFrame {
     Text(
-        stringResource(Res.string.quest_kicker, quest.position).uppercase(),
+        stringResource(Res.string.quest_kicker, quest.position).uppercase() +
+            if (quest.xp > 0) " · " + stringResource(Res.string.quest_xp, quest.xp) else "",
         color = MaterialTheme.colorScheme.primary,
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,

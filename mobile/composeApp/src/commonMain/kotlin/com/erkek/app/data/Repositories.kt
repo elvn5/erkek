@@ -199,6 +199,22 @@ class CommunityRepository(private val api: ApiClient) {
     }
 }
 
+/** The user's own level, for the menu and the profile. */
+class LevelRepository(private val api: ApiClient) {
+    private val _state = MutableStateFlow<QuestPath?>(null)
+
+    /** Null until it is loaded. */
+    val state: StateFlow<QuestPath?> = _state.asStateFlow()
+
+    suspend fun refresh() {
+        _state.value = api.quests().takeIf { it.level > 0 }
+    }
+
+    fun clear() {
+        _state.value = null
+    }
+}
+
 /**
  * Decoded images by URL (story covers and inline images), kept within a memory budget. Uploaded
  * images never change, so an entry never goes stale.
@@ -249,6 +265,7 @@ class AppContainer(val api: ApiClient, val preferences: AppPreferences) {
     val posts = PostsRepository(api)
     val notifications = NotificationsRepository(api)
     val community = CommunityRepository(api)
+    val level = LevelRepository(api)
     val images = ImageCache(api)
 
     /** Outlives screens: used for work that must finish after the UI moved on (sign-out). */
@@ -269,5 +286,6 @@ class AppContainer(val api: ApiClient, val preferences: AppPreferences) {
         posts.clear()
         notifications.clear()
         community.clear()
+        level.clear()
     }
 }

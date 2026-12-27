@@ -8,25 +8,29 @@ import { TPipe, TryTPipe } from '../core/i18n/i18n';
 import { PageHeader } from '../ui/page-header';
 import { EXERCISES, amount } from './exercises';
 
-/** "Body level-up": the member's level, which grows with finished quests and exercises, and what it is made of. */
+/** "Body level-up": the level of the member's body, which grows with finished quests and exercises, and what it is made of. */
 @Component({
   selector: 'app-level',
   imports: [RouterLink, PageHeader, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Body level-up' | t" [subtitle]="'Finished quests and exercises raise your level' | t" />
+    <app-page-header
+      tone="body"
+      [title]="'Body level-up' | t"
+      [subtitle]="'Finished quests and exercises raise the level of your body' | t"
+    />
     @if (data(); as d) {
       @let p = d.path;
       @let l = d.level;
       <div class="body">
         <section class="card level-card">
           <div class="level">
-            <span class="muted">{{ 'Level' | t }}</span>
+            <span class="muted">{{ 'Body level' | t }}</span>
             <b>{{ l.level }}</b>
           </div>
           <div class="grow">
             @if (p.current; as q) {
-              <div class="muted">{{ 'Until level {n}' | t: { n: l.level + 1 } }}</div>
+              <div class="muted">{{ 'Until body level {n}' | t: { n: l.level + 1 } }}</div>
               <h3>{{ q.title }}</h3>
               <div class="progress">
                 <div
@@ -101,7 +105,7 @@ import { EXERCISES, amount } from './exercises';
             }
           </ul>
         } @else {
-          <p class="muted">{{ 'No completed quests yet. Each one raises your level.' | t }}</p>
+          <p class="muted">{{ 'No completed quests yet. Each one raises the level of your body.' | t }}</p>
         }
       </div>
     } @else if (error()) {

@@ -26,6 +26,7 @@ import { UserCell } from '../ui/user-cell';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header
+      tone="profile"
       [back]="true"
       [title]="profile() ? name(profile()!) : '@' + username()"
       [subtitle]="'@' + username()"
