@@ -16,7 +16,7 @@ import com.erkek.app.ui.training.Vec
 import com.erkek.app.ui.training.View
 import com.erkek.app.ui.training.corners
 import com.erkek.app.ui.training.momentAt
-import com.erkek.app.ui.training.repsDone
+import com.erkek.app.ui.training.typedReps
 import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -143,8 +143,9 @@ class ExercisesTest {
     }
 
     @Test
-    fun aRepetitionCountsWhenHeIsAtTheTopAgain() {
-        assertEquals(listOf(0, 0, 1, 1, 2), listOf(0f, 3.2f, 3.4f, 7.1f, 7.3f).map(::repsDone))
+    fun onlyANumberThatASetMayHaveCanBeTyped() {
+        val typed = listOf("", "abc", "0", "12", "1 2", "-7", "5000", "99999999999999")
+        assertEquals(listOf(0, 0, 0, 12, 12, 7, 1000, 1000), typed.map { typedReps(it, max = 1000) })
     }
 
     @Test

@@ -411,7 +411,6 @@
     <string name="pushup_discard">Не сохранять</string>
     <string name="pushup_saved">Подход сохранён</string>
     <string name="pushup_new_level">Новый уровень: %1$d!</string>
-    <string name="pushup_pace">Начните подход и отжимайтесь в его темпе: повторения посчитаются сами.</string>
     <string name="pushup_close">Закрыть</string>
     <string name="level_squats">Приседаний</string>
     <string name="squat_title">Приседание</string>
@@ -423,7 +422,6 @@
     <string name="squat_step_hips">Отведите таз назад и сгибайте колени в сторону носков. Спину держите прямой.</string>
     <string name="squat_step_down">Опускайтесь, пока бёдра не станут параллельны полу. Пятки не отрывайте.</string>
     <string name="squat_step_up">Оттолкнитесь всей стопой и полностью выпрямитесь.</string>
-    <string name="squat_pace">Начните подход и приседайте в его темпе: повторения посчитаются сами.</string>
     <string name="plank_title">Планка</string>
     <string name="cd_plank">Анимация: как держать планку</string>
     <string name="plank_per_level">Каждые %1$d минут планки повышают уровень</string>
@@ -479,7 +477,7 @@
     <string name="neck_extension_step_stand">Встаньте на четвереньки: ладони под плечами, колени под тазом, спина прямая.</string>
     <string name="neck_extension_step_down">Медленно опустите голову и подведите подбородок к груди.</string>
     <string name="neck_extension_step_up">Поднимите голову вровень со спиной или чуть выше. Не запрокидывайте её.</string>
-    <string name="training_pace">Начните подход и держите его темп: повторения посчитаются сами.</string>
+    <string name="training_pace">Начните подход и держите его темп. Когда закончите, впишите, сколько повторений сделали.</string>
 
     <!-- community -->
     <string name="community_title">Сообщество</string>

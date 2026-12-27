@@ -45,11 +45,6 @@ export const EXERCISE_MESSAGES = {
     '{n}. seviyeye kalan şınav: {left}',
     '{n}-деңгээлге чейин калган жерден түртүнүү: {left}',
   ],
-  'Start a set and keep his pace: the push-ups count themselves.': [
-    'Начните подход и отжимайтесь в его темпе: повторения посчитаются сами.',
-    'Sete başla ve onun temposuna uy: şınavlar kendiliğinden sayılır.',
-    'Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.',
-  ],
   Squat: ['Приседание', 'Squat', 'Отуруп-туруу'],
   Squats: ['Приседаний', 'Squat', 'Отуруп-туруу'],
   'Every {n} squats raise your level': [
@@ -91,11 +86,6 @@ export const EXERCISE_MESSAGES = {
     'Осталось приседаний до уровня {n}: {left}',
     '{n}. seviyeye kalan squat: {left}',
     '{n}-деңгээлге чейин калган отуруп-туруу: {left}',
-  ],
-  'Start a set and keep his pace: the squats count themselves.': [
-    'Начните подход и приседайте в его темпе: повторения посчитаются сами.',
-    'Sete başla ve onun temposuna uy: squatlar kendiliğinden sayılır.',
-    'Көнүгүүнү баштап, анын ыргагында жасаңыз: эсеп өзү жүрөт.',
   ],
   Plank: ['Планка', 'Plank', 'Планка'],
   'Every {n} minutes of plank raise your level': [
@@ -185,10 +175,10 @@ export const EXERCISE_MESSAGES = {
     'Kolların düzelene kadar kendini yukarı it. Kalçan hep yukarıda kalsın.',
     'Колуңуз түзөлгөнчө өйдө түртүңүз. Жамбаш дайыма өйдө турсун.',
   ],
-  'Start a set and keep his pace: the repetitions count themselves.': [
-    'Начните подход и держите его темп: повторения посчитаются сами.',
-    'Sete başla ve onun temposuna uy: tekrarlar kendiliğinden sayılır.',
-    'Көнүгүүнү баштап, анын ыргагын кармаңыз: кайталоолор өзү эсептелет.',
+  'Start a set and keep his pace. When you finish, enter how many you did.': [
+    'Начните подход и держите его темп. Когда закончите, впишите, сколько повторений сделали.',
+    'Sete başla ve onun temposuna uy. Bitirince kaç tekrar yaptığını yaz.',
+    'Көнүгүүнү баштап, анын ыргагын кармаңыз. Бүткөндө канча жолу жасаганыңызды жазыңыз.',
   ],
   'Side plank raise': ['Подъём в боковой планке', 'Yan plank kaldırışı', 'Каптал планкада көтөрүлүү'],
   'Side plank raises': ['Подъёмов в боковой планке', 'Yan plank kaldırışı', 'Каптал планкада көтөрүлүү'],

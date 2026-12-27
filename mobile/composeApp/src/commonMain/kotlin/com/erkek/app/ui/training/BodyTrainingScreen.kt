@@ -21,17 +21,21 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +53,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -66,6 +72,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
@@ -126,13 +134,20 @@ import kotlin.uuid.Uuid
 
 private val Work = Color(0xFFF4212E)
 
-/** Doing a set at the pace of the animation, which counts its repetitions or seconds; then the number is corrected if needed and saved. */
+/** The repetitions in what was typed: its digits, up to [max]; 0 without any. */
+fun typedReps(text: String, max: Int): Int =
+    text.filter { it in '0'..'9' }.ifEmpty { "0" }.let { it.toIntOrNull() ?: max }.coerceAtMost(max)
+
+/**
+ * Doing a set at the pace of the animation; then the user enters how many repetitions he did and saves them. Only the
+ * seconds of a position to hold are counted for him, and he corrects them if needed.
+ */
 class BodyTrainingViewModel(private val container: AppContainer, val training: Training) : ViewModel() {
     enum class Step { Idle, Set, Review }
 
     var step by mutableStateOf(Step.Idle)
         private set
-    /** Repetitions or seconds; negative while he gets into position. */
+    /** Repetitions he entered, or seconds; negative while he gets into position. */
     var reps by mutableIntStateOf(0)
         private set
     /** Time of the animation. */
@@ -155,7 +170,7 @@ class BodyTrainingViewModel(private val container: AppContainer, val training: T
     /** Moves the animation on. In the background there are no frames: the exercise waits. */
     fun tick(elapsed: Float) {
         seconds += min(0.5f, elapsed)
-        if (step == Step.Set) reps = min(training.max, if (hold) floor(seconds).toInt() else repsDone(seconds))
+        if (step == Step.Set && hold) reps = min(training.max, floor(seconds).toInt())
     }
 
     @OptIn(ExperimentalUuidApi::class)
@@ -179,6 +194,10 @@ class BodyTrainingViewModel(private val container: AppContainer, val training: T
         reps = (reps + direction * if (hold) 5 else 1).coerceIn(0, training.max)
     }
 
+    fun type(text: String) {
+        reps = typedReps(text, training.max)
+    }
+
     /** [onSaved] gets the new level when the set raised it. */
     fun save(onSaved: (newLevel: Int?) -> Unit, onError: (UiError) -> Unit) {
         if (saving) return
@@ -197,7 +216,7 @@ class BodyTrainingViewModel(private val container: AppContainer, val training: T
     }
 }
 
-/** "Body training", opened from the level page: an exercise on the whole screen, with the counter over it. */
+/** "Body training", opened from the level page: an exercise on the whole screen, with the controls over it. */
 @Composable
 fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
     LaunchedEffect(vm) {
@@ -224,7 +243,8 @@ fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
             vm, beside,
             left = left, top = top + HEADER,
             right = right + if (beside) PANEL_WIDTH else 0.dp,
-            bottom = bottom + if (beside) 8.dp else PANEL_HEIGHT,
+            // Next to the controls the scene stays where it is, under the keyboard: there is no room above it.
+            bottom = if (beside) WindowInsets.systemBars.asPaddingValues().calculateBottomPadding() + 8.dp else bottom + PANEL_HEIGHT,
         )
         Row(
             Modifier.fillMaxWidth().padding(start = left + 4.dp, top = top, end = right + 8.dp).height(HEADER),
@@ -286,7 +306,7 @@ private fun ColumnScope.Controls(vm: BodyTrainingViewModel) {
             } else {
                 Prompt(vm)
                 // A clock read aloud every second would only be in the way.
-                Reps(vm.training.amount(vm.reps), aloud = !hold)
+                if (hold) Reps(vm.training.amount(vm.reps), aloud = false)
             }
             Button(onClick = vm::finish, modifier = main) { Text(stringResource(Res.string.pushup_finish), fontWeight = FontWeight.Bold) }
         }
@@ -294,7 +314,7 @@ private fun ColumnScope.Controls(vm: BodyTrainingViewModel) {
             Text(stringResource(if (hold) Res.string.plank_how_long else Res.string.pushup_how_many), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Correct("−", stringResource(if (hold) Res.string.plank_less else Res.string.pushup_less), enabled = vm.reps > 0 && !vm.saving) { vm.correct(-1) }
-                Reps(vm.training.amount(vm.reps))
+                if (hold) Reps(vm.training.amount(vm.reps)) else RepsField(vm, Modifier.weight(1f, fill = false))
                 Correct("+", stringResource(if (hold) Res.string.plank_more else Res.string.pushup_more), enabled = vm.reps < vm.training.max && !vm.saving) { vm.correct(1) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -342,6 +362,25 @@ private fun Reps(count: String, aloud: Boolean = true) = Text(
     fontSize = 60.sp, lineHeight = 60.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
     modifier = Modifier.widthIn(min = 110.dp).semantics { if (aloud) liveRegion = LiveRegionMode.Polite },
 )
+
+@Composable
+private fun RepsField(vm: BodyTrainingViewModel, modifier: Modifier) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(focus) { focus.requestFocus() }
+    val label = stringResource(Res.string.pushup_how_many)
+    // A long number has to fit next to the scene too.
+    val size = if (vm.reps > 999) 24.sp else if (vm.reps > 99) 32.sp else 40.sp
+    val style = LocalTextStyle.current.copy(fontSize = size, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+    OutlinedTextField(
+        if (vm.reps == 0) "" else vm.reps.toString(), vm::type,
+        placeholder = { Text("0", Modifier.fillMaxWidth(), style = style) },
+        textStyle = style,
+        readOnly = vm.saving,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+        modifier = modifier.width(170.dp).focusRequester(focus).semantics { contentDescription = label },
+    )
+}
 
 @Composable
 private fun Correct(sign: String, label: String, enabled: Boolean, onClick: () -> Unit) =

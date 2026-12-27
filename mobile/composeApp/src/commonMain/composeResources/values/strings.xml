@@ -403,7 +403,6 @@
     <string name="pushup_discard">Don’t save</string>
     <string name="pushup_saved">Set saved</string>
     <string name="pushup_new_level">You reached level %1$d!</string>
-    <string name="pushup_pace">Start a set and keep his pace: the push-ups count themselves.</string>
     <string name="pushup_close">Close</string>
     <string name="level_squats">Squats</string>
     <string name="squat_title">Squat</string>
@@ -415,7 +414,6 @@
     <string name="squat_step_hips">Push your hips back and bend your knees in the direction of your toes. Keep your back straight.</string>
     <string name="squat_step_down">Go down until your thighs are level with the floor. Your heels stay on the floor.</string>
     <string name="squat_step_up">Push through your whole foot and stand up straight.</string>
-    <string name="squat_pace">Start a set and keep his pace: the squats count themselves.</string>
     <string name="plank_title">Plank</string>
     <string name="cd_plank">Animation: how to hold a plank</string>
     <string name="plank_per_level">Every %1$d minutes of plank raise your level</string>
@@ -471,7 +469,7 @@
     <string name="neck_extension_step_stand">Stand on all fours: your hands under your shoulders, your knees under your hips, your back straight.</string>
     <string name="neck_extension_step_down">Slowly lower your head and bring your chin to your chest.</string>
     <string name="neck_extension_step_up">Raise your head until it is in line with your back or a little higher. Do not throw it back.</string>
-    <string name="training_pace">Start a set and keep his pace: the repetitions count themselves.</string>
+    <string name="training_pace">Start a set and keep his pace. When you finish, enter how many you did.</string>
 
     <!-- community -->
     <string name="community_title">Community</string>

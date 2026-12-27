@@ -33,7 +33,7 @@ enum class Training(
         left = Res.string.pushup_left,
         muscles = Res.string.pushup_muscles,
         steps = listOf(Res.string.pushup_step_hands, Res.string.pushup_step_line, Res.string.pushup_step_down, Res.string.pushup_step_up),
-        pace = Res.string.pushup_pace,
+        pace = Res.string.training_pace,
         max = 1000, done = Level::pushUps, target = Level::pushUpsPerLevel,
     ),
     Squats(
@@ -45,7 +45,7 @@ enum class Training(
         left = Res.string.squat_left,
         muscles = Res.string.squat_muscles,
         steps = listOf(Res.string.squat_step_stand, Res.string.squat_step_hips, Res.string.squat_step_down, Res.string.squat_step_up),
-        pace = Res.string.squat_pace,
+        pace = Res.string.training_pace,
         max = 1000, done = Level::squats, target = Level::squatsPerLevel,
     ),
     Planks(
