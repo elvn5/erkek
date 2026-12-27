@@ -141,6 +141,13 @@ app-shell {
   flex-direction: column;
   min-height: 100vh;
 }
+/* A chat fills the screen and scrolls inside itself. */
+app-shell:has(app-chat) {
+  min-height: 0;
+}
+.shell:has(app-chat) + app-footer {
+  display: none;
+}
 .shell {
   flex: 1 0 auto;
   /* Sticky page headers sit under the top bar. */

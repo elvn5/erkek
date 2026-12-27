@@ -412,4 +412,42 @@
     <string name="neck_extension_step_down">Başını yavaşça indir ve çeneni göğsüne yaklaştır.</string>
     <string name="neck_extension_step_up">Başını sırtınla aynı hizaya veya biraz yukarısına kadar kaldır. Geriye atma.</string>
     <string name="training_pace">Sete başla ve onun temposuna uy: tekrarlar kendiliğinden sayılır.</string>
+
+    <!-- community -->
+    <string name="community_title">Topluluk</string>
+    <string name="community_open">Topluluğu aç</string>
+    <string name="community_opened">Topluluk açıldı: sohbet et ve arkadaş edin.</string>
+    <string name="community_locked">Topluluk şimdilik kapalı</string>
+    <string name="community_locked_text">Aynısını yapmış kişilerle sohbet edip arkadaş olmak için üç görevi tamamla.</string>
+    <string name="community_go_to_quests">Görevlere git</string>
+    <string name="community_chats">Sohbetler</string>
+    <string name="community_people">Kişiler</string>
+    <string name="community_incoming">Arkadaşlık istekleri</string>
+    <string name="community_outgoing">Gönderdiğin istekler</string>
+    <string name="community_friends">Arkadaşlar</string>
+    <string name="community_accept">Kabul et</string>
+    <string name="community_decline">Reddet</string>
+    <string name="community_take_back">Geri al</string>
+    <string name="community_add">Arkadaş ekle</string>
+    <string name="community_message">Mesaj yaz</string>
+    <string name="community_no_friends">Henüz arkadaşın yok</string>
+    <string name="community_no_friends_text">Üç görevi tamamlamış kişileri bul ve onlara arkadaşlık isteği gönder.</string>
+    <string name="community_search">İsimle ara</string>
+    <string name="community_empty_people">Burada henüz kimse yok</string>
+    <string name="community_empty_people_text">Üç görevi tamamlayanlar burada görünecek.</string>
+    <string name="community_not_found">Kimse bulunamadı</string>
+    <string name="community_say_hello">Merhaba de</string>
+    <string name="community_you">Sen: %1$s</string>
+    <string name="community_blocked">Engellenenler</string>
+    <string name="community_unblock">Engeli kaldır</string>
+    <string name="chat_block">Engelle</string>
+    <string name="chat_block_confirm">@%1$s engellensin mi? Toplulukta birbirinizi görmeyeceksiniz.</string>
+    <string name="chat_unfriend">Arkadaşlıktan çıkar</string>
+    <string name="chat_unfriend_confirm">@%1$s arkadaşlıktan çıkarılsın mı? Sohbet kapanacak.</string>
+    <string name="chat_open_profile">Profili aç</string>
+    <string name="chat_placeholder">Bir mesaj yaz</string>
+    <string name="chat_send">Gönder</string>
+    <string name="chat_empty">Henüz mesaj yok</string>
+    <string name="chat_read">Okundu</string>
+    <string name="chat_closed">Yalnızca arkadaşlarına yazabilirsin</string>
 </resources>

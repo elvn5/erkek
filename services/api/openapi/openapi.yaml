@@ -22,6 +22,7 @@ tags:
   - name: notifications
   - name: history
   - name: quests
+  - name: community
   - name: admin
   - name: internal
     description: Bot → API. Not exposed by Caddy. Requires `X-Service-Token`.
@@ -344,6 +345,18 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/QuestPath" }
         "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/me/community:
+    get:
+      tags: [community]
+      operationId: getCommunity
+      summary: Whether the community is open to the user (three finished quests open it) and what waits there
+      responses:
+        "200":
+          description: The state of the community
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Community" }
         "401": { $ref: "#/components/responses/Error" }
   /api/v1/me/measurements:
     get:
@@ -962,7 +975,7 @@ paths:
           description: People
           content:
             application/json:
-              schema: 
+              schema:
                 type: array
                 items: { $ref: "#/components/schemas/UserSummary" }
         "400": { $ref: "#/components/responses/Error" }
@@ -977,7 +990,7 @@ paths:
           description: Trends
           content:
             application/json:
-              schema: 
+              schema:
                 type: array
                 items: { $ref: "#/components/schemas/Trend" }
         "401": { $ref: "#/components/responses/Error" }
@@ -991,7 +1004,7 @@ paths:
           description: People
           content:
             application/json:
-              schema: 
+              schema:
                 type: array
                 items: { $ref: "#/components/schemas/UserSummary" }
         "401": { $ref: "#/components/responses/Error" }
@@ -1025,7 +1038,7 @@ paths:
           description: Count
           content:
             application/json:
-              schema: 
+              schema:
                 type: object
                 required: [count]
                 properties:
@@ -1102,6 +1115,162 @@ paths:
       responses:
         "204": { description: Deleted }
         "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  # ---------------- community: 403 until three quests are finished ----------------
+  /api/v1/community/people:
+    get:
+      tags: [community]
+      operationId: listPeople
+      summary: Members of the community; blocked people are left out both ways
+      parameters:
+        - name: q
+          in: query
+          description: Part of a username or a name
+          schema: { type: string, maxLength: 100 }
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of people
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PersonPage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/community/friends:
+    get:
+      tags: [community]
+      operationId: listFriends
+      summary: Friends by the latest message, and friend requests both ways
+      responses:
+        "200":
+          description: Friends and requests
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Friends" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/community/friends/{username}:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    put:
+      tags: [community]
+      operationId: befriend
+      summary: Ask to be friends, or accept if they have asked
+      responses:
+        "200":
+          description: The person after it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Person" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [community]
+      operationId: unfriend
+      summary: End a friendship, decline a request or take one back
+      responses:
+        "204": { description: No longer connected }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/community/blocks:
+    get:
+      tags: [community]
+      operationId: listBlocked
+      summary: Whom the user has blocked
+      responses:
+        "200":
+          description: Blocked people
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/UserRef" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/community/blocks/{username}:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    put:
+      tags: [community]
+      operationId: block
+      summary: Hide two people from each other in the community and end their friendship
+      responses:
+        "204": { description: Blocked }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [community]
+      operationId: unblock
+      summary: Unblock
+      responses:
+        "204": { description: Unblocked }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/community/chats/{username}/messages:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    get:
+      tags: [community]
+      operationId: listMessages
+      summary: The chat with a friend, newest first; 403 with anyone else
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of messages
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MessagePage" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/community/chats/{username}/messages/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+      - $ref: "#/components/parameters/MessageId"
+    put:
+      tags: [community]
+      operationId: sendMessage
+      summary: Write to a friend; the same id is never stored twice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MessageRequest" }
+      responses:
+        "200":
+          description: The message as stored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/community/chats/{username}/read:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    post:
+      tags: [community]
+      operationId: readMessages
+      summary: Mark everything the friend has written as read
+      responses:
+        "204": { description: Read }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
 
   # ---------------- admin ----------------
@@ -1573,6 +1742,12 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    MessageId:
+      name: id
+      in: path
+      required: true
+      description: A new UUID chosen by the client
+      schema: { type: string, format: uuid }
     Username:
       name: username
       in: path
@@ -1663,6 +1838,83 @@ components:
         title: { type: string }
         target: { type: integer }
         completedAt: { type: string, format: date-time }
+    Community:
+      type: object
+      required: [questsCompleted, questsRequired, unlocked, requests, unread]
+      properties:
+        questsCompleted: { type: integer }
+        questsRequired: { type: integer, description: Finished quests that open the community }
+        unlocked: { type: boolean }
+        requests: { type: integer, description: Friend requests to answer }
+        unread: { type: integer, description: Unread messages from friends }
+    Person:
+      type: object
+      required: [id, username, name, bio, friendship]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        name: { type: string }
+        bio: { type: string }
+        friendship:
+          type: string
+          enum: [none, outgoing, incoming, friends]
+          description: "outgoing: you asked; incoming: they asked"
+    PersonPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Person" }
+        nextCursor: { type: [string, "null"] }
+    Friend:
+      type: object
+      required: [id, username, name, lastMessage, unread]
+      properties:
+        id: { type: string, format: uuid }
+        username: { type: string }
+        name: { type: string }
+        lastMessage:
+          description: Null while nobody has written
+          oneOf:
+            - $ref: "#/components/schemas/Message"
+            - type: "null"
+        unread: { type: integer }
+    Friends:
+      type: object
+      required: [friends, incoming, outgoing]
+      properties:
+        friends:
+          type: array
+          items: { $ref: "#/components/schemas/Friend" }
+        incoming:
+          type: array
+          items: { $ref: "#/components/schemas/UserRef" }
+        outgoing:
+          type: array
+          items: { $ref: "#/components/schemas/UserRef" }
+    Message:
+      type: object
+      required: [id, body, mine, read, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        body: { type: string }
+        mine: { type: boolean }
+        read: { type: boolean, description: The recipient has read it }
+        createdAt: { type: string, format: date-time }
+    MessagePage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Message" }
+        nextCursor: { type: [string, "null"] }
+    MessageRequest:
+      type: object
+      required: [body]
+      properties:
+        body: { type: string, minLength: 1, maxLength: 2000 }
     Measurement:
       type: object
       required: [bmi, weight]

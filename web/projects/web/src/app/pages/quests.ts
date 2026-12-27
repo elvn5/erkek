@@ -6,6 +6,9 @@ import { TPipe, TryTPipe, t, tryT } from '../core/i18n/i18n';
 import { BmiCard } from '../ui/bmi-card';
 import { QuestMap } from '../ui/quest-map';
 
+/** Finished quests that open the community; the API decides, this only tells when to say so. */
+const COMMUNITY_QUESTS = 3;
+
 /** The quest path on its own full screen: the road climbs from the bottom, one quest at a time. */
 @Component({
   selector: 'app-quests',
@@ -64,6 +67,11 @@ import { QuestMap } from '../ui/quest-map';
           } @else {
             <h2 class="quest-title">{{ 'All quests done for now' | t }}</h2>
             <p class="quest-text">{{ 'You’ve walked the whole road that’s open. New quests will appear here.' | t }}</p>
+          }
+          @if (p.completed.length >= COMMUNITY_QUESTS) {
+            <a class="quest-section" routerLink="/community">
+              {{ 'Open the community' | t }} <i class="pi pi-chevron-right" aria-hidden="true"></i>
+            </a>
           }
         </section>
       </app-quest-map>
@@ -180,6 +188,7 @@ export class QuestsPage {
   private readonly api = inject(SocialApi);
   private readonly toast = inject(MessageService);
 
+  protected readonly COMMUNITY_QUESTS = COMMUNITY_QUESTS;
   protected readonly path = signal<QuestPath | null>(null);
   protected readonly error = signal('');
   protected readonly busy = signal(false);
@@ -202,7 +211,12 @@ export class QuestsPage {
           this.toast.add({
             severity: 'success',
             summary: t('Quest complete!'),
-            detail: p.current ? t('A new quest is open.') : undefined,
+            detail:
+              p.completed.length === COMMUNITY_QUESTS
+                ? t('The community is open: chat and make friends.')
+                : p.current
+                  ? t('A new quest is open.')
+                  : undefined,
             life: 4000,
           });
         }
