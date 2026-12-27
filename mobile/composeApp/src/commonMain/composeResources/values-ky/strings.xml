@@ -382,6 +382,8 @@
     <string name="pushup_down">Ылдый — дем алыңыз</string>
     <string name="pushup_up">Өйдө — дем чыгарыңыз</string>
     <string name="cd_pushup">Анимация: жерден кантип түртүнүү керек</string>
+    <string name="training_why">Бул көнүгүү эмне үчүн керек</string>
+    <string name="pushup_why">Көкүрөктү кеңейтип, колду күчөтөт жана ичти денени түз кармоого үйрөтөт.</string>
     <string name="pushup_muscles">Иштеген булчуңдар: көкүрөк, трицепс, ийин жана ич</string>
     <string name="pushup_how">Кантип аткаруу керек</string>
     <string name="pushup_step_hands">Алаканыңызды ийинден бир аз кененирээк коюңуз.</string>
@@ -409,6 +411,7 @@
     <string name="cd_squat">Анимация: кантип отуруп-туруу керек</string>
     <string name="squat_per_level">Ар бир %1$d жолу отуруп-туруу денеңиздин деңгээлин көтөрөт</string>
     <string name="squat_left">Дененин %1$d-деңгээлине чейин калган отуруп-туруу: %2$s</string>
+    <string name="squat_why">Бутту күчтүү, жамбашты чыйрак кылат. Тепкичке чыгуу, чуркоо жана оор көтөрүү жеңилдейт.</string>
     <string name="squat_muscles">Иштеген булчуңдар: сан жана жамбаш</string>
     <string name="squat_step_stand">Бутуңузду ийин кеңдигинде коюп, таман учун бир аз сыртка буруңуз.</string>
     <string name="squat_step_hips">Жамбашыңызды артка алып, тизеңизди таман учтары караган тарапка бүгүңүз. Белиңизди түз кармаңыз.</string>
@@ -418,6 +421,7 @@
     <string name="cd_plank">Анимация: планканы кантип кармоо керек</string>
     <string name="plank_per_level">Планканын ар бир %1$d мүнөтү денеңиздин деңгээлин көтөрөт</string>
     <string name="plank_left">Дененин %1$d-деңгээлине чейин калган планка: %2$s</string>
+    <string name="plank_why">Белди кармаган булчуңдарды чыңдап, келбетти түз кармоого жардам берет.</string>
     <string name="plank_muscles">Иштеген булчуңдар: ич, ийин жана жамбаш</string>
     <string name="plank_step_arms">Билегиңизди жерге коюңуз, чыканактар ийиндин так астында болсун.</string>
     <string name="plank_step_line">Буттун учуна туруп, денеңизди баштан согончокко чейин түз кармаңыз.</string>
@@ -435,6 +439,7 @@
     <string name="cd_pike">Анимация: бурч түрүндө кантип түртүнүү керек</string>
     <string name="pike_per_level">Бурч түрүндөгү ар бир %1$d түртүнүү денеңиздин деңгээлин көтөрөт</string>
     <string name="pike_left">Дененин %1$d-деңгээлине чейин калган бурч түрүндөгү түртүнүү: %2$s</string>
+    <string name="pike_why">Ийинди гантелсиз кеңейтип күчөтөт жана колго туруп түртүнүүгө даярдайт.</string>
     <string name="pike_muscles">Иштеген булчуңдар: ийиндин алдыңкы бөлүгү, трицепс жана көкүрөктүн үстү</string>
     <string name="pike_step_corner">Колуңузга жана буттун учуна туруп, жамбашыңызды өйдө көтөрүңүз: денеңиз бурч түзсүн. Бутуңуз түз болсун.</string>
     <string name="pike_step_hands">Алаканыңызды ийинден бир аз кенен коюңуз, манжалар алдыга карасын.</string>
@@ -445,6 +450,7 @@
     <string name="cd_side_plank">Анимация: каптал планкада жамбашты кантип көтөрүү керек</string>
     <string name="side_plank_per_level">Каптал планкадагы ар бир %1$d көтөрүлүү денеңиздин деңгээлин көтөрөт</string>
     <string name="side_plank_left">Дененин %1$d-деңгээлине чейин калган каптал планкадагы көтөрүлүү: %2$s</string>
+    <string name="side_plank_why">Капталды жана ийинди чыңдайт: бурулганда жана жүк көтөргөндө дене бекем турат.</string>
     <string name="side_plank_muscles">Иштеген булчуңдар: таянган колдун ийнинин ортоңку бөлүгү жана ичтин капталы</string>
     <string name="side_plank_step_lie">Капталыңызга жатып, билегиңизге таяныңыз: чыканак ийиндин так астында, бут буттун үстүндө болсун.</string>
     <string name="side_plank_step_up">Денеңиз түз сызык болгонго чейин жамбашыңызды көтөрүңүз.</string>
@@ -455,6 +461,7 @@
     <string name="cd_neck_curl">Анимация: жатып башты кантип көтөрүү керек</string>
     <string name="neck_curl_per_level">Башты ар бир %1$d көтөрүү денеңиздин деңгээлин көтөрөт</string>
     <string name="neck_curl_left">Дененин %1$d-деңгээлине чейин калган баш көтөрүү: %2$s</string>
+    <string name="neck_curl_why">Моюнду алдынан жоонойтуп күчөтөт жана башты түз кармоого жардам берет.</string>
     <string name="neck_curl_muscles">Иштеген булчуңдар: моюндун алды жана капталдары</string>
     <string name="neck_curl_step_lie">Чалкаңыздан жатып, тизеңизди бүгүп, колуңузду денеңизди бойлото коюңуз.</string>
     <string name="neck_curl_step_up">Башыңызды жай көтөрүп, ээгиңизди көкүрөгүңүзгө жакындатыңыз. Ийниңиз жерде калсын.</string>
@@ -465,6 +472,7 @@
     <string name="cd_neck_extension">Анимация: төрт аяктап туруп моюнду кантип түздөө керек</string>
     <string name="neck_extension_per_level">Моюнду ар бир %1$d түздөө денеңиздин деңгээлин көтөрөт</string>
     <string name="neck_extension_left">Дененин %1$d-деңгээлине чейин калган моюн түздөө: %2$s</string>
+    <string name="neck_extension_why">Экран алдында көп отурганда башты кармап турган моюндун артын чыңдайт.</string>
     <string name="neck_extension_muscles">Иштеген булчуңдар: моюндун арты жана трапециянын үстү</string>
     <string name="neck_extension_step_stand">Төрт аяктап туруңуз: алаканыңыз ийиндин, тизеңиз жамбаштын астында, белиңиз түз болсун.</string>
     <string name="neck_extension_step_down">Башыңызды жай түшүрүп, ээгиңизди көкүрөгүңүзгө жакындатыңыз.</string>

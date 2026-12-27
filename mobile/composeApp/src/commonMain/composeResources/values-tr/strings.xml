@@ -382,6 +382,8 @@
     <string name="pushup_down">Aşağı: nefes al</string>
     <string name="pushup_up">Yukarı: nefes ver</string>
     <string name="cd_pushup">Animasyon: şınav nasıl çekilir</string>
+    <string name="training_why">Bu egzersiz neden gerekli</string>
+    <string name="pushup_why">Göğsü genişletir, kolları güçlendirir ve karna gövdeyi düz tutmayı öğretir.</string>
     <string name="pushup_muscles">Çalışan kaslar: göğüs, arka kol, omuz ve karın</string>
     <string name="pushup_how">Nasıl yapılır</string>
     <string name="pushup_step_hands">Ellerini omuzlarından biraz daha geniş yerleştir.</string>
@@ -409,6 +411,7 @@
     <string name="cd_squat">Animasyon: squat nasıl yapılır</string>
     <string name="squat_per_level">Her %1$d squat vücut seviyeni yükseltir</string>
     <string name="squat_left">%1$d. vücut seviyesine kalan squat: %2$s</string>
+    <string name="squat_why">Bacakları güçlendirir, kalçayı sıkılaştırır. Merdiven çıkmak, koşmak ve yük kaldırmak kolaylaşır.</string>
     <string name="squat_muscles">Çalışan kaslar: uyluk ve kalça</string>
     <string name="squat_step_stand">Ayaklarını omuz genişliğinde aç, parmak uçlarını hafifçe dışa çevir.</string>
     <string name="squat_step_hips">Kalçanı geriye it ve dizlerini ayak uçlarının yönünde bük. Sırtını düz tut.</string>
@@ -418,6 +421,7 @@
     <string name="cd_plank">Animasyon: plank nasıl yapılır</string>
     <string name="plank_per_level">Her %1$d dakika plank vücut seviyeni yükseltir</string>
     <string name="plank_left">%1$d. vücut seviyesine kalan plank: %2$s</string>
+    <string name="plank_why">Beli destekleyen gövde kaslarını güçlendirir ve dik durmana yardım eder.</string>
     <string name="plank_muscles">Çalışan kaslar: karın, omuz ve kalça</string>
     <string name="plank_step_arms">Ön kollarını yere koy, dirseklerin tam omuzlarının altında olsun.</string>
     <string name="plank_step_line">Ayak parmaklarının üzerinde dur ve vücudunu baştan topuğa düz bir çizgide tut.</string>
@@ -435,6 +439,7 @@
     <string name="cd_pike">Animasyon: pike şınav nasıl yapılır</string>
     <string name="pike_per_level">Her %1$d pike şınav vücut seviyeni yükseltir</string>
     <string name="pike_left">%1$d. vücut seviyesine kalan pike şınav: %2$s</string>
+    <string name="pike_why">Omuzları ağırlıksız genişletip güçlendirir ve amuda kalkarak şınava hazırlar.</string>
     <string name="pike_muscles">Çalışan kaslar: ön omuz, arka kol ve üst göğüs</string>
     <string name="pike_step_corner">Ellerinin ve ayak parmaklarının üzerinde dur, kalçanı yukarı kaldır: vücudun bir köşe oluştursun. Bacakların düz olsun.</string>
     <string name="pike_step_hands">Ellerini omuzlarından biraz daha geniş koy, parmakların öne baksın.</string>
@@ -445,6 +450,7 @@
     <string name="cd_side_plank">Animasyon: yan plankta kalça nasıl kaldırılır</string>
     <string name="side_plank_per_level">Her %1$d yan plank kaldırışı vücut seviyeni yükseltir</string>
     <string name="side_plank_left">%1$d. vücut seviyesine kalan yan plank kaldırışı: %2$s</string>
+    <string name="side_plank_why">Belin yanlarını ve omzu güçlendirir; dönerken ve yük taşırken gövde sağlam durur.</string>
     <string name="side_plank_muscles">Çalışan kaslar: destek kolunun orta omzu ve yan karın</string>
     <string name="side_plank_step_lie">Yan yat ve ön koluna dayan: dirseğin tam omzunun altında, ayakların üst üste olsun.</string>
     <string name="side_plank_step_up">Vücudun düz bir çizgi olana kadar kalçanı kaldır.</string>
@@ -455,6 +461,7 @@
     <string name="cd_neck_curl">Animasyon: boyun bükme nasıl yapılır</string>
     <string name="neck_curl_per_level">Her %1$d boyun bükme vücut seviyeni yükseltir</string>
     <string name="neck_curl_left">%1$d. vücut seviyesine kalan boyun bükme: %2$s</string>
+    <string name="neck_curl_why">Boynu önden kalınlaştırıp güçlendirir ve başı dik tutmaya yardım eder.</string>
     <string name="neck_curl_muscles">Çalışan kaslar: boynun önü ve yanları</string>
     <string name="neck_curl_step_lie">Sırtüstü yat, dizlerini bük, kollarını vücudunun yanına koy.</string>
     <string name="neck_curl_step_up">Başını yavaşça kaldır ve çeneni göğsüne yaklaştır. Omuzların yerde kalsın.</string>
@@ -465,6 +472,7 @@
     <string name="cd_neck_extension">Animasyon: dört ayak üzerinde boyun kaldırma nasıl yapılır</string>
     <string name="neck_extension_per_level">Her %1$d boyun kaldırma vücut seviyeni yükseltir</string>
     <string name="neck_extension_left">%1$d. vücut seviyesine kalan boyun kaldırma: %2$s</string>
+    <string name="neck_extension_why">Uzun süre ekran başında otururken başı taşıyan enseyi güçlendirir.</string>
     <string name="neck_extension_muscles">Çalışan kaslar: ense ve üst trapez</string>
     <string name="neck_extension_step_stand">Dört ayak üzerinde dur: ellerin omuzlarının, dizlerin kalçanın altında, sırtın düz olsun.</string>
     <string name="neck_extension_step_down">Başını yavaşça indir ve çeneni göğsüne yaklaştır.</string>

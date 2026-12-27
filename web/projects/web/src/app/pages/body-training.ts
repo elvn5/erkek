@@ -45,6 +45,12 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
       <button type="button" class="pill-btn pill-outline" (click)="how.showModal()">{{ 'How to do it' | t }}</button>
     </header>
 
+    <aside class="why" [class.resting]="step() === 'idle'">
+      <h2>{{ 'Why do this exercise' | t }}</h2>
+      <p>{{ info().why | t }}</p>
+      <p class="muscles">{{ info().muscles | t }}</p>
+    </aside>
+
     <section class="panel">
       @switch (step()) {
         @case ('idle') {
@@ -157,7 +163,40 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
     app-exercise-canvas {
       height: 100%;
       --stage-top: 76px;
+      --stage-right: 344px;
       --stage-bottom: 196px;
+    }
+    /* Blue whatever the accent colour is. */
+    .why {
+      position: absolute;
+      top: 88px;
+      right: 24px;
+      display: grid;
+      gap: 10px;
+      width: 304px;
+      max-height: calc(100% - 112px);
+      padding: 18px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      border-radius: var(--x-radius-card);
+      background: #1d5fd1;
+      color: #fff;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .why h2 {
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .why p {
+      margin: 0;
+    }
+    .why .muscles {
+      color: inherit;
+      font-weight: 700;
+    }
+    .why .muscles::before {
+      border: 2px solid #fff;
     }
     header {
       position: absolute;
@@ -180,13 +219,12 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
     }
     .panel {
       position: absolute;
-      inset: auto 0 0;
+      inset: auto 344px 0 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
       gap: 12px;
-      width: 100%;
       max-width: 420px;
       height: 196px;
       margin: 0 auto;
@@ -304,14 +342,51 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
     li {
       padding: 4px 0;
     }
+    /* No room beside the scene: the card stands above it, and leaves during a set. */
+    @media (max-width: 899px) {
+      app-exercise-canvas {
+        --stage-right: 0px;
+      }
+      .why {
+        display: none;
+        top: 84px;
+        right: 16px;
+        left: 16px;
+        gap: 4px;
+        width: auto;
+        max-width: 588px;
+        max-height: 148px;
+        margin: 0 auto;
+        padding: 12px 14px;
+        font-size: 13px;
+      }
+      .why h2 {
+        font-size: 15px;
+      }
+      .why.resting {
+        display: grid;
+      }
+      app-exercise-canvas:has(~ .why.resting) {
+        --stage-top: 240px;
+      }
+      .panel {
+        right: 0;
+      }
+    }
     @media (max-width: 480px) {
+      header {
+        gap: 8px;
+        padding: 10px 16px;
+      }
+      /* Two lines of a long name end above the card. */
       h1 {
-        font-size: 22px;
+        font-size: 18px;
       }
     }
     /* A phone on its side: the controls stand next to the scene. */
     @media (max-height: 520px) and (orientation: landscape) {
-      app-exercise-canvas {
+      app-exercise-canvas,
+      app-exercise-canvas:has(~ .why.resting) {
         --stage-top: 64px;
         --stage-right: 250px;
         --stage-bottom: 8px;
@@ -320,6 +395,21 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
         inset: auto 0 0 auto;
         width: 250px;
         margin: 0;
+      }
+      .why {
+        display: none;
+        inset: 64px 16px auto auto;
+        width: 218px;
+        max-height: calc(100% - 64px - 196px);
+        margin: 0;
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+      .why h2 {
+        display: none;
+      }
+      .why.resting {
+        display: grid;
       }
       .correct {
         gap: 8px;

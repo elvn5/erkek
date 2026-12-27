@@ -390,6 +390,8 @@
     <string name="pushup_down">Вниз — вдох</string>
     <string name="pushup_up">Вверх — выдох</string>
     <string name="cd_pushup">Анимация: как делать отжимание</string>
+    <string name="training_why">Зачем это упражнение</string>
+    <string name="pushup_why">Делает грудь шире, а руки сильнее, и учит пресс держать корпус ровно.</string>
     <string name="pushup_muscles">Работают грудь, трицепс, плечи и пресс</string>
     <string name="pushup_how">Как выполнять</string>
     <string name="pushup_step_hands">Поставьте ладони чуть шире плеч.</string>
@@ -417,6 +419,7 @@
     <string name="cd_squat">Анимация: как делать приседание</string>
     <string name="squat_per_level">Каждые %1$d приседаний повышают уровень тела</string>
     <string name="squat_left">Осталось приседаний до уровня тела %1$d: %2$s</string>
+    <string name="squat_why">Делает ноги сильными, а ягодицы упругими. Легче подниматься по лестнице, бегать и поднимать тяжести.</string>
     <string name="squat_muscles">Работают бёдра и ягодицы</string>
     <string name="squat_step_stand">Поставьте ноги на ширину плеч, носки чуть разверните наружу.</string>
     <string name="squat_step_hips">Отведите таз назад и сгибайте колени в сторону носков. Спину держите прямой.</string>
@@ -426,6 +429,7 @@
     <string name="cd_plank">Анимация: как держать планку</string>
     <string name="plank_per_level">Каждые %1$d минут планки повышают уровень тела</string>
     <string name="plank_left">Осталось планки до уровня тела %1$d: %2$s</string>
+    <string name="plank_why">Укрепляет мышцы кора, которые поддерживают поясницу, и помогает держать осанку.</string>
     <string name="plank_muscles">Работают пресс, плечи и ягодицы</string>
     <string name="plank_step_arms">Поставьте предплечья на пол, локти — точно под плечами.</string>
     <string name="plank_step_line">Встаньте на носки и держите тело прямой линией от головы до пяток.</string>
@@ -443,6 +447,7 @@
     <string name="cd_pike">Анимация: как отжиматься уголком</string>
     <string name="pike_per_level">Каждые %1$d отжиманий уголком повышают уровень тела</string>
     <string name="pike_left">Осталось отжиманий уголком до уровня тела %1$d: %2$s</string>
+    <string name="pike_why">Делает плечи шире и сильнее без гантелей и готовит к отжиманиям в стойке на руках.</string>
     <string name="pike_muscles">Работают передние дельты, трицепсы и верх груди</string>
     <string name="pike_step_corner">Встаньте на руки и носки и поднимите таз вверх, чтобы тело стало уголком. Ноги прямые.</string>
     <string name="pike_step_hands">Поставьте ладони чуть шире плеч, пальцы вперёд.</string>
@@ -453,6 +458,7 @@
     <string name="cd_side_plank">Анимация: как поднимать таз в боковой планке</string>
     <string name="side_plank_per_level">Каждые %1$d подъёмов в боковой планке повышают уровень тела</string>
     <string name="side_plank_left">Осталось подъёмов в боковой планке до уровня тела %1$d: %2$s</string>
+    <string name="side_plank_why">Укрепляет бока и плечо, чтобы корпус был устойчивым при поворотах и переноске тяжестей.</string>
     <string name="side_plank_muscles">Работают средняя дельта опорной руки и косые мышцы живота</string>
     <string name="side_plank_step_lie">Лягте на бок и обопритесь на предплечье: локоть точно под плечом, стопа на стопе.</string>
     <string name="side_plank_step_up">Поднимите таз, чтобы тело стало прямой линией.</string>
@@ -463,6 +469,7 @@
     <string name="cd_neck_curl">Анимация: как поднимать голову лёжа</string>
     <string name="neck_curl_per_level">Каждые %1$d подъёмов головы повышают уровень тела</string>
     <string name="neck_curl_left">Осталось подъёмов головы до уровня тела %1$d: %2$s</string>
+    <string name="neck_curl_why">Делает шею толще и сильнее спереди и помогает ровно держать голову.</string>
     <string name="neck_curl_muscles">Работают мышцы передней и боковых сторон шеи</string>
     <string name="neck_curl_step_lie">Лягте на спину, согните колени, руки положите вдоль тела.</string>
     <string name="neck_curl_step_up">Медленно поднимите голову и подведите подбородок к груди. Плечи остаются на полу.</string>
@@ -473,6 +480,7 @@
     <string name="cd_neck_extension">Анимация: как разгибать шею на четвереньках</string>
     <string name="neck_extension_per_level">Каждые %1$d разгибаний шеи повышают уровень тела</string>
     <string name="neck_extension_left">Осталось разгибаний шеи до уровня тела %1$d: %2$s</string>
+    <string name="neck_extension_why">Укрепляет заднюю сторону шеи, которая держит голову, когда вы долго сидите за экраном.</string>
     <string name="neck_extension_muscles">Работают мышцы задней стороны шеи и верх трапеции</string>
     <string name="neck_extension_step_stand">Встаньте на четвереньки: ладони под плечами, колени под тазом, спина прямая.</string>
     <string name="neck_extension_step_down">Медленно опустите голову и подведите подбородок к груди.</string>
