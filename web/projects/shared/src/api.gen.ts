@@ -1604,6 +1604,8 @@ export interface components {
             /** @description All the experience so far; only finished quests give it */
             xp: number;
             xpPerLevel: number;
+            /** @description Whether the section Relationships is open: finishing the business quest opens it */
+            relationshipsUnlocked: boolean;
         };
         Level: {
             /** @description The level of the body, not the user's level in QuestPath. Starts at 1; every finished quest adds one, and so does every PerLevel of an exercise, such as every pushUpsPerLevel push-ups */

@@ -15,6 +15,13 @@ import com.erkek.app.resources.relationships_build
 import com.erkek.app.resources.relationships_build_1
 import com.erkek.app.resources.relationships_build_2
 import com.erkek.app.resources.relationships_build_3
+import androidx.compose.material3.TextButton
+import com.erkek.app.resources.action_retry
+import com.erkek.app.resources.relationships_locked
+import com.erkek.app.resources.relationships_locked_text
+import com.erkek.app.ui.CenteredMessage
+import com.erkek.app.ui.text
+import com.erkek.app.ui.social.Locked
 import com.erkek.app.ui.ScreenTitle
 import com.erkek.app.ui.Tone
 import com.erkek.app.ui.titleBarHeight
@@ -135,6 +142,18 @@ fun GuideScreen(guide: Guide, vm: GuideViewModel) {
         },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
+        // Relationships wait for the business quest, and stay closed until the API has told that it is finished.
+        if (guide == Guide.Relationships && vm.path?.relationshipsUnlocked != true) {
+            val modifier = Modifier.padding(padding).fillMaxSize()
+            when {
+                vm.path != null ->
+                    Locked(stringResource(Res.string.relationships_locked), stringResource(Res.string.relationships_locked_text), modifier)
+                else -> vm.error?.let {
+                    CenteredMessage(it.text()) { TextButton(onClick = vm::load) { Text(stringResource(Res.string.action_retry)) } }
+                }
+            }
+            return@Scaffold
+        }
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

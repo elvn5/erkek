@@ -78,8 +78,15 @@ class GuideViewModel(private val container: AppContainer, private val guide: Gui
         }
     }
 
+    /** Only for a section that must know the quests to open. */
+    var error by mutableStateOf<UiError?>(null)
+        private set
+
     fun load() {
-        viewModelScope.launch { runCatching { container.api.quests() }.onSuccess { path = it } }
+        error = null
+        viewModelScope.launch {
+            runCatching { container.api.quests() }.onSuccess { path = it }.onFailure { error = it.toUiError() }
+        }
     }
 
     /** What the fields say, or null while one of them is not filled in properly. */

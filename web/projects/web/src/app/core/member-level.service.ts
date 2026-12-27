@@ -12,8 +12,14 @@ export class MemberLevel {
   readonly state = computed(() => {
     const l = this.loaded();
     if (!l || l.userId !== this.auth.user()?.id) return null;
-    const { level, xp, xpPerLevel } = l.path;
-    return { level, xp, next: level * xpPerLevel, percent: ((xp % xpPerLevel) / xpPerLevel) * 100 };
+    const { level, xp, xpPerLevel, relationshipsUnlocked } = l.path;
+    return {
+      relationshipsUnlocked,
+      level,
+      xp,
+      next: level * xpPerLevel,
+      percent: ((xp % xpPerLevel) / xpPerLevel) * 100,
+    };
   });
 
   refresh(): void {

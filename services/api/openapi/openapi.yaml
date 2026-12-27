@@ -1882,7 +1882,7 @@ components:
   schemas:
     QuestPath:
       type: object
-      required: [completed, current, level, xp, xpPerLevel]
+      required: [completed, current, level, xp, xpPerLevel, relationshipsUnlocked]
       properties:
         completed:
           type: array
@@ -1895,6 +1895,7 @@ components:
         level: { type: integer, description: "The user's level: starts at 1 and grows by one with every xpPerLevel of experience" }
         xp: { type: integer, description: "All the experience so far; only finished quests give it" }
         xpPerLevel: { type: integer }
+        relationshipsUnlocked: { type: boolean, description: "Whether the section Relationships is open: finishing the business quest opens it" }
     Level:
       type: object
       required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel, plankSeconds, plankSecondsPerLevel, pikePushUps, pikePushUpsPerLevel, sidePlankRaises, sidePlankRaisesPerLevel, neckCurls, neckCurlsPerLevel, neckExtensions, neckExtensionsPerLevel]

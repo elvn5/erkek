@@ -9,6 +9,7 @@ import { displayName, relativeTime } from '../core/format';
 import { COMMUNITY_MESSAGES } from '../core/i18n/community-messages';
 import { TPipe, TryTPipe, addMessages, t, tryT } from '../core/i18n/i18n';
 import { Avatar } from '../ui/avatar';
+import { Locked } from '../ui/locked';
 import { PageHeader } from '../ui/page-header';
 
 addMessages(COMMUNITY_MESSAGES);
@@ -18,7 +19,7 @@ const SEARCH_DELAY_MS = 300;
 /** The community: chats with friends and the people to befriend. Closed until three quests are finished. */
 @Component({
   selector: 'app-community',
-  imports: [RouterLink, Avatar, PageHeader, ProgressSpinner, TPipe, TryTPipe],
+  imports: [RouterLink, Avatar, Locked, PageHeader, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header tone="community" [title]="'Community' | t">
@@ -36,10 +37,10 @@ const SEARCH_DELAY_MS = 300;
 
     @if (community.state(); as c) {
       @if (!c.unlocked) {
-        <section class="locked">
-          <i class="pi pi-lock" aria-hidden="true"></i>
-          <h2>{{ 'The community is closed for now' | t }}</h2>
-          <p>{{ 'Finish three quests to chat and make friends with others who have done the same.' | t }}</p>
+        <app-locked
+          [heading]="'The community is closed for now' | t"
+          [text]="'Finish three quests to chat and make friends with others who have done the same.' | t"
+        >
           <div
             class="locked-bar"
             role="progressbar"
@@ -52,7 +53,7 @@ const SEARCH_DELAY_MS = 300;
           </div>
           <div class="locked-count">{{ 'Quests finished' | t }}: {{ c.questsCompleted }} / {{ c.questsRequired }}</div>
           <a class="pill-btn pill-inverse" routerLink="/quests">{{ 'Go to the quests' | t }}</a>
-        </section>
+        </app-locked>
       } @else if (tab() === 'chats') {
         @if (friends(); as f) {
           @if (f.incoming.length) {
@@ -258,32 +259,9 @@ const SEARCH_DELAY_MS = 300;
       display: block;
       margin: 12px auto;
     }
-    .locked {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      max-width: 400px;
-      margin: 48px auto;
-      padding: 0 24px;
-      text-align: center;
-    }
-    .locked .pi-lock {
-      color: var(--x-muted);
-      font-size: 36px;
-    }
-    .locked h2 {
-      margin: 16px 0 8px;
-      font-size: 24px;
-      font-weight: 800;
-    }
-    .locked p {
-      margin: 0;
-      color: var(--x-muted);
-    }
     .locked-bar {
       width: 100%;
       height: 8px;
-      margin-top: 24px;
       border-radius: 9999px;
       background: var(--x-border-strong);
       overflow: hidden;

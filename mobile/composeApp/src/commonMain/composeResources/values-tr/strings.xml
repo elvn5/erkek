@@ -517,6 +517,8 @@
     <!-- relationships -->
     <string name="relationships_title">İlişkiler</string>
     <string name="relationships_subtitle">Nasıl tanışılır, buluşulur ve ilişki kurulur</string>
+    <string name="relationships_locked">Bu bölüm şimdilik kapalı</string>
+    <string name="relationships_locked_text">İş kurma görevini tamamla, bölüm açılsın.</string>
     <string name="relationships_meet">Sohbete nasıl başlanır</string>
     <string name="relationships_meet_1">Önden, sakince ve gülümseyerek yaklaş. Selam ver ve kendini tanıt: “Merhaba, ben …”.</string>
     <string name="relationships_meet_2">Dikkatini neyin çektiğini dürüstçe söyle: tarzı, elindeki kitap, gülüşü. İçten tek bir ayrıntı ezberlenmiş cümleden iyidir.</string>

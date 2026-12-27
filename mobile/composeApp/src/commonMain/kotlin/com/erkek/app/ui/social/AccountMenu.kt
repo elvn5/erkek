@@ -75,7 +75,7 @@ fun AccountMenu() {
             )
             DropdownMenuItem(
                 text = { Text(stringResource(Guide.Relationships.title)) },
-                leadingIcon = { Icon(Icons.Filled.Favorite, null) },
+                leadingIcon = { Icon(if (level?.relationshipsUnlocked == true) Icons.Filled.Favorite else Icons.Filled.Lock, null) },
                 onClick = { open = false; nav.guide(Guide.Relationships) },
             )
             DropdownMenuItem(

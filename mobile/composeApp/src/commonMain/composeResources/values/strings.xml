@@ -517,6 +517,8 @@
     <!-- relationships -->
     <string name="relationships_title">Relationships</string>
     <string name="relationships_subtitle">How to meet, date and build a relationship</string>
+    <string name="relationships_locked">This section is closed for now</string>
+    <string name="relationships_locked_text">Finish the business quest and it will open.</string>
     <string name="relationships_meet">How to start a conversation</string>
     <string name="relationships_meet_1">Come up from the front, calmly and with a smile. Say hello and introduce yourself: “Hi, I’m …”.</string>
     <string name="relationships_meet_2">Say honestly what caught your attention: her style, the book in her hands, her laugh. One sincere detail is better than a prepared line.</string>

@@ -108,17 +108,21 @@ func TestQuestPath(t *testing.T) {
 		t.Fatalf("after quest 2: %+v %+v", path, path.Current)
 	}
 	level("after quest 2", 2, 1500)
+	byHand(9)
+	if path.RelationshipsUnlocked {
+		t.Fatal("the relationships are open before the business is finished")
+	}
 
 	// Quest 4 belongs to the relationships.
-	byHand(10)
-	if len(path.Completed) != 3 || path.Current == nil || path.Current.Position != 4 || path.Current.XP != 2000 ||
+	byHand(1)
+	if len(path.Completed) != 3 || !path.RelationshipsUnlocked || path.Current == nil || path.Current.Position != 4 || path.Current.XP != 2000 ||
 		path.Current.Section == nil || *path.Current.Section != "relationships" {
 		t.Fatalf("after quest 3: %+v %+v", path, path.Current)
 	}
 	level("after quest 3", 4, 3000)
 
 	byHand(10)
-	if len(path.Completed) != 4 || path.Current != nil {
+	if len(path.Completed) != 4 || path.Current != nil || !path.RelationshipsUnlocked {
 		t.Fatalf("after all quests: %+v", path)
 	}
 	level("after all quests", 6, 5000)

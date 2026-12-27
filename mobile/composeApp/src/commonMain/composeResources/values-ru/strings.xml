@@ -525,6 +525,8 @@
     <!-- relationships -->
     <string name="relationships_title">Отношения</string>
     <string name="relationships_subtitle">Как познакомиться, провести свидание и построить отношения</string>
+    <string name="relationships_locked">Раздел пока закрыт</string>
+    <string name="relationships_locked_text">Пройдите квест о бизнесе, и он откроется.</string>
     <string name="relationships_meet">Как начать разговор</string>
     <string name="relationships_meet_1">Подойдите спереди, спокойно и с улыбкой. Поздоровайтесь и представьтесь: «Привет, меня зовут …».</string>
     <string name="relationships_meet_2">Честно скажите, что вас зацепило: стиль, книга в руках, смех. Одна искренняя деталь лучше заученной фразы.</string>

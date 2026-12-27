@@ -52,6 +52,8 @@ type QuestPath struct {
 	Level      int `json:"level"`
 	XP         int `json:"xp"`
 	XPPerLevel int `json:"xpPerLevel"`
+	// The section "relationships" opens once no quest of the business is left to finish.
+	RelationshipsUnlocked bool `json:"relationshipsUnlocked"`
 }
 
 // A quest without a position has left the path: it is never current, but stays among the finished ones of whoever did
@@ -89,7 +91,14 @@ func (s *Store) QuestPath(ctx context.Context, userID string) (QuestPath, error)
 	if len(cur) > 0 {
 		path.Current = &cur[0]
 	}
-	return path, nil
+
+	err = s.db.NewRaw(`
+		SELECT NOT EXISTS (
+			SELECT 1 FROM quests q
+			WHERE q.section = 'business' AND q.position IS NOT NULL AND NOT EXISTS (
+				SELECT 1 FROM quest_progress p WHERE p.quest_id = q.id AND p.user_id = ? AND p.completed_at IS NOT NULL))`,
+		userID).Scan(ctx, &path.RelationshipsUnlocked)
+	return path, mapErr(err)
 }
 
 // AdvanceQuest records one more completed action on the current quest and finishes the

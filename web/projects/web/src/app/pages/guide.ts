@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { QuestPath, SocialApi } from '@erkek/shared';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { QuestPath, SocialApi, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
-import { TPipe, t } from '../core/i18n/i18n';
+import { TPipe, TryTPipe, t } from '../core/i18n/i18n';
 import { BmiCard } from '../ui/bmi-card';
 import { BmiForm } from '../ui/bmi-form';
+import { Locked } from '../ui/locked';
 import { PageHeader } from '../ui/page-header';
 import { ProductChecklist } from '../ui/product-checklist';
 import { SectionQuest } from '../ui/section-quest';
@@ -13,35 +14,46 @@ import { GUIDES, GuideId } from './guides';
 /** A section to read, like "Nutrition", with the quest it belongs to while that is the current one. */
 @Component({
   selector: 'app-guide',
-  imports: [BmiCard, BmiForm, PageHeader, ProductChecklist, SectionQuest, TPipe],
+  imports: [BmiCard, BmiForm, Locked, PageHeader, ProductChecklist, RouterLink, SectionQuest, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header [tone]="id" [title]="guide.title | t" [subtitle]="guide.subtitle | t" />
-    <div class="body">
-      @if (quest(); as q) {
-        <app-section-quest class="card quest" [quest]="q" />
-      }
-      @if (guide.bmi) {
-        <app-bmi-card />
-      }
-      @for (part of guide.parts; track part.title) {
-        <section class="card">
-          <h3>{{ part.title | t }}</h3>
-          <ul>
-            @for (item of part.items; track item) {
-              <li>{{ item | t }}</li>
-            }
-          </ul>
-        </section>
-      }
-      @if (guide.products; as products) {
-        <app-product-checklist class="card" [title]="products.title" [products]="products.items" />
-      }
-      <p class="muted note">{{ guide.note | t }}</p>
-      @if (guide.bmi) {
-        <app-bmi-form class="card" [waited]="!!quest()?.bmiAbove" (saved)="measured($event)" />
-      }
-    </div>
+    @if (locked()) {
+      <app-locked
+        [heading]="'This section is closed for now' | t"
+        [text]="'Finish the business quest and it will open.' | t"
+      >
+        <a class="pill-btn pill-inverse" routerLink="/quests">{{ 'Go to the quest' | t }}</a>
+      </app-locked>
+    } @else if (open()) {
+      <div class="body">
+        @if (quest(); as q) {
+          <app-section-quest class="card quest" [quest]="q" />
+        }
+        @if (guide.bmi) {
+          <app-bmi-card />
+        }
+        @for (part of guide.parts; track part.title) {
+          <section class="card">
+            <h3>{{ part.title | t }}</h3>
+            <ul>
+              @for (item of part.items; track item) {
+                <li>{{ item | t }}</li>
+              }
+            </ul>
+          </section>
+        }
+        @if (guide.products; as products) {
+          <app-product-checklist class="card" [title]="products.title" [products]="products.items" />
+        }
+        <p class="muted note">{{ guide.note | t }}</p>
+        @if (guide.bmi) {
+          <app-bmi-form class="card" [waited]="!!quest()?.bmiAbove" (saved)="measured($event)" />
+        }
+      </div>
+    } @else if (error()) {
+      <p class="feed-message">{{ error() | tryT }}</p>
+    }
   `,
   styles: `
     .body {
@@ -90,11 +102,16 @@ export class GuidePage {
     return current?.section === this.id ? current : null;
   });
 
+  /** Relationships wait for the business quest; until the API has told, and unless it does, they stay closed. */
+  protected readonly open = computed(() => this.id !== 'relationships' || !!this.path()?.relationshipsUnlocked);
+  protected readonly locked = computed(() => !!this.path() && !this.open());
+  protected readonly error = signal('');
+
   constructor() {
-    // The section reads just as well without its quest.
+    // An open section reads just as well without its quest.
     inject(SocialApi)
       .quests()
-      .subscribe({ next: (p) => this.path.set(p), error: () => undefined });
+      .subscribe({ next: (p) => this.path.set(p), error: (err) => this.error.set(apiError(err)) });
   }
 
   protected measured(path: QuestPath): void {
