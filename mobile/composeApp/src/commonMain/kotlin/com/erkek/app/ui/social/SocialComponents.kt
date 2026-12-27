@@ -147,6 +147,8 @@ interface Navigator {
     fun bodyTraining(training: Training)
     fun quests()
     fun guide(guide: Guide)
+    fun community()
+    fun chat(username: String)
     fun back()
 }
 

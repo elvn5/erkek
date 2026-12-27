@@ -410,4 +410,42 @@
     <string name="neck_extension_step_down">Башыңызды жай түшүрүп, ээгиңизди көкүрөгүңүзгө жакындатыңыз.</string>
     <string name="neck_extension_step_up">Башыңызды белиңиз менен бир түз сызыкка же бир аз өйдө көтөрүңүз. Артка чалкалатпаңыз.</string>
     <string name="training_pace">Көнүгүүнү баштап, анын ыргагын кармаңыз: кайталоолор өзү эсептелет.</string>
+
+    <!-- community -->
+    <string name="community_title">Коомчулук</string>
+    <string name="community_open">Коомчулукту ачуу</string>
+    <string name="community_opened">Коомчулук ачылды: баарлашып, дос күт.</string>
+    <string name="community_locked">Коомчулук азырынча жабык</string>
+    <string name="community_locked_text">Үч квестти бүтүрсөң, аларды бүтүргөн башкалар менен баарлашып, дос боло аласың.</string>
+    <string name="community_go_to_quests">Квесттерге өтүү</string>
+    <string name="community_chats">Чаттар</string>
+    <string name="community_people">Адамдар</string>
+    <string name="community_incoming">Достук сурамдары</string>
+    <string name="community_outgoing">Сен жөнөткөн сурамдар</string>
+    <string name="community_friends">Достор</string>
+    <string name="community_accept">Кабыл алуу</string>
+    <string name="community_decline">Четке кагуу</string>
+    <string name="community_take_back">Кайтарып алуу</string>
+    <string name="community_add">Дос кылуу</string>
+    <string name="community_message">Жазуу</string>
+    <string name="community_no_friends">Азырынча досторуң жок</string>
+    <string name="community_no_friends_text">Үч квестти бүтүргөндөрдү таап, аларга достук сурамын жөнөт.</string>
+    <string name="community_search">Аты боюнча издөө</string>
+    <string name="community_empty_people">Бул жерде азырынча эч ким жок</string>
+    <string name="community_empty_people_text">Үч квестти бүтүргөндөр ушул жерде көрүнөт.</string>
+    <string name="community_not_found">Эч ким табылган жок</string>
+    <string name="community_say_hello">Салам айт</string>
+    <string name="community_you">Сен: %1$s</string>
+    <string name="community_blocked">Бөгөттөлгөндөр</string>
+    <string name="community_unblock">Бөгөттөн чыгаруу</string>
+    <string name="chat_block">Бөгөттөө</string>
+    <string name="chat_block_confirm">@%1$s бөгөттөлсүнбү? Коомчулукта бири-бириңерди көрбөйсүңөр.</string>
+    <string name="chat_unfriend">Достордон чыгаруу</string>
+    <string name="chat_unfriend_confirm">@%1$s достордон чыгарылсынбы? Чат жабылат.</string>
+    <string name="chat_open_profile">Профилди ачуу</string>
+    <string name="chat_placeholder">Билдирүү жаз</string>
+    <string name="chat_send">Жөнөтүү</string>
+    <string name="chat_empty">Азырынча билдирүү жок</string>
+    <string name="chat_read">Окулду</string>
+    <string name="chat_closed">Досторго гана жаза аласың</string>
 </resources>

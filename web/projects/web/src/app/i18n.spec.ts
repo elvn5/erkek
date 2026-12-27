@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ThemeService } from '@erkek/shared';
 import { counted, joined, relativeTime } from './core/format';
+import { COMMUNITY_MESSAGES } from './core/i18n/community-messages';
 import { EXERCISE_MESSAGES } from './core/i18n/exercise-messages';
 import { GUIDE_MESSAGES } from './core/i18n/guide-messages';
 import { lang, plural, setLang, t, tryT } from './core/i18n/i18n';
@@ -16,7 +17,12 @@ describe('languages', () => {
 
   it('keeps placeholders and plural forms in every translation', () => {
     const names = (s: string) => [...new Set(s.match(/\{\w+\}/g))].sort();
-    for (const [key, [ru, tr, ky]] of Object.entries({ ...MESSAGES, ...EXERCISE_MESSAGES, ...GUIDE_MESSAGES })) {
+    for (const [key, [ru, tr, ky]] of Object.entries({
+      ...MESSAGES,
+      ...COMMUNITY_MESSAGES,
+      ...EXERCISE_MESSAGES,
+      ...GUIDE_MESSAGES,
+    })) {
       for (const text of [ru, tr, ky]) {
         expect(text.trim(), key).not.toBe('');
         for (const form of text.split('|')) expect(names(form), key).toEqual(names(key));

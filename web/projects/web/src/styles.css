@@ -64,6 +64,30 @@
 .topbar-btn.active i {
   -webkit-text-stroke: 1px currentColor;
 }
+/* Something new in the community: a pulsing red glow. */
+.topbar-alert {
+  color: #f4212e;
+  animation: topbar-alert 1.6s ease-in-out infinite;
+}
+@keyframes topbar-alert {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgb(244 33 46 / 0.55),
+      0 0 6px 1px rgb(244 33 46 / 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgb(244 33 46 / 0),
+      0 0 18px 4px rgb(244 33 46 / 0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar-alert {
+    animation: none;
+    box-shadow: 0 0 10px 2px rgb(244 33 46 / 0.55);
+  }
+}
 /* Unread notifications: a red dot on the bell's shoulder, cut out of it by a ring in the bar's colour. */
 .topbar-dot {
   position: absolute;
@@ -127,6 +151,13 @@ app-shell {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+/* A chat fills the screen and scrolls inside itself. */
+app-shell:has(app-chat) {
+  min-height: 0;
+}
+.shell:has(app-chat) + app-footer {
+  display: none;
 }
 .shell {
   flex: 1 0 auto;

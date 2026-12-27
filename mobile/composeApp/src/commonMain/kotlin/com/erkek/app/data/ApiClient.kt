@@ -352,6 +352,49 @@ class ApiClient(
         if (rejected) refresh(usedAccessToken = token)
     }
 
+    // ---- community: friends and chats, open after three quests ----
+
+    suspend fun community(): Community = authGet("me/community")
+
+    suspend fun people(q: String, cursor: String?): Page<Person> = getPage("community/people", cursor, "q" to q)
+
+    suspend fun friends(): Friends = authGet("community/friends")
+
+    /** Asks to be friends, or accepts if they have asked. */
+    suspend fun befriend(username: String): Person =
+        authorized { http.put("community/friends/${username.encodeURLPathPart()}") { bearerAuth(it) } }.bodyOrThrow()
+
+    /** Ends a friendship, declines a request or takes one back. */
+    suspend fun unfriend(username: String) {
+        authorized { http.delete("community/friends/${username.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
+    }
+
+    suspend fun blocked(): List<UserRef> = authGet("community/blocks")
+
+    suspend fun block(username: String) {
+        authorized { http.put("community/blocks/${username.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
+    }
+
+    suspend fun unblock(username: String) {
+        authorized { http.delete("community/blocks/${username.encodeURLPathPart()}") { bearerAuth(it) } }.ensureSuccess()
+    }
+
+    /** The chat with a friend, newest first. */
+    suspend fun messages(username: String, cursor: String? = null): Page<Message> =
+        getPage("community/chats/${username.encodeURLPathPart()}/messages", cursor, "limit" to "50")
+
+    /** Writes to a friend; the same [id] is never stored twice. */
+    suspend fun sendMessage(username: String, id: String, body: String): Message = authorized {
+        http.put("community/chats/${username.encodeURLPathPart()}/messages/${id.encodeURLPathPart()}") {
+            bearerAuth(it)
+            setBody(MessageRequest(body))
+        }
+    }.bodyOrThrow()
+
+    suspend fun readMessages(username: String) {
+        authorized { http.post("community/chats/${username.encodeURLPathPart()}/read") { bearerAuth(it) } }.ensureSuccess()
+    }
+
     // ---- quests ----
 
     suspend fun quests(): QuestPath = authGet("me/quests")

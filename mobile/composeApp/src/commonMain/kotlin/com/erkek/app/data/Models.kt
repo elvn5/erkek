@@ -145,6 +145,53 @@ data class LiveMessage(val type: String, val unread: Int? = null, val notificati
 @Serializable
 data class Page<T>(val items: List<T> = emptyList(), val nextCursor: String? = null)
 
+// ---- community ----
+
+/** Whether the community is open (three finished quests open it) and what waits there. */
+@Serializable
+data class Community(
+    val questsCompleted: Int = 0,
+    val questsRequired: Int = 3,
+    val unlocked: Boolean = false,
+    val requests: Int = 0,
+    val unread: Int = 0,
+) {
+    /** Unread messages and friend requests to answer. */
+    val waiting: Int get() = requests + unread
+}
+
+/** [friendship]: none, outgoing (you asked), incoming (they asked) or friends. */
+@Serializable
+data class Person(
+    val id: String,
+    override val username: String,
+    override val name: String = "",
+    val bio: String = "",
+    val friendship: String = "none",
+) : Named
+
+@Serializable
+data class Message(val id: String, val body: String, val mine: Boolean = false, val read: Boolean = false, val createdAt: String = "")
+
+@Serializable
+data class Friend(
+    val id: String,
+    override val username: String,
+    override val name: String = "",
+    val lastMessage: Message? = null,
+    val unread: Int = 0,
+) : Named
+
+@Serializable
+data class Friends(
+    val friends: List<Friend> = emptyList(),
+    val incoming: List<UserRef> = emptyList(),
+    val outgoing: List<UserRef> = emptyList(),
+)
+
+@Serializable
+internal data class MessageRequest(val body: String)
+
 /** Only non-null fields are changed. */
 @Serializable
 data class ProfilePatch(

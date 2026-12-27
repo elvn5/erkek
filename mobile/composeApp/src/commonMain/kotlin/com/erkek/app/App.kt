@@ -76,6 +76,10 @@ import com.erkek.app.ui.quests.QuestsScreen
 import com.erkek.app.ui.quests.QuestsViewModel
 import com.erkek.app.ui.settings.SettingsScreen
 import com.erkek.app.ui.settings.SettingsViewModel
+import com.erkek.app.ui.social.ChatScreen
+import com.erkek.app.ui.social.ChatViewModel
+import com.erkek.app.ui.social.CommunityScreen
+import com.erkek.app.ui.social.CommunityViewModel
 import com.erkek.app.ui.social.ComposeScreen
 import com.erkek.app.ui.social.ComposeViewModel
 import com.erkek.app.ui.story.WriteScreen
@@ -97,6 +101,7 @@ import com.erkek.app.ui.social.PostDetailViewModel
 import com.erkek.app.ui.social.ProfileScreen
 import com.erkek.app.ui.social.ProfileViewModel
 import com.erkek.app.ui.social.SocialIcons
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 
@@ -117,6 +122,8 @@ import org.jetbrains.compose.resources.stringResource
 @Serializable private data class WriteRoute(val id: String? = null)
 @Serializable private data class FollowsRoute(val username: String, val followers: Boolean)
 @Serializable private data object SettingsRoute
+@Serializable private data object CommunityRoute
+@Serializable private data class ChatRoute(val username: String)
 
 /**
  * Root composable. Signed-out and signed-in users get separate navigation graphs, so signing out
@@ -176,6 +183,14 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { container.notifications.stayLive() }
     }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                runCatching { container.community.refresh() }
+                delay(30_000)
+            }
+        }
+    }
 
     val navigator = remember(nav) {
         object : Navigator {
@@ -199,6 +214,8 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
             override fun bodyTraining(training: Training) = nav.navigate(BodyTrainingRoute(training.name)) { launchSingleTop = true }
             override fun quests() = nav.navigate(QuestsRoute) { launchSingleTop = true }
             override fun guide(guide: Guide) = nav.navigate(GuideRoute(guide.name)) { launchSingleTop = true }
+            override fun community() = nav.navigate(CommunityRoute) { launchSingleTop = true }
+            override fun chat(username: String) = nav.navigate(ChatRoute(username)) { launchSingleTop = true }
             override fun back() {
                 nav.popBackStack()
             }
@@ -268,15 +285,21 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
                     val route = entry.toRoute<FollowsRoute>()
                     FollowsScreen(viewModel { FollowsViewModel(container, route.username) }, route.username, route.followers)
                 }
+                composable<CommunityRoute> { CommunityScreen(viewModel { CommunityViewModel(container) }) }
+                composable<ChatRoute> { entry ->
+                    val username = entry.toRoute<ChatRoute>().username
+                    ChatScreen(viewModel { ChatViewModel(container, username) })
+                }
                 composable<SettingsRoute> { SettingsScreen(viewModel { SettingsViewModel(container) }, appVersion) }
             }
         }
     }
 }
 
-/** Writing a post or story, the quest path and the body training take the whole screen, without the bottom bar. */
+/** Writing a post or story, a chat, the quest path and the body training take the whole screen, without the bottom bar. */
 private fun NavDestination?.isFullScreen(): Boolean =
     this?.hasRoute(ComposeRoute::class) == true || this?.hasRoute(WriteRoute::class) == true ||
+        this?.hasRoute(ChatRoute::class) == true ||
         this?.hasRoute(QuestsRoute::class) == true || this?.hasRoute(BodyTrainingRoute::class) == true
 
 private fun switchTab(nav: NavHostController, route: Any) {
@@ -293,6 +316,8 @@ private fun BottomBar(nav: NavHostController, container: AppContainer) {
     val destination = entry?.destination
     if (destination.isFullScreen()) return
     val unread by container.notifications.unread.collectAsStateWithLifecycle()
+    // The community is in the menu of your profile.
+    val community by container.community.state.collectAsStateWithLifecycle()
     NavigationBar {
         listOf(
             Triple(HomeRoute, Icons.Filled.Home, Res.string.tab_home),
@@ -305,9 +330,12 @@ private fun BottomBar(nav: NavHostController, container: AppContainer) {
                 selected = destination?.hasRoute(route::class) == true,
                 onClick = { switchTab(nav, route) },
                 icon = {
+                    val waiting = if (route == MyProfileRoute) community?.waiting ?: 0 else 0
                     if (route == NotificationsRoute && unread > 0) {
                         val description = stringResource(Res.string.notifications_unread)
                         BadgedBox(badge = { Badge(Modifier.size(9.dp).semantics { contentDescription = description }) }) { Icon(icon, null) }
+                    } else if (waiting > 0) {
+                        BadgedBox(badge = { Badge { Text(if (waiting > 99) "99+" else waiting.toString()) } }) { Icon(icon, null) }
                     } else {
                         Icon(icon, null)
                     }
