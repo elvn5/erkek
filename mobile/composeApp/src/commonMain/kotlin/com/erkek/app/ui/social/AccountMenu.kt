@@ -1,5 +1,8 @@
 package com.erkek.app.ui.social
 
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -32,7 +35,7 @@ import com.erkek.app.ui.PreferencesRow
 import com.erkek.app.ui.quests.Guide
 import org.jetbrains.compose.resources.stringResource
 
-/** Your own menu, as on the web: the sections of the first quests, settings, the theme switch and the language flags. */
+/** Your own menu, as on the web: your level, the sections of the first quests, settings, the theme switch and the language flags. */
 @Composable
 fun AccountMenu() {
     val nav = LocalNavigator.current
@@ -40,11 +43,21 @@ fun AccountMenu() {
     val community by LocalContainer.current.community.state.collectAsStateWithLifecycle()
     val waiting = community?.waiting ?: 0
     var open by remember { mutableStateOf(false) }
+    val levels = LocalContainer.current.level
+    val level by levels.state.collectAsStateWithLifecycle()
+    LaunchedEffect(open) { if (open) runCatching { levels.refresh() } }
     Box {
         IconButton(onClick = { open = true }) {
             BadgedBox(badge = { if (waiting > 0) Badge() }) { Icon(Icons.Filled.Menu, stringResource(Res.string.menu_open)) }
         }
         DropdownMenu(open, onDismissRequest = { open = false }) {
+            level?.let {
+                DropdownMenuItem(
+                    text = { MemberLevel(it, Modifier.width(220.dp).padding(vertical = 8.dp)) },
+                    onClick = { open = false; nav.quests() },
+                )
+                HorizontalDivider()
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(Guide.Nutrition.title)) },
                 leadingIcon = { Icon(SocialIcons.Meal, null) },
@@ -59,6 +72,11 @@ fun AccountMenu() {
                 text = { Text(stringResource(Res.string.business_title)) },
                 leadingIcon = { Icon(SocialIcons.Briefcase, null) },
                 onClick = { open = false; nav.business() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(Guide.Relationships.title)) },
+                leadingIcon = { Icon(Icons.Filled.Favorite, null) },
+                onClick = { open = false; nav.guide(Guide.Relationships) },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.community_title)) },

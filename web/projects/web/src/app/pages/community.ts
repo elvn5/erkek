@@ -21,7 +21,7 @@ const SEARCH_DELAY_MS = 300;
   imports: [RouterLink, Avatar, PageHeader, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Community' | t">
+    <app-page-header tone="community" [title]="'Community' | t">
       @if (community.unlocked()) {
         <nav class="tabs" role="tablist">
           <a role="tab" routerLink="/community" [class.active]="tab() === 'chats'"

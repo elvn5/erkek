@@ -359,14 +359,14 @@
     <string name="nutrition_product_14">Kuru meyve, bir avuç</string>
     <string name="nutrition_note">Bunlar sağlıklı yetişkinler için yaklaşık değerlerdir. Diyabetin, böbrek hastalığın veya başka bir kronik hastalığın varsa beslenmeni değiştirmeden önce doktora danış.</string>
     <string name="level_title">Vücut gelişimi</string>
-    <string name="level_subtitle">Görevler ve egzersizler seviyeni yükseltir</string>
-    <string name="level_label">Seviye</string>
-    <string name="level_until">Seviye %1$d için</string>
+    <string name="level_subtitle">Görevler ve egzersizler vücut seviyeni yükseltir</string>
+    <string name="level_label">Vücut seviyesi</string>
+    <string name="level_until">Vücut seviyesi %1$d için</string>
     <string name="level_go_to_quest">Göreve git</string>
     <string name="level_quests_completed">Tamamlanan görev</string>
     <string name="level_actions_done">Yapılan adım</string>
     <string name="level_completed_quests">Tamamlanan görevler</string>
-    <string name="level_none_completed">Henüz tamamlanan görev yok. Her biri seviyeni yükseltir.</string>
+    <string name="level_none_completed">Henüz tamamlanan görev yok. Her biri vücut seviyeni yükseltir.</string>
     <string name="menu_open">Profil menüsü</string>
     <string name="settings_appearance">Tema ve dil</string>
     <string name="settings_dark_theme">Koyu tema</string>
@@ -377,7 +377,7 @@
 
     <!-- body training -->
     <string name="body_title">Vücut antrenmanı</string>
-    <string name="pushup_per_level">Her %1$d şınav seviyeni yükseltir</string>
+    <string name="pushup_per_level">Her %1$d şınav vücut seviyeni yükseltir</string>
     <string name="pushup_title">Şınav</string>
     <string name="pushup_down">Aşağı: nefes al</string>
     <string name="pushup_up">Yukarı: nefes ver</string>
@@ -394,7 +394,7 @@
     <string name="pushup_top">Üstten</string>
     <string name="body_turn">Döndürmek için sürükle</string>
     <string name="body_3d">3D görünüme dön</string>
-    <string name="pushup_left">%1$d. seviyeye kalan şınav: %2$s</string>
+    <string name="pushup_left">%1$d. vücut seviyesine kalan şınav: %2$s</string>
     <string name="pushup_start">Sete başla</string>
     <string name="pushup_finish">Bitir</string>
     <string name="pushup_how_many">Kaç tane yaptın?</string>
@@ -402,13 +402,13 @@
     <string name="pushup_more">Bir fazla</string>
     <string name="pushup_discard">Kaydetme</string>
     <string name="pushup_saved">Set kaydedildi</string>
-    <string name="pushup_new_level">Yeni seviye: %1$d!</string>
+    <string name="pushup_new_level">Yeni vücut seviyesi: %1$d!</string>
     <string name="pushup_close">Kapat</string>
     <string name="level_squats">Squat</string>
     <string name="squat_title">Squat</string>
     <string name="cd_squat">Animasyon: squat nasıl yapılır</string>
-    <string name="squat_per_level">Her %1$d squat seviyeni yükseltir</string>
-    <string name="squat_left">%1$d. seviyeye kalan squat: %2$s</string>
+    <string name="squat_per_level">Her %1$d squat vücut seviyeni yükseltir</string>
+    <string name="squat_left">%1$d. vücut seviyesine kalan squat: %2$s</string>
     <string name="squat_muscles">Çalışan kaslar: uyluk ve kalça</string>
     <string name="squat_step_stand">Ayaklarını omuz genişliğinde aç, parmak uçlarını hafifçe dışa çevir.</string>
     <string name="squat_step_hips">Kalçanı geriye it ve dizlerini ayak uçlarının yönünde bük. Sırtını düz tut.</string>
@@ -416,8 +416,8 @@
     <string name="squat_step_up">Tüm ayağınla yeri it ve tamamen doğrul.</string>
     <string name="plank_title">Plank</string>
     <string name="cd_plank">Animasyon: plank nasıl yapılır</string>
-    <string name="plank_per_level">Her %1$d dakika plank seviyeni yükseltir</string>
-    <string name="plank_left">%1$d. seviyeye kalan plank: %2$s</string>
+    <string name="plank_per_level">Her %1$d dakika plank vücut seviyeni yükseltir</string>
+    <string name="plank_left">%1$d. vücut seviyesine kalan plank: %2$s</string>
     <string name="plank_muscles">Çalışan kaslar: karın, omuz ve kalça</string>
     <string name="plank_step_arms">Ön kollarını yere koy, dirseklerin tam omuzlarının altında olsun.</string>
     <string name="plank_step_line">Ayak parmaklarının üzerinde dur ve vücudunu baştan topuğa düz bir çizgide tut.</string>
@@ -433,8 +433,8 @@
     <string name="pike_title">Pike şınav</string>
     <string name="pike_plural">Pike şınav</string>
     <string name="cd_pike">Animasyon: pike şınav nasıl yapılır</string>
-    <string name="pike_per_level">Her %1$d pike şınav seviyeni yükseltir</string>
-    <string name="pike_left">%1$d. seviyeye kalan pike şınav: %2$s</string>
+    <string name="pike_per_level">Her %1$d pike şınav vücut seviyeni yükseltir</string>
+    <string name="pike_left">%1$d. vücut seviyesine kalan pike şınav: %2$s</string>
     <string name="pike_muscles">Çalışan kaslar: ön omuz, arka kol ve üst göğüs</string>
     <string name="pike_step_corner">Ellerinin ve ayak parmaklarının üzerinde dur, kalçanı yukarı kaldır: vücudun bir köşe oluştursun. Bacakların düz olsun.</string>
     <string name="pike_step_hands">Ellerini omuzlarından biraz daha geniş koy, parmakların öne baksın.</string>
@@ -443,8 +443,8 @@
     <string name="side_plank_title">Yan plank kaldırışı</string>
     <string name="side_plank_plural">Yan plank kaldırışı</string>
     <string name="cd_side_plank">Animasyon: yan plankta kalça nasıl kaldırılır</string>
-    <string name="side_plank_per_level">Her %1$d yan plank kaldırışı seviyeni yükseltir</string>
-    <string name="side_plank_left">%1$d. seviyeye kalan yan plank kaldırışı: %2$s</string>
+    <string name="side_plank_per_level">Her %1$d yan plank kaldırışı vücut seviyeni yükseltir</string>
+    <string name="side_plank_left">%1$d. vücut seviyesine kalan yan plank kaldırışı: %2$s</string>
     <string name="side_plank_muscles">Çalışan kaslar: destek kolunun orta omzu ve yan karın</string>
     <string name="side_plank_step_lie">Yan yat ve ön koluna dayan: dirseğin tam omzunun altında, ayakların üst üste olsun.</string>
     <string name="side_plank_step_up">Vücudun düz bir çizgi olana kadar kalçanı kaldır.</string>
@@ -453,8 +453,8 @@
     <string name="neck_curl_title">Boyun bükme</string>
     <string name="neck_curl_plural">Boyun bükme</string>
     <string name="cd_neck_curl">Animasyon: boyun bükme nasıl yapılır</string>
-    <string name="neck_curl_per_level">Her %1$d boyun bükme seviyeni yükseltir</string>
-    <string name="neck_curl_left">%1$d. seviyeye kalan boyun bükme: %2$s</string>
+    <string name="neck_curl_per_level">Her %1$d boyun bükme vücut seviyeni yükseltir</string>
+    <string name="neck_curl_left">%1$d. vücut seviyesine kalan boyun bükme: %2$s</string>
     <string name="neck_curl_muscles">Çalışan kaslar: boynun önü ve yanları</string>
     <string name="neck_curl_step_lie">Sırtüstü yat, dizlerini bük, kollarını vücudunun yanına koy.</string>
     <string name="neck_curl_step_up">Başını yavaşça kaldır ve çeneni göğsüne yaklaştır. Omuzların yerde kalsın.</string>
@@ -463,8 +463,8 @@
     <string name="neck_extension_title">Boyun kaldırma</string>
     <string name="neck_extension_plural">Boyun kaldırma</string>
     <string name="cd_neck_extension">Animasyon: dört ayak üzerinde boyun kaldırma nasıl yapılır</string>
-    <string name="neck_extension_per_level">Her %1$d boyun kaldırma seviyeni yükseltir</string>
-    <string name="neck_extension_left">%1$d. seviyeye kalan boyun kaldırma: %2$s</string>
+    <string name="neck_extension_per_level">Her %1$d boyun kaldırma vücut seviyeni yükseltir</string>
+    <string name="neck_extension_left">%1$d. vücut seviyesine kalan boyun kaldırma: %2$s</string>
     <string name="neck_extension_muscles">Çalışan kaslar: ense ve üst trapez</string>
     <string name="neck_extension_step_stand">Dört ayak üzerinde dur: ellerin omuzlarının, dizlerin kalçanın altında, sırtın düz olsun.</string>
     <string name="neck_extension_step_down">Başını yavaşça indir ve çeneni göğsüne yaklaştır.</string>
@@ -508,4 +508,26 @@
     <string name="chat_empty">Henüz mesaj yok</string>
     <string name="chat_read">Okundu</string>
     <string name="chat_closed">Yalnızca arkadaşlarına yazabilirsin</string>
+
+    <!-- the user's own level -->
+    <string name="member_level">Seviye %1$d</string>
+    <string name="member_xp">%1$d / %2$d XP</string>
+    <string name="quest_xp">+%1$d XP</string>
+
+    <!-- relationships -->
+    <string name="relationships_title">İlişkiler</string>
+    <string name="relationships_subtitle">Nasıl tanışılır, buluşulur ve ilişki kurulur</string>
+    <string name="relationships_meet">Sohbete nasıl başlanır</string>
+    <string name="relationships_meet_1">Önden, sakince ve gülümseyerek yaklaş. Selam ver ve kendini tanıt: “Merhaba, ben …”.</string>
+    <string name="relationships_meet_2">Dikkatini neyin çektiğini dürüstçe söyle: tarzı, elindeki kitap, gülüşü. İçten tek bir ayrıntı ezberlenmiş cümleden iyidir.</string>
+    <string name="relationships_meet_3">Açık uçlu sorular sor ve konuştuğundan çok dinle. Kısa cevaplar ve kaçan bakışlar istemediğini gösterir: iyi günler dile ve yoluna devam et.</string>
+    <string name="relationships_date">İlk buluşma</string>
+    <string name="relationships_date_1">Somut bir şeye davet et: yer, gün ve saat. “Cumartesi üçte kahve?” sorusunu cevaplamak “bir gün buluşalım”dan kolaydır.</string>
+    <string name="relationships_date_2">Rahat konuşulabilecek, kalabalık bir yer seç ve ilk buluşmayı kısa tut: bir, bir buçuk saat yeter.</string>
+    <string name="relationships_date_3">Zamanında ve bakımlı gel, telefonunu kaldır. Övünmeden kendinden bahset ve onun hayatını merak et.</string>
+    <string name="relationships_build">İlişki nasıl kurulur</string>
+    <string name="relationships_build_1">Sözünü tut: arayacağım dediysen ara. Güven, tutulan küçük sözlerden doğar.</string>
+    <string name="relationships_build_2">Ne hissettiğini ve istediğini açıkça ve sakince söyle. Tartışmayı aynı gün, hakaret etmeden konuş.</string>
+    <string name="relationships_build_3">Kendi hayatını bırakma: iş, antrenman, arkadaşlar. Onunkini de destekle.</string>
+    <string name="relationships_note">“Hayır” hayır demektir: ısrar etme, peşinden gitme, tekrar yazma. Yalnızca ikiniz de açıkça istediğinizde ve ikiniz de yetişkinken yakınlaş.</string>
 </resources>

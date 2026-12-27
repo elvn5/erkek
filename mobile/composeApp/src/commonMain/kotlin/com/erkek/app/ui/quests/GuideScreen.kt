@@ -1,5 +1,23 @@
 package com.erkek.app.ui.quests
 
+import com.erkek.app.resources.relationships_title
+import com.erkek.app.resources.relationships_subtitle
+import com.erkek.app.resources.relationships_note
+import com.erkek.app.resources.relationships_meet
+import com.erkek.app.resources.relationships_meet_1
+import com.erkek.app.resources.relationships_meet_2
+import com.erkek.app.resources.relationships_meet_3
+import com.erkek.app.resources.relationships_date
+import com.erkek.app.resources.relationships_date_1
+import com.erkek.app.resources.relationships_date_2
+import com.erkek.app.resources.relationships_date_3
+import com.erkek.app.resources.relationships_build
+import com.erkek.app.resources.relationships_build_1
+import com.erkek.app.resources.relationships_build_2
+import com.erkek.app.resources.relationships_build_3
+import com.erkek.app.ui.ScreenTitle
+import com.erkek.app.ui.Tone
+import com.erkek.app.ui.titleBarHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +73,7 @@ import org.jetbrains.compose.resources.stringResource
 enum class Guide(
     val title: StringResource,
     val subtitle: StringResource,
+    val tone: Tone,
     val bmi: Boolean,
     val note: StringResource,
     val parts: List<Part>,
@@ -62,7 +81,7 @@ enum class Guide(
     val products: List<StringResource> = emptyList(),
 ) {
     Nutrition(
-        Res.string.nutrition_title, Res.string.nutrition_subtitle, bmi = true, note = Res.string.nutrition_note,
+        Res.string.nutrition_title, Res.string.nutrition_subtitle, Tone.Nutrition, bmi = true, note = Res.string.nutrition_note,
         parts = listOf(
             Part(
                 Res.string.nutrition_eat,
@@ -76,6 +95,14 @@ enum class Guide(
             Res.string.nutrition_product_5, Res.string.nutrition_product_6, Res.string.nutrition_product_7, Res.string.nutrition_product_8,
             Res.string.nutrition_product_9, Res.string.nutrition_product_10, Res.string.nutrition_product_11, Res.string.nutrition_product_12,
             Res.string.nutrition_product_13, Res.string.nutrition_product_14,
+        ),
+    ),
+    Relationships(
+        Res.string.relationships_title, Res.string.relationships_subtitle, Tone.Relationships, bmi = false, note = Res.string.relationships_note,
+        parts = listOf(
+            Part(Res.string.relationships_meet, Res.string.relationships_meet_1, Res.string.relationships_meet_2, Res.string.relationships_meet_3),
+            Part(Res.string.relationships_date, Res.string.relationships_date_1, Res.string.relationships_date_2, Res.string.relationships_date_3),
+            Part(Res.string.relationships_build, Res.string.relationships_build_1, Res.string.relationships_build_2, Res.string.relationships_build_3),
         ),
     );
 
@@ -102,16 +129,8 @@ fun GuideScreen(guide: Guide, vm: GuideViewModel) {
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton() },
-                title = {
-                    Column {
-                        Text(stringResource(guide.title), fontWeight = FontWeight.Bold)
-                        Text(
-                            stringResource(guide.subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
+                expandedHeight = titleBarHeight,
+                title = { ScreenTitle(stringResource(guide.title), guide.tone, stringResource(guide.subtitle)) },
             )
         },
         contentWindowInsets = WindowInsets(0),

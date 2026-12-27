@@ -174,6 +174,13 @@ export const routes: Routes = [
         title: title('Business'),
       },
       {
+        path: 'relationships',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/guide').then((m) => m.GuidePage),
+        title: title('Relationships'),
+        data: { guide: 'relationships' },
+      },
+      {
         path: 'level-up',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/level').then((m) => m.LevelPage),

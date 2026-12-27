@@ -29,7 +29,11 @@ addMessages(BUSINESS_MESSAGES);
   // The cards and the figures look the same in all its parts.
   encapsulation: ViewEncapsulation.None,
   template: `
-    <app-page-header [title]="'Business' | t" [subtitle]="'Calculate niches, place bets and count what they bring' | t">
+    <app-page-header
+      tone="business"
+      [title]="'Business' | t"
+      [subtitle]="'Calculate niches, place bets and count what they bring' | t"
+    >
       <nav class="tabs" role="tablist">
         <button
           type="button"

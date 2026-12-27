@@ -9,7 +9,7 @@ import { PageHeader } from '../ui/page-header';
   imports: [PageHeader, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'About project' | t" />
+    <app-page-header tone="about" [title]="'About project' | t" />
     <article class="about">
       <h1 class="sr-only">{{ 'About Erkek' | t }}</h1>
       <p>

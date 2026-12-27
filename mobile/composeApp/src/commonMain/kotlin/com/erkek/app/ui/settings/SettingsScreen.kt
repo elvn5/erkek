@@ -1,5 +1,8 @@
 package com.erkek.app.ui.settings
 
+import com.erkek.app.ui.ScreenTitle
+import com.erkek.app.ui.Tone
+import com.erkek.app.ui.titleBarHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -109,7 +112,8 @@ fun SettingsScreen(vm: SettingsViewModel, appVersion: String) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.settings_title)) },
+                expandedHeight = titleBarHeight,
+                title = { ScreenTitle(stringResource(Res.string.settings_title), Tone.Settings) },
                 navigationIcon = { com.erkek.app.ui.social.BackButton() },
                 actions = {
                     IconButton(onClick = { confirmSignOut = true }) {

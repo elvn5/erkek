@@ -210,6 +210,10 @@ data class QuestPath(
     val completed: List<CompletedQuest> = emptyList(),
     /** Null when every quest available so far is done. */
     val current: CurrentQuest? = null,
+    /** The user's own level: every [xpPerLevel] of experience raise it, and only finished quests give it. 0 from a server without levels. */
+    val level: Int = 0,
+    val xp: Int = 0,
+    val xpPerLevel: Int = 1000,
 ) {
     /** Every action marked done, in the finished quests and the current one. */
     val actions: Int get() = completed.sumOf { it.target } + (current?.progress ?: 0)
@@ -230,6 +234,8 @@ data class CurrentQuest(
     val description: String = "",
     val target: Int = 1,
     val progress: Int = 0,
+    /** The experience it gives when it is finished. */
+    val xp: Int = 0,
     val startedAt: String? = null,
     /** The card attached to the quest, such as "bmi". */
     val card: String? = null,
@@ -282,7 +288,7 @@ data class NicheRecord(
 @Serializable
 data class Business(val niches: List<Niche> = emptyList(), val records: List<NicheRecord> = emptyList())
 
-/** The level starts at 1; every finished quest, and every …PerLevel of each exercise add one. */
+/** The level of the body, not the user's own, which is in [QuestPath]. It starts at 1; every finished quest, and every …PerLevel of each exercise add one. */
 @Serializable
 data class Level(
     val level: Int,

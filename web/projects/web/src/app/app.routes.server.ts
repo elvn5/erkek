@@ -19,6 +19,7 @@ export const serverRoutes: ServerRoute[] = [
     'community/**',
     'nutrition',
     'business',
+    'relationships',
     'write',
     'write/:id',
     'home',

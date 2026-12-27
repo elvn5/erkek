@@ -9,6 +9,9 @@ import { QuestMap } from '../ui/quest-map';
 /** Finished quests that open the community; the API decides, this only tells when to say so. */
 const COMMUNITY_QUESTS = 3;
 
+/** The sections this version knows, by the names the API gives them; each has a page of that name. */
+const SECTIONS = ['nutrition', 'business', 'relationships'];
+
 /** The quest path on its own full screen: the road climbs from the bottom, one quest at a time. */
 @Component({
   selector: 'app-quests',
@@ -18,7 +21,7 @@ const COMMUNITY_QUESTS = 3;
     <header class="quests-bar">
       <a routerLink="/home" class="icon-btn" [attr.aria-label]="'Back to home' | t"><i class="pi pi-arrow-left"></i></a>
       <div>
-        <h1>{{ 'Quests' | t }}</h1>
+        <h1 class="page-title">{{ 'Quests' | t }}</h1>
         <div class="quests-sub">{{ 'One quest at a time' | t }}</div>
       </div>
     </header>
@@ -27,7 +30,7 @@ const COMMUNITY_QUESTS = 3;
       <app-quest-map [path]="p">
         <section class="quest-window" aria-live="polite">
           @if (p.current; as q) {
-            <div class="quest-kicker">{{ 'Quest {n}' | t: { n: q.position } }}</div>
+            <div class="quest-kicker">{{ 'Quest {n}' | t: { n: q.position } }} · {{ '+{n} XP' | t: { n: q.xp } }}</div>
             <h2 class="quest-title">{{ q.title }}</h2>
             @if (q.description) {
               <p class="quest-text">{{ q.description }}</p>
@@ -54,7 +57,7 @@ const COMMUNITY_QUESTS = 3;
             } @else if (q.training) {
               <a class="pill-btn pill-inverse quest-step" routerLink="/level-up">{{ 'Go train' | t }}</a>
             } @else {
-              @if (q.section === 'nutrition' || q.section === 'business') {
+              @if (q.section && SECTIONS.includes(q.section)) {
                 <a class="quest-section" [routerLink]="'/' + q.section">
                   {{ 'Open the section' | t }} <i class="pi pi-chevron-right" aria-hidden="true"></i>
                 </a>
@@ -93,15 +96,12 @@ const COMMUNITY_QUESTS = 3;
       display: flex;
       align-items: center;
       gap: 16px;
-      padding: 20px 24px;
+      padding: 14px 24px;
       background: var(--x-bg-translucent);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--x-border);
     }
     .quests-bar h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
+      color: var(--tone-quests);
     }
     .quests-sub {
       color: var(--x-muted);
@@ -189,6 +189,7 @@ export class QuestsPage {
   private readonly toast = inject(MessageService);
 
   protected readonly COMMUNITY_QUESTS = COMMUNITY_QUESTS;
+  protected readonly SECTIONS = SECTIONS;
   protected readonly path = signal<QuestPath | null>(null);
   protected readonly error = signal('');
   protected readonly busy = signal(false);

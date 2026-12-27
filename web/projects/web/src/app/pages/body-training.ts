@@ -169,8 +169,11 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
     }
     h1 {
       margin: 0;
-      font-size: 20px;
+      color: var(--tone-body);
+      font-size: 30px;
+      line-height: 1.15;
       font-weight: 800;
+      letter-spacing: -0.02em;
     }
     .muted {
       font-size: 13px;
@@ -303,8 +306,7 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
     }
     @media (max-width: 480px) {
       h1 {
-        font-size: 17px;
-        line-height: 1.15;
+        font-size: 22px;
       }
     }
     /* A phone on its side: the controls stand next to the scene. */
@@ -415,7 +417,7 @@ export class BodyTrainingPage {
         this.step.set('idle');
         this.toast.add({
           severity: 'success',
-          summary: before && l.level > before ? t('You reached level {n}!', { n: l.level }) : t('Set saved'),
+          summary: before && l.level > before ? t('Your body reached level {n}!', { n: l.level }) : t('Set saved'),
           detail: `+${this.show(reps)}`,
           life: 4000,
         });

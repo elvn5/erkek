@@ -26,7 +26,7 @@ const READ_DELAY_MS = 900;
   imports: [PageHeader, NotificationList, ProgressSpinner, TPipe, TryTPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Notifications' | t" />
+    <app-page-header tone="notifications" [title]="'Notifications' | t" />
 
     @if (items().length) {
       <app-notification-list [items]="items()" />

@@ -262,7 +262,7 @@ describe('exercises', () => {
 
   it('gives time to get into the plank, then counts its seconds', async () => {
     const { http, el, click, count, toast, level } = await open('plank', { plankSeconds: 280 });
-    expect(el.textContent).toContain('Plank left until level 2: 0:20');
+    expect(el.textContent).toContain('Plank left until body level 2: 0:20');
     await click('Start a set');
     expect(el.textContent).toContain('Get into position');
     expect(el.querySelector('.reps')!.textContent).toBe('5');
@@ -282,7 +282,7 @@ describe('exercises', () => {
     expect(saved.request.body).toEqual({ count: 63, day: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) });
     saved.flush({ ...level, level: 2, plankSeconds: 343 });
     expect(toast.add).toHaveBeenLastCalledWith(
-      expect.objectContaining({ summary: 'You reached level 2!', detail: '+1:03' }),
+      expect.objectContaining({ summary: 'Your body reached level 2!', detail: '+1:03' }),
     );
     vi.restoreAllMocks();
   });
@@ -296,7 +296,7 @@ describe('exercises', () => {
     { id: 'neck-extensions', plural: 'Neck extensions', reps: 'neckExtensions' },
   ] as const)('asks how many of $id he did in a set and saves it once', async ({ id, plural, reps }) => {
     const { http, el, click, type, settle, toast, level } = await open(id, { [reps]: 95 });
-    expect(el.textContent).toContain(`${plural} left until level 2: 5`);
+    expect(el.textContent).toContain(`${plural} left until body level 2: 5`);
 
     await click('Start a set');
     // Nothing is counted for him.
@@ -322,8 +322,8 @@ describe('exercises', () => {
     expect(saved.request.url).toBe(failed.request.url);
     saved.flush({ ...level, level: 2, [reps]: 100 });
     await settle();
-    expect(toast.add).toHaveBeenLastCalledWith(expect.objectContaining({ summary: 'You reached level 2!' }));
-    expect(el.textContent).toContain(`${plural} left until level 3: 100`);
+    expect(toast.add).toHaveBeenLastCalledWith(expect.objectContaining({ summary: 'Your body reached level 2!' }));
+    expect(el.textContent).toContain(`${plural} left until body level 3: 100`);
     vi.restoreAllMocks();
   });
 });

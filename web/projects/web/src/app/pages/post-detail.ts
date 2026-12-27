@@ -34,7 +34,7 @@ import { RichText } from '../ui/rich-text';
   imports: [RouterLink, PageHeader, PostCard, Avatar, RichText, Composer, FeedList, ProgressSpinner, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [back]="true" [title]="(detail()?.post?.title ? 'Story' : 'Post') | t" />
+    <app-page-header tone="stories" [back]="true" [title]="(detail()?.post?.title ? 'Story' : 'Post') | t" />
     @if (detail(); as d) {
       @for (a of d.ancestors; track a.id) {
         <app-post [post]="a" [threadLine]="true" [showReplyingTo]="false" />

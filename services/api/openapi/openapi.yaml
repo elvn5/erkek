@@ -1882,7 +1882,7 @@ components:
   schemas:
     QuestPath:
       type: object
-      required: [completed, current]
+      required: [completed, current, level, xp, xpPerLevel]
       properties:
         completed:
           type: array
@@ -1892,11 +1892,14 @@ components:
           oneOf:
             - $ref: "#/components/schemas/CurrentQuest"
             - type: "null"
+        level: { type: integer, description: "The user's level: starts at 1 and grows by one with every xpPerLevel of experience" }
+        xp: { type: integer, description: "All the experience so far; only finished quests give it" }
+        xpPerLevel: { type: integer }
     Level:
       type: object
       required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel, plankSeconds, plankSecondsPerLevel, pikePushUps, pikePushUpsPerLevel, sidePlankRaises, sidePlankRaisesPerLevel, neckCurls, neckCurlsPerLevel, neckExtensions, neckExtensionsPerLevel]
       properties:
-        level: { type: integer, description: "Starts at 1; every finished quest adds one, and so does every PerLevel of an exercise, such as every pushUpsPerLevel push-ups" }
+        level: { type: integer, description: "The level of the body, not the user's level in QuestPath. Starts at 1; every finished quest adds one, and so does every PerLevel of an exercise, such as every pushUpsPerLevel push-ups" }
         questsCompleted: { type: integer }
         pushUps: { type: integer, description: All push-ups so far }
         pushUpsPerLevel: { type: integer }
@@ -1926,11 +1929,12 @@ components:
         day: { type: string, format: date, description: "The date where the user is; a day of training counts once towards a quest. Today in UTC when missing" }
     CompletedQuest:
       type: object
-      required: [position, title, target, completedAt]
+      required: [position, title, target, xp, completedAt]
       properties:
         position: { type: integer }
         title: { type: string }
         target: { type: integer }
+        xp: { type: integer, description: The experience it gave }
         completedAt: { type: string, format: date-time }
     Community:
       type: object
@@ -2065,16 +2069,17 @@ components:
           items: { $ref: "#/components/schemas/NicheRecord" }
     CurrentQuest:
       type: object
-      required: [position, title, description, target, progress, startedAt, card, section, training, bmiAbove]
+      required: [position, title, description, target, progress, xp, startedAt, card, section, training, bmiAbove]
       properties:
         position: { type: integer }
         title: { type: string }
         description: { type: string }
         target: { type: integer, description: "How many times the action must be done" }
         progress: { type: integer }
+        xp: { type: integer, description: The experience it gives when it is finished }
         startedAt: { type: [string, "null"], format: date-time }
         card: { type: [string, "null"], description: "The card attached to the quest; bmi tells how to calculate the body mass index" }
-        section: { type: [string, "null"], description: "The section to read for the quest: nutrition or business" }
+        section: { type: [string, "null"], description: "The section to read for the quest: nutrition, business or relationships" }
         training: { type: boolean, description: "Counted by the sets of the body training, one a day, and not by hand" }
         bmiAbove: { type: [number, "null"], description: "Done as soon as the measured body mass index is above this, and not by hand; null for the other quests" }
     Error:

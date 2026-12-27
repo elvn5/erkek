@@ -24,6 +24,7 @@ export const MESSAGES = {
   'Body level-up': ['Прокачка тела', 'Vücut gelişimi', 'Денени өнүктүрүү'],
   Nutrition: ['Рацион', 'Beslenme', 'Тамактануу'],
   Business: ['Бизнес', 'İş kurma', 'Бизнес'],
+  Relationships: ['Отношения', 'İlişkiler', 'Мамилелер'],
   Quests: ['Квесты', 'Görevler', 'Квесттер'],
   'Community, {n} new': ['Сообщество, нового: {n}', 'Topluluk, {n} yeni', 'Коомчулук, жаңысы: {n}'],
   'The community is open: chat and make friends.': [
@@ -357,13 +358,16 @@ export const MESSAGES = {
     'Şu anki görev: {title}, {progress}/{target}',
     'Учурдагы квест: {title}, {progress}/{target}',
   ],
-  'Finished quests and exercises raise your level': [
-    'Уровень растёт за квесты и упражнения',
-    'Görevler ve egzersizler seviyeni yükseltir',
-    'Квесттер жана көнүгүүлөр деңгээлиңизди көтөрөт',
+  'Level {n}': ['Уровень {n}', 'Seviye {n}', '{n}-деңгээл'],
+  '{xp} of {next} XP': ['{xp} из {next} опыта', '{xp} / {next} XP', '{xp} / {next} тажрыйба'],
+  '+{n} XP': ['+{n} опыта', '+{n} XP', '+{n} тажрыйба'],
+  'Finished quests and exercises raise the level of your body': [
+    'Уровень тела растёт за квесты и упражнения',
+    'Görevler ve egzersizler vücut seviyeni yükseltir',
+    'Квесттер жана көнүгүүлөр денеңиздин деңгээлин көтөрөт',
   ],
-  Level: ['Уровень', 'Seviye', 'Деңгээл'],
-  'Until level {n}': ['До уровня {n}', 'Seviye {n} için', '{n}-деңгээлге чейин'],
+  'Body level': ['Уровень тела', 'Vücut seviyesi', 'Дене деңгээли'],
+  'Until body level {n}': ['До уровня тела {n}', 'Vücut seviyesi {n} için', 'Дененин {n}-деңгээлине чейин'],
   'Open the section': ['Открыть раздел', 'Bölümü aç', 'Бөлүмдү ачуу'],
   'Enter your index and weight': ['Ввести индекс и вес', 'İndeksini ve kilonu gir', 'Индексти жана салмакты киргизүү'],
   'Go train': ['К тренировкам', 'Antrenmana git', 'Машыгууга өтүү'],
@@ -376,10 +380,10 @@ export const MESSAGES = {
   'Quests completed': ['Квестов пройдено', 'Tamamlanan görev', 'Аткарылган квест'],
   'Actions done': ['Действий выполнено', 'Yapılan adım', 'Жасалган аракет'],
   'Completed quests': ['Пройденные квесты', 'Tamamlanan görevler', 'Аткарылган квесттер'],
-  'No completed quests yet. Each one raises your level.': [
-    'Пройденных квестов пока нет. Каждый из них повышает уровень.',
-    'Henüz tamamlanan görev yok. Her biri seviyeni yükseltir.',
-    'Азырынча аткарылган квест жок. Ар бири деңгээлиңизди көтөрөт.',
+  'No completed quests yet. Each one raises the level of your body.': [
+    'Пройденных квестов пока нет. Каждый из них повышает уровень тела.',
+    'Henüz tamamlanan görev yok. Her biri vücut seviyeni yükseltir.',
+    'Азырынча аткарылган квест жок. Ар бири денеңиздин деңгээлин көтөрөт.',
   ],
 
   // ---- body training ----
@@ -404,7 +408,11 @@ export const MESSAGES = {
   'One more': ['На одно больше', 'Bir fazla', 'Бирге көбөйтүү'],
   'Don’t save': ['Не сохранять', 'Kaydetme', 'Сактабоо'],
   'Set saved': ['Подход сохранён', 'Set kaydedildi', 'Көнүгүү сакталды'],
-  'You reached level {n}!': ['Новый уровень: {n}!', 'Yeni seviye: {n}!', 'Жаңы деңгээл: {n}!'],
+  'Your body reached level {n}!': [
+    'Новый уровень тела: {n}!',
+    'Yeni vücut seviyesi: {n}!',
+    'Дененин жаңы деңгээли: {n}!',
+  ],
   'Get into position': ['Примите положение', 'Pozisyon al', 'Даярданыңыз'],
   'Breathe in': ['Вдох', 'Nefes al', 'Дем алыңыз'],
   'Breathe out': ['Выдох', 'Nefes ver', 'Дем чыгарыңыз'],

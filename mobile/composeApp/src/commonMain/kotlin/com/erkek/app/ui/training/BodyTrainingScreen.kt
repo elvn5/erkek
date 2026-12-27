@@ -1,5 +1,7 @@
 package com.erkek.app.ui.training
 
+import com.erkek.app.ui.Tone
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -252,7 +254,10 @@ fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
         ) {
             BackButton()
             Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                Text(stringResource(vm.training.title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(vm.training.title), color = Tone.Body.color, fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     stringResource(Res.string.body_title),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

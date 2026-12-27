@@ -1,5 +1,8 @@
 package com.erkek.app.ui.social
 
+import com.erkek.app.ui.ScreenTitle
+import com.erkek.app.ui.Tone
+import com.erkek.app.ui.titleBarHeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -143,7 +146,8 @@ fun CommunityScreen(vm: CommunityViewModel) {
         topBar = {
             Column {
                 TopAppBar(
-                    title = { Text(stringResource(Res.string.community_title), fontWeight = FontWeight.Bold) },
+                    expandedHeight = titleBarHeight,
+                    title = { ScreenTitle(stringResource(Res.string.community_title), Tone.Community) },
                     navigationIcon = { BackButton() },
                 )
                 if (state?.unlocked == true) {
@@ -345,7 +349,8 @@ fun ChatScreen(vm: ChatViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("@${vm.username}", fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                expandedHeight = titleBarHeight,
+                title = { ScreenTitle("@${vm.username}", Tone.Community) },
                 navigationIcon = { BackButton() },
                 actions = { if (!vm.closed) ChatMenu(vm, onError) },
             )

@@ -41,8 +41,8 @@ func (e Exercise) check(count int) error {
 	return nil
 }
 
-// Level is the user's level and what it is made of: it starts at 1 and grows by one with
-// every finished quest and every …PerLevel of each exercise.
+// Level is the level of the user's body and what it is made of: it starts at 1 and grows by one with
+// every finished quest and every …PerLevel of each exercise. The user's own level is in QuestPath.
 type Level struct {
 	Level                   int `bun:"-" json:"level"`
 	QuestsCompleted         int `bun:"quests_completed" json:"questsCompleted"`

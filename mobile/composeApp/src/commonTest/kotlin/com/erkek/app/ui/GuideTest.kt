@@ -10,6 +10,7 @@ class GuideTest {
     @Test
     fun aQuestKnowsItsSectionByTheNameOfTheApi() {
         assertEquals(Guide.Nutrition, Guide.of("nutrition"))
+        assertEquals(Guide.Relationships, Guide.of("relationships"))
         // It has a screen of its own.
         assertNull(Guide.of("business"))
         assertNull(Guide.of("later"))

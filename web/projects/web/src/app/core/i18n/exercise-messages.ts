@@ -3,10 +3,10 @@
  * addMessages().
  */
 export const EXERCISE_MESSAGES = {
-  'Every {n} push-ups raise your level': [
-    'Каждые {n} отжиманий повышают уровень',
-    'Her {n} şınav seviyeni yükseltir',
-    'Ар бир {n} жолу жерден түртүнүү деңгээлиңизди көтөрөт',
+  'Every {n} push-ups raise your body level': [
+    'Каждые {n} отжиманий повышают уровень тела',
+    'Her {n} şınav vücut seviyeni yükseltir',
+    'Ар бир {n} жолу жерден түртүнүү денеңиздин деңгээлин көтөрөт',
   ],
   'Push-up': ['Отжимание', 'Şınav', 'Жерден түртүнүү'],
   'Animation: how to do a push-up': [
@@ -40,17 +40,17 @@ export const EXERCISE_MESSAGES = {
     'Колуңуз түзөлгөнчө кайра көтөрүлүңүз.',
   ],
   'Push-ups': ['Отжиманий', 'Şınav', 'Жерден түртүнүү'],
-  'Push-ups left until level {n}: {left}': [
-    'Осталось отжиманий до уровня {n}: {left}',
-    '{n}. seviyeye kalan şınav: {left}',
-    '{n}-деңгээлге чейин калган жерден түртүнүү: {left}',
+  'Push-ups left until body level {n}: {left}': [
+    'Осталось отжиманий до уровня тела {n}: {left}',
+    '{n}. vücut seviyesine kalan şınav: {left}',
+    'Дененин {n}-деңгээлине чейин калган жерден түртүнүү: {left}',
   ],
   Squat: ['Приседание', 'Squat', 'Отуруп-туруу'],
   Squats: ['Приседаний', 'Squat', 'Отуруп-туруу'],
-  'Every {n} squats raise your level': [
-    'Каждые {n} приседаний повышают уровень',
-    'Her {n} squat seviyeni yükseltir',
-    'Ар бир {n} жолу отуруп-туруу деңгээлиңизди көтөрөт',
+  'Every {n} squats raise your body level': [
+    'Каждые {n} приседаний повышают уровень тела',
+    'Her {n} squat vücut seviyeni yükseltir',
+    'Ар бир {n} жолу отуруп-туруу денеңиздин деңгээлин көтөрөт',
   ],
   'Animation: how to do a squat': [
     'Анимация: как делать приседание',
@@ -82,16 +82,16 @@ export const EXERCISE_MESSAGES = {
     'Tüm ayağınla yeri it ve tamamen doğrul.',
     'Бүт таманыңыз менен түртүп, толук түз туруңуз.',
   ],
-  'Squats left until level {n}: {left}': [
-    'Осталось приседаний до уровня {n}: {left}',
-    '{n}. seviyeye kalan squat: {left}',
-    '{n}-деңгээлге чейин калган отуруп-туруу: {left}',
+  'Squats left until body level {n}: {left}': [
+    'Осталось приседаний до уровня тела {n}: {left}',
+    '{n}. vücut seviyesine kalan squat: {left}',
+    'Дененин {n}-деңгээлине чейин калган отуруп-туруу: {left}',
   ],
   Plank: ['Планка', 'Plank', 'Планка'],
-  'Every {n} minutes of plank raise your level': [
-    'Каждые {n} минут планки повышают уровень',
-    'Her {n} dakika plank seviyeni yükseltir',
-    'Планканын ар бир {n} мүнөтү деңгээлиңизди көтөрөт',
+  'Every {n} minutes of plank raise your body level': [
+    'Каждые {n} минут планки повышают уровень тела',
+    'Her {n} dakika plank vücut seviyeni yükseltir',
+    'Планканын ар бир {n} мүнөтү денеңиздин деңгээлин көтөрөт',
   ],
   'Animation: how to hold a plank': [
     'Анимация: как держать планку',
@@ -123,10 +123,10 @@ export const EXERCISE_MESSAGES = {
     'Yere bak ve düzenli nefes al.',
     'Жерге карап, бир калыпта дем алыңыз.',
   ],
-  'Plank left until level {n}: {left}': [
-    'Осталось планки до уровня {n}: {left}',
-    '{n}. seviyeye kalan plank: {left}',
-    '{n}-деңгээлге чейин калган планка: {left}',
+  'Plank left until body level {n}: {left}': [
+    'Осталось планки до уровня тела {n}: {left}',
+    '{n}. vücut seviyesine kalan plank: {left}',
+    'Дененин {n}-деңгээлине чейин калган планка: {left}',
   ],
   'Start a set: you have 5 seconds to get into position, then the time runs by itself.': [
     'Начните подход: у вас 5 секунд, чтобы встать в планку, дальше время пойдёт само.',
@@ -140,15 +140,15 @@ export const EXERCISE_MESSAGES = {
     'Animasyon: pike şınav nasıl yapılır',
     'Анимация: бурч түрүндө кантип түртүнүү керек',
   ],
-  'Every {n} pike push-ups raise your level': [
-    'Каждые {n} отжиманий уголком повышают уровень',
-    'Her {n} pike şınav seviyeni yükseltir',
-    'Бурч түрүндөгү ар бир {n} түртүнүү деңгээлиңизди көтөрөт',
+  'Every {n} pike push-ups raise your body level': [
+    'Каждые {n} отжиманий уголком повышают уровень тела',
+    'Her {n} pike şınav vücut seviyeni yükseltir',
+    'Бурч түрүндөгү ар бир {n} түртүнүү денеңиздин деңгээлин көтөрөт',
   ],
-  'Pike push-ups left until level {n}: {left}': [
-    'Осталось отжиманий уголком до уровня {n}: {left}',
-    '{n}. seviyeye kalan pike şınav: {left}',
-    '{n}-деңгээлге чейин калган бурч түрүндөгү түртүнүү: {left}',
+  'Pike push-ups left until body level {n}: {left}': [
+    'Осталось отжиманий уголком до уровня тела {n}: {left}',
+    '{n}. vücut seviyesine kalan pike şınav: {left}',
+    'Дененин {n}-деңгээлине чейин калган бурч түрүндөгү түртүнүү: {left}',
   ],
   'Working muscles: front deltoids, triceps and upper chest': [
     'Работают передние дельты, трицепсы и верх груди',
@@ -187,15 +187,15 @@ export const EXERCISE_MESSAGES = {
     'Animasyon: yan plankta kalça nasıl kaldırılır',
     'Анимация: каптал планкада жамбашты кантип көтөрүү керек',
   ],
-  'Every {n} side plank raises raise your level': [
-    'Каждые {n} подъёмов в боковой планке повышают уровень',
-    'Her {n} yan plank kaldırışı seviyeni yükseltir',
-    'Каптал планкадагы ар бир {n} көтөрүлүү деңгээлиңизди көтөрөт',
+  'Every {n} side plank raises raise your body level': [
+    'Каждые {n} подъёмов в боковой планке повышают уровень тела',
+    'Her {n} yan plank kaldırışı vücut seviyeni yükseltir',
+    'Каптал планкадагы ар бир {n} көтөрүлүү денеңиздин деңгээлин көтөрөт',
   ],
-  'Side plank raises left until level {n}: {left}': [
-    'Осталось подъёмов в боковой планке до уровня {n}: {left}',
-    '{n}. seviyeye kalan yan plank kaldırışı: {left}',
-    '{n}-деңгээлге чейин калган каптал планкадагы көтөрүлүү: {left}',
+  'Side plank raises left until body level {n}: {left}': [
+    'Осталось подъёмов в боковой планке до уровня тела {n}: {left}',
+    '{n}. vücut seviyesine kalan yan plank kaldırışı: {left}',
+    'Дененин {n}-деңгээлине чейин калган каптал планкадагы көтөрүлүү: {left}',
   ],
   'Working muscles: middle deltoid of the lower arm and the side of the core': [
     'Работают средняя дельта опорной руки и косые мышцы живота',
@@ -229,15 +229,15 @@ export const EXERCISE_MESSAGES = {
     'Animasyon: boyun bükme nasıl yapılır',
     'Анимация: жатып башты кантип көтөрүү керек',
   ],
-  'Every {n} neck curls raise your level': [
-    'Каждые {n} подъёмов головы повышают уровень',
-    'Her {n} boyun bükme seviyeni yükseltir',
-    'Башты ар бир {n} көтөрүү деңгээлиңизди көтөрөт',
+  'Every {n} neck curls raise your body level': [
+    'Каждые {n} подъёмов головы повышают уровень тела',
+    'Her {n} boyun bükme vücut seviyeni yükseltir',
+    'Башты ар бир {n} көтөрүү денеңиздин деңгээлин көтөрөт',
   ],
-  'Neck curls left until level {n}: {left}': [
-    'Осталось подъёмов головы до уровня {n}: {left}',
-    '{n}. seviyeye kalan boyun bükme: {left}',
-    '{n}-деңгээлге чейин калган баш көтөрүү: {left}',
+  'Neck curls left until body level {n}: {left}': [
+    'Осталось подъёмов головы до уровня тела {n}: {left}',
+    '{n}. vücut seviyesine kalan boyun bükme: {left}',
+    'Дененин {n}-деңгээлине чейин калган баш көтөрүү: {left}',
   ],
   'Working muscles: the front and the sides of the neck': [
     'Работают мышцы передней и боковых сторон шеи',
@@ -271,15 +271,15 @@ export const EXERCISE_MESSAGES = {
     'Animasyon: dört ayak üzerinde boyun kaldırma nasıl yapılır',
     'Анимация: төрт аяктап туруп моюнду кантип түздөө керек',
   ],
-  'Every {n} neck extensions raise your level': [
-    'Каждые {n} разгибаний шеи повышают уровень',
-    'Her {n} boyun kaldırma seviyeni yükseltir',
-    'Моюнду ар бир {n} түздөө деңгээлиңизди көтөрөт',
+  'Every {n} neck extensions raise your body level': [
+    'Каждые {n} разгибаний шеи повышают уровень тела',
+    'Her {n} boyun kaldırma vücut seviyeni yükseltir',
+    'Моюнду ар бир {n} түздөө денеңиздин деңгээлин көтөрөт',
   ],
-  'Neck extensions left until level {n}: {left}': [
-    'Осталось разгибаний шеи до уровня {n}: {left}',
-    '{n}. seviyeye kalan boyun kaldırma: {left}',
-    '{n}-деңгээлге чейин калган моюн түздөө: {left}',
+  'Neck extensions left until body level {n}: {left}': [
+    'Осталось разгибаний шеи до уровня тела {n}: {left}',
+    '{n}. vücut seviyesine kalan boyun kaldırma: {left}',
+    'Дененин {n}-деңгээлине чейин калган моюн түздөө: {left}',
   ],
   'Working muscles: the back of the neck and the upper trapezius': [
     'Работают мышцы задней стороны шеи и верх трапеции',

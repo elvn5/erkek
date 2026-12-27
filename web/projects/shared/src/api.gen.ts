@@ -1599,9 +1599,14 @@ export interface components {
             completed: components["schemas"]["CompletedQuest"][];
             /** @description Null when every quest available so far is done */
             current: components["schemas"]["CurrentQuest"] | null;
+            /** @description The user's level: starts at 1 and grows by one with every xpPerLevel of experience */
+            level: number;
+            /** @description All the experience so far; only finished quests give it */
+            xp: number;
+            xpPerLevel: number;
         };
         Level: {
-            /** @description Starts at 1; every finished quest adds one, and so does every PerLevel of an exercise, such as every pushUpsPerLevel push-ups */
+            /** @description The level of the body, not the user's level in QuestPath. Starts at 1; every finished quest adds one, and so does every PerLevel of an exercise, such as every pushUpsPerLevel push-ups */
             level: number;
             questsCompleted: number;
             /** @description All push-ups so far */
@@ -1647,6 +1652,8 @@ export interface components {
             position: number;
             title: string;
             target: number;
+            /** @description The experience it gave */
+            xp: number;
             /** Format: date-time */
             completedAt: string;
         };
@@ -1764,11 +1771,13 @@ export interface components {
             /** @description How many times the action must be done */
             target: number;
             progress: number;
+            /** @description The experience it gives when it is finished */
+            xp: number;
             /** Format: date-time */
             startedAt: string | null;
             /** @description The card attached to the quest; bmi tells how to calculate the body mass index */
             card: string | null;
-            /** @description The section to read for the quest: nutrition or business */
+            /** @description The section to read for the quest: nutrition, business or relationships */
             section: string | null;
             /** @description Counted by the sets of the body training, one a day, and not by hand */
             training: boolean;
