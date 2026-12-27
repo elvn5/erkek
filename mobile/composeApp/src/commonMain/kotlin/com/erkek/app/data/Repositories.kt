@@ -137,6 +137,20 @@ class NotificationsRepository(private val api: ApiClient) {
     }
 }
 
+/** Whether the community is open and what waits there, for the badges. */
+class CommunityRepository(private val api: ApiClient) {
+    private val _state = MutableStateFlow<Community?>(null)
+    val state: StateFlow<Community?> = _state.asStateFlow()
+
+    suspend fun refresh() {
+        _state.value = api.community()
+    }
+
+    fun clear() {
+        _state.value = null
+    }
+}
+
 /**
  * Decoded images by URL (story covers and inline images), kept within a memory budget. Uploaded
  * images never change, so an entry never goes stale.
@@ -186,6 +200,7 @@ class AppContainer(val api: ApiClient, val preferences: AppPreferences) {
     val account = AccountRepository(api)
     val posts = PostsRepository(api)
     val notifications = NotificationsRepository(api)
+    val community = CommunityRepository(api)
     val images = ImageCache(api)
 
     /** Outlives screens: used for work that must finish after the UI moved on (sign-out). */
@@ -205,5 +220,6 @@ class AppContainer(val api: ApiClient, val preferences: AppPreferences) {
         account.clear()
         posts.clear()
         notifications.clear()
+        community.clear()
     }
 }

@@ -6,6 +6,7 @@ import { AuthService, Logo } from '@erkek/shared';
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
 import { filter, map } from 'rxjs';
+import { CommunityService } from '../core/community.service';
 import { displayName } from '../core/format';
 import { TPipe, t } from '../core/i18n/i18n';
 import { UnreadService } from '../core/unread.service';
@@ -40,6 +41,19 @@ import { Footer } from './footer';
           <i class="pi pi-pen-to-square" aria-hidden="true"></i
           ><span class="topbar-write-label">{{ 'Write' | t }}</span>
         </a>
+        @if (community.unlocked()) {
+          <a
+            routerLink="/community"
+            routerLinkActive="active"
+            class="topbar-btn"
+            [class.topbar-alert]="community.waiting() > 0"
+            [attr.aria-label]="
+              community.waiting() > 0 ? ('Community, {n} new' | t: { n: community.waiting() }) : ('Community' | t)
+            "
+          >
+            <i class="pi pi-comments"></i>
+          </a>
+        }
         <a
           routerLink="/notifications"
           routerLinkActive="active"
@@ -91,6 +105,7 @@ import { Footer } from './footer';
 export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly unread = inject(UnreadService);
+  protected readonly community = inject(CommunityService);
   private readonly router = inject(Router);
   protected name = displayName;
 
@@ -106,6 +121,7 @@ export class Shell {
 
   protected readonly profileMenu = computed<MenuItem[]>(() => {
     const unread = this.unread.count();
+    const waiting = this.community.waiting();
     return [
       {
         label: t('Notifications'),
@@ -117,6 +133,12 @@ export class Shell {
       { label: t('Body level-up'), icon: 'pi pi-chart-line', routerLink: '/level-up' },
       { label: t('Business'), icon: 'pi pi-briefcase', routerLink: '/business' },
       { label: t('Quests'), icon: 'pi pi-map', routerLink: '/quests' },
+      {
+        label: t('Community'),
+        icon: this.community.unlocked() ? 'pi pi-comments' : 'pi pi-lock',
+        routerLink: '/community',
+        badge: waiting > 0 ? (waiting > 99 ? '99+' : String(waiting)) : undefined,
+      },
       { label: t('Settings'), icon: 'pi pi-cog', routerLink: '/settings' },
       { separator: true },
       { label: t('Log out'), icon: 'pi pi-sign-out', command: () => this.logout() },
@@ -124,8 +146,11 @@ export class Shell {
   });
 
   constructor() {
-    // Polls the unread count in the browser while signed in (the server renders signed out).
-    if (isPlatformBrowser(inject(PLATFORM_ID)) && this.auth.isLoggedIn()) this.unread.start(inject(DestroyRef));
+    // Polls what is new in the browser while signed in (the server renders signed out).
+    if (isPlatformBrowser(inject(PLATFORM_ID)) && this.auth.isLoggedIn()) {
+      this.unread.start(inject(DestroyRef));
+      this.community.start(inject(DestroyRef));
+    }
   }
 
   private logout(): void {

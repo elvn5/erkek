@@ -29,6 +29,8 @@ type Server struct {
 	notifier *notify.Client
 	log      *slog.Logger
 	limiter  *rateLimiter
+	// Friend requests and messages, by user.
+	communityLimiter *rateLimiter
 }
 
 type Deps struct {
@@ -45,7 +47,8 @@ func New(d Deps) *Server {
 	return &Server{
 		cfg: d.Config, store: d.Store, admin: d.Admin, tokens: d.Tokens,
 		mailer: d.Mailer, notifier: d.Notifier, log: d.Log,
-		limiter: newRateLimiter(20, time.Minute),
+		limiter:          newRateLimiter(20, time.Minute),
+		communityLimiter: newRateLimiter(60, time.Minute),
 	}
 }
 
@@ -100,6 +103,7 @@ func (s *Server) Router() *gin.Engine {
 	me.PUT("/business/niches/:id/records/:day", s.putNicheRecord)
 	me.DELETE("/business/niches/:id/records/:day", s.deleteNicheRecord)
 	me.GET("/level", s.level)
+	me.GET("/community", s.community)
 	me.PUT("/push-ups/:id", s.addSet(store.PushUps))
 	me.PUT("/squats/:id", s.addSet(store.Squats))
 	me.PUT("/plank/:id", s.addSet(store.Plank))
@@ -141,6 +145,19 @@ func (s *Server) Router() *gin.Engine {
 	social.GET("/notifications", s.listNotifications)
 	social.GET("/notifications/unread-count", s.unreadNotifications)
 	social.POST("/notifications/read", s.readNotifications)
+
+	// Friends and private messages, for those who have finished three quests.
+	com := v1.Group("/community", s.requireAuth(), s.requireCommunity())
+	com.GET("/people", s.people)
+	com.GET("/friends", s.friends)
+	com.PUT("/friends/:username", s.limitWrites(), s.befriend)
+	com.DELETE("/friends/:username", s.unfriend)
+	com.GET("/blocks", s.blocked)
+	com.PUT("/blocks/:username", s.block)
+	com.DELETE("/blocks/:username", s.unblock)
+	com.GET("/chats/:username/messages", s.messages)
+	com.PUT("/chats/:username/messages/:id", s.limitWrites(), s.sendMessage)
+	com.POST("/chats/:username/read", s.readMessages)
 
 	notes := v1.Group("/notes", s.requireAuth())
 	notes.GET("", s.listNotes)

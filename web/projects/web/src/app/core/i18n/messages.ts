@@ -1,4 +1,5 @@
 import type { BusinessMessage } from './business-messages';
+import type { CommunityMessage } from './community-messages';
 import type { ExerciseMessage } from './exercise-messages';
 import type { GuideMessage } from './guide-messages';
 
@@ -24,6 +25,13 @@ export const MESSAGES = {
   Nutrition: ['Рацион', 'Beslenme', 'Тамактануу'],
   Business: ['Бизнес', 'İş kurma', 'Бизнес'],
   Quests: ['Квесты', 'Görevler', 'Квесттер'],
+  'Community, {n} new': ['Сообщество, нового: {n}', 'Topluluk, {n} yeni', 'Коомчулук, жаңысы: {n}'],
+  'The community is open: chat and make friends.': [
+    'Сообщество открыто: общайся и заводи друзей.',
+    'Topluluk açıldı: sohbet et ve arkadaş edin.',
+    'Коомчулук ачылды: баарлашып, дос күт.',
+  ],
+  'Open the community': ['Открыть сообщество', 'Topluluğu aç', 'Коомчулукту ачуу'],
   Settings: ['Настройки', 'Ayarlar', 'Жөндөөлөр'],
   'Log out': ['Выйти', 'Çıkış yap', 'Чыгуу'],
   Write: ['Написать', 'Yaz', 'Жазуу'],
@@ -693,4 +701,4 @@ export const MESSAGES = {
   'internal error': ['Внутренняя ошибка сервера', 'Sunucu hatası', 'Сервердин ички катасы'],
 } as const satisfies Record<string, readonly [ru: string, tr: string, ky: string]>;
 
-export type Message = keyof typeof MESSAGES | BusinessMessage | ExerciseMessage | GuideMessage;
+export type Message = keyof typeof MESSAGES | BusinessMessage | CommunityMessage | ExerciseMessage | GuideMessage;

@@ -148,6 +148,8 @@ interface Navigator {
     fun quests()
     fun guide(guide: Guide)
     fun business()
+    fun community()
+    fun chat(username: String)
     fun back()
 }
 

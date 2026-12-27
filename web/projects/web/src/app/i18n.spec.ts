@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { ThemeService } from '@erkek/shared';
 import { counted, joined, relativeTime } from './core/format';
 import { BUSINESS_MESSAGES } from './core/i18n/business-messages';
+import { COMMUNITY_MESSAGES } from './core/i18n/community-messages';
 import { EXERCISE_MESSAGES } from './core/i18n/exercise-messages';
 import { GUIDE_MESSAGES } from './core/i18n/guide-messages';
 import { lang, plural, setLang, t, tryT } from './core/i18n/i18n';
@@ -20,6 +21,7 @@ describe('languages', () => {
     for (const [key, [ru, tr, ky]] of Object.entries({
       ...MESSAGES,
       ...BUSINESS_MESSAGES,
+      ...COMMUNITY_MESSAGES,
       ...EXERCISE_MESSAGES,
       ...GUIDE_MESSAGES,
     })) {

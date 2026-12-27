@@ -1,0 +1,68 @@
+/** What the community (friends and chats) says, as in MESSAGES. Only its pages load it, see addMessages(). */
+export const COMMUNITY_MESSAGES = {
+  Chats: ['Чаты', 'Sohbetler', 'Чаттар'],
+  'The community is closed for now': [
+    'Сообщество пока закрыто',
+    'Topluluk şimdilik kapalı',
+    'Коомчулук азырынча жабык',
+  ],
+  'Finish three quests to chat and make friends with others who have done the same.': [
+    'Пройди три квеста, чтобы общаться и дружить с теми, кто тоже их прошёл.',
+    'Aynısını yapmış kişilerle sohbet edip arkadaş olmak için üç görevi tamamla.',
+    'Үч квестти бүтүрсөң, аларды бүтүргөн башкалар менен баарлашып, дос боло аласың.',
+  ],
+  'Quests finished': ['Квестов пройдено', 'Tamamlanan görevler', 'Бүткөн квесттер'],
+  'Go to the quests': ['К квестам', 'Görevlere git', 'Квесттерге өтүү'],
+  'Friend requests': ['Заявки в друзья', 'Arkadaşlık istekleri', 'Достук сурамдары'],
+  'Requests you sent': ['Отправленные заявки', 'Gönderdiğin istekler', 'Сен жөнөткөн сурамдар'],
+  Friends: ['Друзья', 'Arkadaşlar', 'Достор'],
+  Accept: ['Принять', 'Kabul et', 'Кабыл алуу'],
+  Decline: ['Отклонить', 'Reddet', 'Четке кагуу'],
+  'Take back': ['Отозвать', 'Geri al', 'Кайтарып алуу'],
+  'Add friend': ['В друзья', 'Arkadaş ekle', 'Дос кылуу'],
+  Message: ['Написать', 'Mesaj yaz', 'Жазуу'],
+  'No friends yet': ['Друзей пока нет', 'Henüz arkadaşın yok', 'Азырынча досторуң жок'],
+  'Find people who have finished three quests too and ask them to be friends.': [
+    'Найди тех, кто тоже прошёл три квеста, и позови их в друзья.',
+    'Üç görevi tamamlamış kişileri bul ve onlara arkadaşlık isteği gönder.',
+    'Үч квестти бүтүргөндөрдү таап, аларга достук сурамын жөнөт.',
+  ],
+  'Find people': ['Найти людей', 'Kişileri bul', 'Адамдарды табуу'],
+  'Search by name': ['Поиск по имени', 'İsimle ara', 'Аты боюнча издөө'],
+  'Nobody here yet': ['Здесь пока никого нет', 'Burada henüz kimse yok', 'Бул жерде азырынча эч ким жок'],
+  'Nobody found': ['Никого не нашлось', 'Kimse bulunamadı', 'Эч ким табылган жок'],
+  'Those who finish three quests will show up here.': [
+    'Здесь появятся те, кто пройдёт три квеста.',
+    'Üç görevi tamamlayanlar burada görünecek.',
+    'Үч квестти бүтүргөндөр ушул жерде көрүнөт.',
+  ],
+  'Say hello': ['Поздоровайся', 'Merhaba de', 'Салам айт'],
+  'You: {text}': ['Ты: {text}', 'Sen: {text}', 'Сен: {text}'],
+  Blocked: ['Заблокированные', 'Engellenenler', 'Бөгөттөлгөндөр'],
+  Block: ['Заблокировать', 'Engelle', 'Бөгөттөө'],
+  Unblock: ['Разблокировать', 'Engeli kaldır', 'Бөгөттөн чыгаруу'],
+  'Remove from friends': ['Удалить из друзей', 'Arkadaşlıktan çıkar', 'Достордон чыгаруу'],
+  'Open profile': ['Открыть профиль', 'Profili aç', 'Профилди ачуу'],
+  'Remove @{name} from friends? The chat will close.': [
+    'Удалить @{name} из друзей? Чат закроется.',
+    '@{name} arkadaşlıktan çıkarılsın mı? Sohbet kapanacak.',
+    '@{name} достордон чыгарылсынбы? Чат жабылат.',
+  ],
+  'Block @{name}? You will not see each other in the community.': [
+    'Заблокировать @{name}? Вы не будете видеть друг друга в сообществе.',
+    '@{name} engellensin mi? Toplulukta birbirinizi görmeyeceksiniz.',
+    '@{name} бөгөттөлсүнбү? Коомчулукта бири-бириңерди көрбөйсүңөр.',
+  ],
+  'Write a message': ['Напиши сообщение', 'Bir mesaj yaz', 'Билдирүү жаз'],
+  Send: ['Отправить', 'Gönder', 'Жөнөтүү'],
+  'Earlier messages': ['Более ранние сообщения', 'Önceki mesajlar', 'Мурунку билдирүүлөр'],
+  'No messages yet': ['Сообщений пока нет', 'Henüz mesaj yok', 'Азырынча билдирүү жок'],
+  Read: ['Прочитано', 'Okundu', 'Окулду'],
+  'You can only write to friends': [
+    'Писать можно только друзьям',
+    'Yalnızca arkadaşlarına yazabilirsin',
+    'Досторго гана жаза аласың',
+  ],
+} as const satisfies Record<string, readonly [ru: string, tr: string, ky: string]>;
+
+export type CommunityMessage = keyof typeof COMMUNITY_MESSAGES;

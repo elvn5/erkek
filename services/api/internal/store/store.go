@@ -89,7 +89,7 @@ var (
 		"logout": true, "register": true, "signup": true, "signin": true, "admin": true, "api": true, "search": true,
 		"status": true, "compose": true, "about": true, "help": true, "support": true, "root": true, "system": true,
 		"erkek": true, "verify_email": true, "i": true, "quests": true, "write": true,
-		"nutrition": true, "business": true,
+		"nutrition": true, "business": true, "community": true,
 	}
 )
 
