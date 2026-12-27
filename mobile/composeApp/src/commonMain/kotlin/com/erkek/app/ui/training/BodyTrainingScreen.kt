@@ -67,6 +67,8 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -115,6 +117,7 @@ import com.erkek.app.resources.pushup_side
 import com.erkek.app.resources.pushup_start
 import com.erkek.app.resources.pushup_top
 import com.erkek.app.resources.pushup_up
+import com.erkek.app.resources.training_why
 import com.erkek.app.ui.KeepScreenOn
 import com.erkek.app.ui.UiError
 import com.erkek.app.ui.quests.GoldProgress
@@ -135,6 +138,8 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 private val Work = Color(0xFFF4212E)
+/** The card about the exercise is blue whatever the accent colour is. */
+private val WhyBlue = Color(0xFF1D5FD1)
 
 /** The repetitions in what was typed: its digits, up to [max]; 0 without any. */
 fun typedReps(text: String, max: Int): Int =
@@ -241,10 +246,15 @@ fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // On a phone on its side the controls stand next to the scene.
         val beside = maxHeight < 520.dp && maxWidth > maxHeight
+        // A wide screen has room for the card next to the scene; elsewhere it leaves during a set.
+        val wide = !beside && maxWidth >= 840.dp
+        val showWhy = wide || vm.step == BodyTrainingViewModel.Step.Idle
+        var whyHeight by remember { mutableStateOf(0.dp) }
+        val density = LocalDensity.current
         ExerciseCanvas(
             vm, beside,
-            left = left, top = top + HEADER,
-            right = right + if (beside) PANEL_WIDTH else 0.dp,
+            left = left, top = top + HEADER + if (showWhy && !wide && !beside) whyHeight + 16.dp else 0.dp,
+            right = right + if (beside) PANEL_WIDTH else if (wide) WHY_WIDTH + 24.dp else 0.dp,
             // Next to the controls the scene stays where it is, under the keyboard: there is no room above it.
             bottom = if (beside) WindowInsets.systemBars.asPaddingValues().calculateBottomPadding() + 8.dp else bottom + PANEL_HEIGHT,
         )
@@ -265,10 +275,26 @@ fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
             }
             TextButton(onClick = { showHow = true }) { Text(stringResource(Res.string.pushup_how), fontWeight = FontWeight.Bold) }
         }
+        if (showWhy) {
+            WhyCard(
+                vm.training, titled = !beside,
+                Modifier
+                    .align(if (beside || wide) Alignment.TopEnd else Alignment.TopCenter)
+                    .padding(start = left + 16.dp, top = top + HEADER + 8.dp, end = right + 16.dp)
+                    .then(
+                        when {
+                            beside -> Modifier.width(PANEL_WIDTH - 32.dp).heightIn(max = (maxHeight - top - HEADER - 8.dp - bottom - PANEL_HEIGHT).coerceAtLeast(0.dp))
+                            wide -> Modifier.width(WHY_WIDTH)
+                            else -> Modifier.widthIn(max = 588.dp).fillMaxWidth().heightIn(max = 180.dp)
+                        },
+                    )
+                    .onSizeChanged { whyHeight = with(density) { it.height.toDp() } },
+            )
+        }
         Column(
             Modifier
                 .align(if (beside) Alignment.BottomEnd else Alignment.BottomCenter)
-                .padding(end = right, bottom = bottom + 16.dp)
+                .padding(end = right + if (wide) WHY_WIDTH + 24.dp else 0.dp, bottom = bottom + 16.dp)
                 .widthIn(max = if (beside) PANEL_WIDTH else 420.dp)
                 .fillMaxWidth()
                 .heightIn(min = PANEL_HEIGHT - 16.dp)
@@ -282,6 +308,22 @@ fun BodyTrainingScreen(vm: BodyTrainingViewModel) {
 private val HEADER = 64.dp
 private val PANEL_HEIGHT = 196.dp
 private val PANEL_WIDTH = 260.dp
+private val WHY_WIDTH = 304.dp
+
+/** What the exercise is good for and which muscles it builds; without the title where there is little room. */
+@Composable
+private fun WhyCard(training: Training, titled: Boolean, modifier: Modifier) = Column(
+    modifier.clip(RoundedCornerShape(16.dp)).background(WhyBlue).verticalScroll(rememberScrollState()).padding(14.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+) {
+    if (titled) Text(stringResource(Res.string.training_why), color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+    Text(stringResource(training.why), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // The dot has the colour of the working muscles on the canvas.
+        Box(Modifier.size(12.dp).background(Work, CircleShape).border(2.dp, Color.White, CircleShape))
+        Text(stringResource(training.muscles), color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+    }
+}
 
 @Composable
 private fun ColumnScope.Controls(vm: BodyTrainingViewModel) {

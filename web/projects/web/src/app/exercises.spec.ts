@@ -6,7 +6,7 @@ import { Level } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
 import { setLang } from './core/i18n/i18n';
 import { BodyTrainingPage } from './pages/body-training';
-import { ExerciseId } from './pages/exercises';
+import { EXERCISES, ExerciseId } from './pages/exercises';
 import { Vec, add, dot, matrices, momentAt, sub } from './ui/exercise';
 import { ExerciseCanvas } from './ui/exercise-canvas';
 import { Orbit, VIEWS, camera } from './ui/orbit';
@@ -297,6 +297,9 @@ describe('exercises', () => {
   ] as const)('asks how many of $id he did in a set and saves it once', async ({ id, plural, reps }) => {
     const { http, el, click, type, settle, toast, level } = await open(id, { [reps]: 95 });
     expect(el.textContent).toContain(`${plural} left until body level 2: 5`);
+    const why = el.querySelector('.why')!.textContent;
+    expect(why).toContain(EXERCISES[id].why);
+    expect(why).toContain(EXERCISES[id].muscles);
 
     await click('Start a set');
     // Nothing is counted for him.

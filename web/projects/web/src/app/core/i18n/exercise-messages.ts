@@ -301,6 +301,42 @@ export const EXERCISE_MESSAGES = {
     'Başını sırtınla aynı hizaya veya biraz yukarısına kadar kaldır. Geriye atma.',
     'Башыңызды белиңиз менен бир түз сызыкка же бир аз өйдө көтөрүңүз. Артка чалкалатпаңыз.',
   ],
+  'Why do this exercise': ['Зачем это упражнение', 'Bu egzersiz neden gerekli', 'Бул көнүгүү эмне үчүн керек'],
+  'Builds a broad chest and strong arms, and teaches the core to hold the body straight.': [
+    'Делает грудь шире, а руки сильнее, и учит пресс держать корпус ровно.',
+    'Göğsü genişletir, kolları güçlendirir ve karna gövdeyi düz tutmayı öğretir.',
+    'Көкүрөктү кеңейтип, колду күчөтөт жана ичти денени түз кармоого үйрөтөт.',
+  ],
+  'Builds strong legs and firm glutes. It makes stairs, running and lifting easier.': [
+    'Делает ноги сильными, а ягодицы упругими. Легче подниматься по лестнице, бегать и поднимать тяжести.',
+    'Bacakları güçlendirir, kalçayı sıkılaştırır. Merdiven çıkmak, koşmak ve yük kaldırmak kolaylaşır.',
+    'Бутту күчтүү, жамбашты чыйрак кылат. Тепкичке чыгуу, чуркоо жана оор көтөрүү жеңилдейт.',
+  ],
+  'Strengthens the core that supports the lower back, and helps you keep a good posture.': [
+    'Укрепляет мышцы кора, которые поддерживают поясницу, и помогает держать осанку.',
+    'Beli destekleyen gövde kaslarını güçlendirir ve dik durmana yardım eder.',
+    'Белди кармаган булчуңдарды чыңдап, келбетти түз кармоого жардам берет.',
+  ],
+  'Makes the shoulders wider and stronger without weights and prepares you for the handstand push-up.': [
+    'Делает плечи шире и сильнее без гантелей и готовит к отжиманиям в стойке на руках.',
+    'Omuzları ağırlıksız genişletip güçlendirir ve amuda kalkarak şınava hazırlar.',
+    'Ийинди гантелсиз кеңейтип күчөтөт жана колго туруп түртүнүүгө даярдайт.',
+  ],
+  'Strengthens the sides of the waist and the shoulder, so that the body stays steady when you turn or carry a load.': [
+    'Укрепляет бока и плечо, чтобы корпус был устойчивым при поворотах и переноске тяжестей.',
+    'Belin yanlarını ve omzu güçlendirir; dönerken ve yük taşırken gövde sağlam durur.',
+    'Капталды жана ийинди чыңдайт: бурулганда жана жүк көтөргөндө дене бекем турат.',
+  ],
+  'Makes the neck thicker and stronger from the front and helps to hold the head straight.': [
+    'Делает шею толще и сильнее спереди и помогает ровно держать голову.',
+    'Boynu önden kalınlaştırıp güçlendirir ve başı dik tutmaya yardım eder.',
+    'Моюнду алдынан жоонойтуп күчөтөт жана башты түз кармоого жардам берет.',
+  ],
+  'Strengthens the back of the neck, which holds the head when you sit at a screen for long.': [
+    'Укрепляет заднюю сторону шеи, которая держит голову, когда вы долго сидите за экраном.',
+    'Uzun süre ekran başında otururken başı taşıyan enseyi güçlendirir.',
+    'Экран алдында көп отурганда башты кармап турган моюндун артын чыңдайт.',
+  ],
 } as const satisfies Record<string, readonly [ru: string, tr: string, ky: string]>;
 
 export type ExerciseMessage = keyof typeof EXERCISE_MESSAGES;

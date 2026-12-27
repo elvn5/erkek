@@ -1,4 +1,5 @@
 // Builds the man of the body training, one model for every exercise: node scripts/exercise-models.mts
+// Only some of them: node scripts/exercise-models.mts squat-man.bin plank-man.bin
 //
 // He is sculpted from smooth shapes (signed distance functions) in the pose of the exercise's restDepth, turned into
 // triangles and written to a file that the website and the mobile app both draw:
@@ -61,7 +62,7 @@ const COLOR = {
   shoe: 3,
   sole: 4,
   hair: 5,
-  beard: 6,
+  // 6 was the beard: it stays free, as a browser may still keep a model that has it.
   eye: 7,
   dark: 8,
   lips: 9,
@@ -142,12 +143,24 @@ const legs = both(
     ball([34, 2.8, 10.6], [9, 4, 3.4], 0.06),
   ),
 );
-const hips = all(
-  5,
-  ball([94, 0, 0], [11, 9, 15]),
-  both(ball([88, 5, 7.6], [9.5, 7.6, 7.8], -0.15)),
+/** Round and high, fullest above the middle, with a clear fold over the thigh. */
+const glutes = both(
+  all(
+    3,
+    ball([90, 5.4, 7.5], [9.6, 7.9, 7.6], -0.12),
+    ball([92.5, 3, 10], [7, 5.8, 5.2], -0.15), // the upper outer part
+  ),
 );
-const pecs = both(ball([128.5, -7.6, 7.6], [8.6, 5.2, 8.8], 0.12));
+const hips: Sdf = (p) => join(ball([94, 0, 0], [11, 9, 15])(p), glutes(p), 4);
+/** Two flat plates: full at the lower edge, running up to the collarbone and out to the shoulder. */
+const pecs = both(
+  all(
+    3,
+    ball([127, -7.4, 8], [6.6, 4.9, 8.4], 0.1),
+    ball([132.6, -5.9, 7.8], [7, 4.9, 8.4], 0.2),
+    limb([129.5, -6.2, 10.5], 3.6, [134.5, -3.6, 13.5], 3.4),
+  ),
+);
 const abs = both(
   all(
     0.7,
@@ -190,6 +203,7 @@ const skull = all(
 const face: Sdf = (p) => {
   let d = join(skull(p), ball([3.8, -4.2, 0], [5.6, 5.4, 5.6])(p), 3); // the jaw
   d = join(d, both(limb([1.4, -7.4, 1.4], 1.9, [4.4, -1.2, 4.6], 1.8))(p), 1.6);
+  d = join(d, ball([1.5, -8, 0], [2, 1.9, 2.5])(p), 1.8); // the chin
   d = join(d, both(ball([8.6, -6.6, 4], [2, 2.4, 2.2]))(p), 1.6); // the cheekbones
   d = join(d, both(limb([13.4, -8.6, 1.2], 1, [13.2, -7.2, 5], 1))(p), 1.4); // the brows
   d = cut(d, -both(ball([11.3, -10, 3.1], [1.5, 1.6, 1.9]))(p), 1); // the eye sockets
@@ -253,15 +267,6 @@ const hair: Sdf = (p) => {
     skull(p) - 0.35 - 0.5 * smooth((p[0] - 9) / 9),
     Math.max(front, nape),
     1.2,
-  );
-};
-// A short beard: a moustache, and low on the cheeks along the jaw.
-const beard: Sdf = (p) => {
-  const edge = 7.3 - 2.8 * smooth((Math.abs(p[2]) - 1.9) / 1.8);
-  return cut(
-    cut(face(p) - 0.22, (p[0] - edge) * 0.7, 0.6),
-    Math.max(p[1] - 0.2, -2.2 - p[0]),
-    0.9,
   );
 };
 const lips = all(
@@ -516,7 +521,6 @@ function meshFace(m: Man) {
   const part = (s: Sdf, r: number, step: number, color: number) =>
     mesh(inFrame(m.head, s), ...headBox(m, r), step, plain(m.headBone, color));
   part(hair, 17, 1.5, COLOR.hair);
-  part(beard, 17, 0.95, COLOR.beard);
   part(lips, 15, 0.7, COLOR.lips);
   part(eyes, 15, 0.65, COLOR.eye);
   part(irises, 15, 0.45, COLOR.dark);
@@ -621,7 +625,6 @@ function buildProne(
 }
 
 const waist = ball([110, -2, 0], [16, 8, 13.4]);
-const seat = both(ball([88, 5.6, 7.6], [9, 7.6, 7.8], -0.15));
 
 const buildPushUp = () =>
   buildProne(PUSH_UP, 0.42, (p, arm, cloth) =>
@@ -632,7 +635,7 @@ const buildPlank = () =>
     Math.max(
       near(abs, p, 2),
       near(waist, p, 2.5) * smooth((4 - p[1]) / 6),
-      near(seat, p, 2.6) * 0.7,
+      near(glutes, p, 3.6) * 0.7,
       arm * 0.7,
     ),
   );
@@ -765,7 +768,6 @@ function buildBent(x: Bent) {
   const acrossKnee = unit(add(shinF.x, thighF.x));
   const quads = ball([19, -4, 0.4], [18, 5.6, 6.8], -0.05);
   const hamstrings = ball([20, 3.6, -0.4], [14, 5.4, 6]);
-  const glutes = both(ball([88, 5.6, 7.6], [9, 7.6, 7.8], -0.15));
 
   /** The legs and the hips, the same on both sides; elsewhere all of it belongs to the body. */
   const legSkin = (p: Vec): Skin => {
@@ -777,11 +779,14 @@ function buildBent(x: Bent) {
       Math.max(
         near(quads, onThigh, 3.6),
         near(hamstrings, onThigh, 3) * 0.6,
-        near(glutes, local(b, p), 2.6) * 0.9,
+        near(glutes, local(b, p), 3.6) * 0.9,
       );
     // Between the legs the skin stays with the body, so that they do not tear it apart.
+    // Behind, they part little by little: a short bend would crease the glutes when he stands up.
+    const bendOver = 17 + 13 * smooth((local(b, p)[1] + 2) / 8);
     const pastHip =
-      smooth(dot(sub(q, hip), fromHip) / 17 + 0.5) * smooth((q[2] + 0.5) / 4);
+      smooth(dot(sub(q, hip), fromHip) / bendOver + 0.5) *
+      smooth((q[2] + 0.5) / 4);
     if (pastHip < 1) return { a: BODY, b: THIGH + shift, w: pastHip, heat };
     return {
       a: SHIN + shift,
@@ -1154,7 +1159,7 @@ function buildSidePlankRaise() {
       Math.max(
         deltoid(m, p).middle,
         near(flank, q, 3) * 0.55,
-        near(seat, q, 2.6) * 0.3,
+        near(glutes, q, 3.6) * 0.3,
       )
     );
   };
@@ -1204,7 +1209,10 @@ function buildSidePlankRaise() {
 
 const root = new URL("..", import.meta.url);
 
+const only = process.argv.slice(2);
+
 function write(exercise: Exercise, build: () => void) {
+  if (only.length && !only.includes(exercise.model)) return;
   vertices = [];
   indices = [];
   build();

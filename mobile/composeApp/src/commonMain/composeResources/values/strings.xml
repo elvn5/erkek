@@ -382,6 +382,8 @@
     <string name="pushup_down">Down: breathe in</string>
     <string name="pushup_up">Up: breathe out</string>
     <string name="cd_pushup">Animation: how to do a push-up</string>
+    <string name="training_why">Why do this exercise</string>
+    <string name="pushup_why">Builds a broad chest and strong arms, and teaches the core to hold the body straight.</string>
     <string name="pushup_muscles">Working muscles: chest, triceps, shoulders and core</string>
     <string name="pushup_how">How to do it</string>
     <string name="pushup_step_hands">Place your hands slightly wider than your shoulders.</string>
@@ -409,6 +411,7 @@
     <string name="cd_squat">Animation: how to do a squat</string>
     <string name="squat_per_level">Every %1$d squats raise your body level</string>
     <string name="squat_left">Squats left until body level %1$d: %2$s</string>
+    <string name="squat_why">Builds strong legs and firm glutes. It makes stairs, running and lifting easier.</string>
     <string name="squat_muscles">Working muscles: thighs and glutes</string>
     <string name="squat_step_stand">Stand with your feet shoulder-width apart, toes turned slightly out.</string>
     <string name="squat_step_hips">Push your hips back and bend your knees in the direction of your toes. Keep your back straight.</string>
@@ -418,6 +421,7 @@
     <string name="cd_plank">Animation: how to hold a plank</string>
     <string name="plank_per_level">Every %1$d minutes of plank raise your body level</string>
     <string name="plank_left">Plank left until body level %1$d: %2$s</string>
+    <string name="plank_why">Strengthens the core that supports the lower back, and helps you keep a good posture.</string>
     <string name="plank_muscles">Working muscles: core, shoulders and glutes</string>
     <string name="plank_step_arms">Put your forearms on the floor, elbows right under your shoulders.</string>
     <string name="plank_step_line">Stand on your toes and keep your body in one line from head to heels.</string>
@@ -435,6 +439,7 @@
     <string name="cd_pike">Animation: how to do a pike push-up</string>
     <string name="pike_per_level">Every %1$d pike push-ups raise your body level</string>
     <string name="pike_left">Pike push-ups left until body level %1$d: %2$s</string>
+    <string name="pike_why">Makes the shoulders wider and stronger without weights and prepares you for the handstand push-up.</string>
     <string name="pike_muscles">Working muscles: front deltoids, triceps and upper chest</string>
     <string name="pike_step_corner">Stand on your hands and toes and push your hips up, so that your body makes a corner. Keep your legs straight.</string>
     <string name="pike_step_hands">Place your hands slightly wider than your shoulders, fingers ahead.</string>
@@ -445,6 +450,7 @@
     <string name="cd_side_plank">Animation: how to raise your hips in a side plank</string>
     <string name="side_plank_per_level">Every %1$d side plank raises raise your body level</string>
     <string name="side_plank_left">Side plank raises left until body level %1$d: %2$s</string>
+    <string name="side_plank_why">Strengthens the sides of the waist and the shoulder, so that the body stays steady when you turn or carry a load.</string>
     <string name="side_plank_muscles">Working muscles: middle deltoid of the lower arm and the side of the core</string>
     <string name="side_plank_step_lie">Lie on your side and stand on your forearm, the elbow right under your shoulder, one foot on the other.</string>
     <string name="side_plank_step_up">Raise your hips until your body is one straight line.</string>
@@ -455,6 +461,7 @@
     <string name="cd_neck_curl">Animation: how to do a neck curl</string>
     <string name="neck_curl_per_level">Every %1$d neck curls raise your body level</string>
     <string name="neck_curl_left">Neck curls left until body level %1$d: %2$s</string>
+    <string name="neck_curl_why">Makes the neck thicker and stronger from the front and helps to hold the head straight.</string>
     <string name="neck_curl_muscles">Working muscles: the front and the sides of the neck</string>
     <string name="neck_curl_step_lie">Lie on your back, bend your knees and put your arms along your body.</string>
     <string name="neck_curl_step_up">Slowly raise your head and bring your chin to your chest. Your shoulders stay on the floor.</string>
@@ -465,6 +472,7 @@
     <string name="cd_neck_extension">Animation: how to do a neck extension on all fours</string>
     <string name="neck_extension_per_level">Every %1$d neck extensions raise your body level</string>
     <string name="neck_extension_left">Neck extensions left until body level %1$d: %2$s</string>
+    <string name="neck_extension_why">Strengthens the back of the neck, which holds the head when you sit at a screen for long.</string>
     <string name="neck_extension_muscles">Working muscles: the back of the neck and the upper trapezius</string>
     <string name="neck_extension_step_stand">Stand on all fours: your hands under your shoulders, your knees under your hips, your back straight.</string>
     <string name="neck_extension_step_down">Slowly lower your head and bring your chin to your chest.</string>

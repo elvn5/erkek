@@ -27,6 +27,8 @@ export interface ExerciseInfo {
   animation: Message;
   perLevel: Message;
   left: Message;
+  /** What it is good for. */
+  why: Message;
   muscles: Message;
   steps: Message[];
   pace: Message;
@@ -46,6 +48,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     animation: 'Animation: how to do a push-up',
     perLevel: 'Every {n} push-ups raise your body level',
     left: 'Push-ups left until body level {n}: {left}',
+    why: 'Builds a broad chest and strong arms, and teaches the core to hold the body straight.',
     muscles: 'Working muscles: chest, triceps, shoulders and core',
     steps: [
       'Place your hands slightly wider than your shoulders.',
@@ -66,6 +69,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     animation: 'Animation: how to do a squat',
     perLevel: 'Every {n} squats raise your body level',
     left: 'Squats left until body level {n}: {left}',
+    why: 'Builds strong legs and firm glutes. It makes stairs, running and lifting easier.',
     muscles: 'Working muscles: thighs and glutes',
     steps: [
       'Stand with your feet shoulder-width apart, toes turned slightly out.',
@@ -86,6 +90,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     animation: 'Animation: how to hold a plank',
     perLevel: 'Every {n} minutes of plank raise your body level',
     left: 'Plank left until body level {n}: {left}',
+    why: 'Strengthens the core that supports the lower back, and helps you keep a good posture.',
     muscles: 'Working muscles: core, shoulders and glutes',
     steps: [
       'Put your forearms on the floor, elbows right under your shoulders.',
@@ -106,6 +111,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     animation: 'Animation: how to do a pike push-up',
     perLevel: 'Every {n} pike push-ups raise your body level',
     left: 'Pike push-ups left until body level {n}: {left}',
+    why: 'Makes the shoulders wider and stronger without weights and prepares you for the handstand push-up.',
     muscles: 'Working muscles: front deltoids, triceps and upper chest',
     steps: [
       'Stand on your hands and toes and push your hips up, so that your body makes a corner. Keep your legs straight.',
@@ -126,6 +132,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     animation: 'Animation: how to raise your hips in a side plank',
     perLevel: 'Every {n} side plank raises raise your body level',
     left: 'Side plank raises left until body level {n}: {left}',
+    why: 'Strengthens the sides of the waist and the shoulder, so that the body stays steady when you turn or carry a load.',
     muscles: 'Working muscles: middle deltoid of the lower arm and the side of the core',
     steps: [
       'Lie on your side and stand on your forearm, the elbow right under your shoulder, one foot on the other.',
@@ -146,6 +153,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     animation: 'Animation: how to do a neck curl',
     perLevel: 'Every {n} neck curls raise your body level',
     left: 'Neck curls left until body level {n}: {left}',
+    why: 'Makes the neck thicker and stronger from the front and helps to hold the head straight.',
     muscles: 'Working muscles: the front and the sides of the neck',
     steps: [
       'Lie on your back, bend your knees and put your arms along your body.',
@@ -166,6 +174,7 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     animation: 'Animation: how to do a neck extension on all fours',
     perLevel: 'Every {n} neck extensions raise your body level',
     left: 'Neck extensions left until body level {n}: {left}',
+    why: 'Strengthens the back of the neck, which holds the head when you sit at a screen for long.',
     muscles: 'Working muscles: the back of the neck and the upper trapezius',
     steps: [
       'Stand on all fours: your hands under your shoulders, your knees under your hips, your back straight.',
