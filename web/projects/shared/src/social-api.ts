@@ -100,8 +100,8 @@ export class SocialApi {
   }
 
   // ---- notifications ----
-  notifications(filter: 'all' | 'mentions', cursor?: string | null): Observable<NotificationPage> {
-    return this.http.get<NotificationPage>(`${this.base}/notifications`, { params: page({ filter }, cursor) });
+  notifications(cursor?: string | null): Observable<NotificationPage> {
+    return this.http.get<NotificationPage>(`${this.base}/notifications`, { params: page({}, cursor) });
   }
   unreadCount(): Observable<{ count: number }> {
     return this.http.get<{ count: number }>(`${this.base}/notifications/unread-count`);

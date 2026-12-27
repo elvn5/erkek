@@ -747,35 +747,61 @@ func (s *Store) Trends(ctx context.Context, limit int) ([]Trend, error) {
 
 // ---- notifications ----
 
+type notificationRow struct {
+	ID            string     `bun:"id"`
+	Kind          string     `bun:"kind"`
+	PostID        *string    `bun:"post_id"`
+	CreatedAt     time.Time  `bun:"created_at"`
+	ReadAt        *time.Time `bun:"read_at"`
+	ActorID       string     `bun:"actor_id"`
+	ActorUsername string     `bun:"actor_username"`
+	ActorName     string     `bun:"actor_name"`
+}
+
+const notificationSQL = `SELECT n.id, n.kind, n.post_id, n.created_at, n.read_at,
+			a.id AS actor_id, a.username AS actor_username, a.name AS actor_name
+		FROM notifications n JOIN users a ON a.id = n.actor_id`
+
 // Notifications lists the user's notifications; filter "mentions" keeps replies and mentions.
 func (s *Store) Notifications(ctx context.Context, userID, filter string, cur Cursor, limit int) (NotificationPage, error) {
 	kinds := "('like', 'repost', 'reply', 'mention', 'follow')"
 	if filter == "mentions" {
 		kinds = "('reply', 'mention')"
 	}
-	var rows []struct {
-		ID            string     `bun:"id"`
-		Kind          string     `bun:"kind"`
-		PostID        *string    `bun:"post_id"`
-		CreatedAt     time.Time  `bun:"created_at"`
-		ReadAt        *time.Time `bun:"read_at"`
-		ActorID       string     `bun:"actor_id"`
-		ActorUsername string     `bun:"actor_username"`
-		ActorName     string     `bun:"actor_name"`
-	}
-	err := s.db.NewRaw(`SELECT n.id, n.kind, n.post_id, n.created_at, n.read_at,
-			a.id AS actor_id, a.username AS actor_username, a.name AS actor_name
-		FROM notifications n JOIN users a ON a.id = n.actor_id
+	var rows []notificationRow
+	err := s.db.NewRaw(notificationSQL+`
 		WHERE n.user_id = ? AND n.kind IN `+kinds+` AND (n.created_at, n.id) < (?::timestamptz, ?::uuid)
 		ORDER BY n.created_at DESC, n.id DESC LIMIT ?`, userID, cur.At, cur.ID, limit+1).Scan(ctx, &rows)
 	if err != nil {
 		return NotificationPage{}, mapErr(err)
 	}
-	page := NotificationPage{Items: []Notification{}}
+	var page NotificationPage
 	if len(rows) > limit {
 		rows = rows[:limit]
 		page.NextCursor = encodeCursor(rows[limit-1].CreatedAt, rows[limit-1].ID)
 	}
+	page.Items, err = s.toNotifications(ctx, userID, rows)
+	return page, err
+}
+
+// NotificationByID loads one of the user's notifications.
+func (s *Store) NotificationByID(ctx context.Context, userID, id string) (Notification, error) {
+	var rows []notificationRow
+	if err := s.db.NewRaw(notificationSQL+` WHERE n.user_id = ? AND n.id = ?`, userID, id).Scan(ctx, &rows); err != nil {
+		return Notification{}, mapErr(err)
+	}
+	items, err := s.toNotifications(ctx, userID, rows)
+	if err != nil {
+		return Notification{}, err
+	}
+	if len(items) == 0 {
+		return Notification{}, ErrNotFound
+	}
+	return items[0], nil
+}
+
+// toNotifications adds the posts the rows refer to, as the user sees them.
+func (s *Store) toNotifications(ctx context.Context, userID string, rows []notificationRow) ([]Notification, error) {
 	var ids []string
 	for _, r := range rows {
 		if r.PostID != nil {
@@ -784,8 +810,9 @@ func (s *Store) Notifications(ctx context.Context, userID, filter string, cur Cu
 	}
 	posts, err := s.postsByID(ctx, userID, ids)
 	if err != nil {
-		return NotificationPage{}, err
+		return nil, err
 	}
+	items := make([]Notification, 0, len(rows))
 	for _, r := range rows {
 		n := Notification{
 			ID: r.ID, Kind: r.Kind, CreatedAt: r.CreatedAt, Read: r.ReadAt != nil,
@@ -796,9 +823,9 @@ func (s *Store) Notifications(ctx context.Context, userID, filter string, cur Cu
 				n.Post = &p
 			}
 		}
-		page.Items = append(page.Items, n)
+		items = append(items, n)
 	}
-	return page, nil
+	return items, nil
 }
 
 func (s *Store) UnreadNotifications(ctx context.Context, userID string) (int64, error) {

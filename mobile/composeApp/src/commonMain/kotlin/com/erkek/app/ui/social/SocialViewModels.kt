@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.erkek.app.data.AppContainer
 import com.erkek.app.data.FeedItem
 import com.erkek.app.data.Notification
+import com.erkek.app.data.Page
 import com.erkek.app.data.Post
 import com.erkek.app.data.PostDetail
 import com.erkek.app.data.Profile
@@ -182,26 +183,47 @@ class ExploreViewModel(private val container: AppContainer, initialQuery: String
 }
 
 class NotificationsViewModel(private val container: AppContainer) : ViewModel() {
-    private var marked = false
-
-    private fun pager(filter: String) = Paged(viewModelScope, { cursor ->
-        container.api.notifications(filter, cursor).also { page ->
-            container.posts.remember(page.items.mapNotNull { it.post })
-            // They stay highlighted on screen until the next visit, like on the web.
-            if (!marked) {
-                marked = true
-                container.background { container.notifications.markAllRead() }
-            }
-        }
-    })
-
-    val all: Paged<Notification> = pager("all")
-    val mentions: Paged<Notification> = pager("mentions")
+    val list: Paged<Notification> = Paged(viewModelScope, container.api::notifications, onPage = ::remember)
 
     init {
-        all.refresh()
-        mentions.refresh()
+        list.refresh()
+        viewModelScope.launch {
+            container.notifications.arrived.collect { n ->
+                remember(listOf(n))
+                val state = list.state.value
+                // A first page on its way would replace it, and may have been read before it was there.
+                if (state.refreshing || state.loading && state.items.isEmpty()) list.refresh(pull = state.refreshing)
+                else list.update { all -> listOf(n) + all.filter { it.id != n.id } }
+            }
+        }
+        viewModelScope.launch { container.notifications.missed.collect { catchUp() } }
     }
+
+    private fun remember(items: List<Notification>) = container.posts.remember(items.mapNotNull { it.post })
+
+    /** Puts what was missed on top; starts over if that is more than a page, or if older ones are gone. */
+    private suspend fun catchUp() {
+        val page = runCatching { container.api.notifications(null) }.getOrNull() ?: return
+        remember(page.items)
+        val state = list.state.value
+        if (state.loading && state.items.isEmpty() || state.refreshing) return
+        val merged = if (page.nextCursor == null && !state.done) null else mergeFresh(state.items, page)
+        if (merged == null) list.refresh(pull = state.items.isNotEmpty()) else list.update { merged }
+    }
+
+    /** They are on screen: the dot goes out, but they stay highlighted until the user leaves. */
+    fun seen() = container.background { container.notifications.markAllRead() }
+
+    fun left() {
+        if (container.notifications.unread.value == 0) list.update { all -> all.map { if (it.read) it else it.copy(read = true) } }
+    }
+}
+
+/** The loaded list with a fresh first page on top; null if the two do not overlap. */
+internal fun mergeFresh(loaded: List<Notification>, fresh: Page<Notification>): List<Notification>? {
+    if (fresh.nextCursor == null) return fresh.items
+    val at = loaded.indexOfFirst { it.id == fresh.items.lastOrNull()?.id }
+    return if (at < 0) null else fresh.items + loaded.drop(at + 1)
 }
 
 enum class ProfileTab(val api: String) { Posts("posts"), Replies("replies"), Likes("likes") }

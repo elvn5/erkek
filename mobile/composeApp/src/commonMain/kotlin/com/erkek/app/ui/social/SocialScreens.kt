@@ -56,6 +56,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -101,13 +102,10 @@ import com.erkek.app.resources.home_empty_for_you
 import com.erkek.app.resources.home_empty_for_you_text
 import com.erkek.app.resources.home_following
 import com.erkek.app.resources.home_for_you
-import com.erkek.app.resources.notifications_all
 import com.erkek.app.resources.notifications_empty
 import com.erkek.app.resources.notifications_empty_all
-import com.erkek.app.resources.notifications_empty_mentions
 import com.erkek.app.resources.notifications_followed
 import com.erkek.app.resources.notifications_liked
-import com.erkek.app.resources.notifications_mentions
 import com.erkek.app.resources.notifications_reposted
 import com.erkek.app.resources.notifications_title
 import com.erkek.app.resources.post_title
@@ -518,19 +516,16 @@ fun SectionTitle(text: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsScreen(vm: NotificationsViewModel) {
-    var tab by rememberTab()
+    DisposableEffect(vm) { onDispose { vm.left() } }
     Scaffold(
-        topBar = {
-            Column {
-                TopAppBar(title = { Text(stringResource(Res.string.notifications_title), fontWeight = FontWeight.Bold) })
-                SocialTabs(listOf(stringResource(Res.string.notifications_all), stringResource(Res.string.notifications_mentions)), tab) { tab = it }
-            }
-        },
+        topBar = { TopAppBar(title = { Text(stringResource(Res.string.notifications_title), fontWeight = FontWeight.Bold) }) },
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
     ) { padding ->
-        val paged = if (tab == 0) vm.all else vm.mentions
+        val paged = vm.list
         val state by paged.state.collectAsStateWithLifecycle()
         val deleted by LocalContainer.current.posts.deleted.collectAsStateWithLifecycle()
+        val unseen = state.items.count { !it.read }
+        LaunchedEffect(unseen) { if (unseen > 0) vm.seen() }
         val listState = rememberLazyListState()
         LoadMoreEffect(listState, paged::loadMore)
         PullToRefreshBox(state.refreshing, onRefresh = { paged.refresh(pull = true) }, modifier = Modifier.padding(padding).fillMaxSize()) {
@@ -544,7 +539,7 @@ fun NotificationsScreen(vm: NotificationsViewModel) {
                 pagedFooter(state, paged::retry) {
                     EmptyState(
                         stringResource(Res.string.notifications_empty),
-                        stringResource(if (tab == 0) Res.string.notifications_empty_all else Res.string.notifications_empty_mentions),
+                        stringResource(Res.string.notifications_empty_all),
                     )
                 }
             }

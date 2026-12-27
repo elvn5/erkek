@@ -5,6 +5,9 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -19,6 +22,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import androidx.compose.ui.graphics.ImageBitmap
 import org.jetbrains.compose.resources.decodeToImageBitmap
+import kotlin.math.min
+import kotlin.random.Random
 
 /** The signed-in user, shared by the screens that show or change it. */
 class AccountRepository(private val api: ApiClient) {
@@ -118,13 +123,55 @@ class PostsRepository(private val api: ApiClient) {
     }
 }
 
-/** Unread notifications count for the tab badge. */
-class NotificationsRepository(private val api: ApiClient) {
+/** New notifications and the unread count for the dot on the tab, received live while the app is on screen. */
+class NotificationsRepository(
+    private val api: ApiClient,
+    /** Listens until the connection ends. */
+    private val listen: suspend (suspend (LiveMessage) -> Unit) -> Unit = api::liveNotifications,
+) {
     private val _unread = MutableStateFlow(0)
     val unread: StateFlow<Int> = _unread.asStateFlow()
 
-    suspend fun refreshUnread() {
-        _unread.value = api.unreadCount()
+    private val _arrived = MutableSharedFlow<Notification>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Notifications as they are received. */
+    val arrived: SharedFlow<Notification> = _arrived.asSharedFlow()
+
+    private val _missed = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Some may have been missed: the list has to be loaded again. */
+    val missed: SharedFlow<Unit> = _missed.asSharedFlow()
+
+    private var wasReady = false
+
+    /**
+     * Stays connected until cancelled. A lost connection is re-established with growing delays; where
+     * WebSockets do not get through at all, the count is still loaded with every attempt.
+     */
+    suspend fun stayLive() {
+        var failures = 0
+        while (true) {
+            runCatching {
+                listen { message ->
+                    if (message.type == "ready") failures = 0
+                    receive(message)
+                }
+            }
+            currentCoroutineContext().ensureActive()
+            val wait = min(1_000L shl min(failures++, 6), 60_000L)
+            if (failures > 2) runCatching { _unread.value = api.unreadCount() }
+            // Spread out, so that clients do not all come back at once after a restart.
+            delay(wait / 2 + Random.nextLong(wait / 2))
+        }
+    }
+
+    private fun receive(message: LiveMessage) {
+        message.unread?.let { _unread.value = it }
+        message.notification?.let(_arrived::tryEmit)
+        if (message.type == "ready") {
+            if (wasReady || _unread.value > 0) _missed.tryEmit(Unit)
+            wasReady = true
+        }
     }
 
     suspend fun markAllRead() {
@@ -134,6 +181,7 @@ class NotificationsRepository(private val api: ApiClient) {
 
     fun clear() {
         _unread.value = 0
+        wasReady = false
     }
 }
 

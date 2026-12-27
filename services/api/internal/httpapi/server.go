@@ -29,6 +29,7 @@ type Server struct {
 	notifier *notify.Client
 	log      *slog.Logger
 	limiter  *rateLimiter
+	live     *liveHub
 }
 
 type Deps struct {
@@ -46,6 +47,7 @@ func New(d Deps) *Server {
 		cfg: d.Config, store: d.Store, admin: d.Admin, tokens: d.Tokens,
 		mailer: d.Mailer, notifier: d.Notifier, log: d.Log,
 		limiter: newRateLimiter(20, time.Minute),
+		live:    newLiveHub(),
 	}
 }
 
@@ -115,6 +117,9 @@ func (s *Server) Router() *gin.Engine {
 	public.GET("/users/:username", s.getProfile)
 	public.GET("/users/:username/posts", s.userPosts)
 	v1.GET("/sitemap.xml", s.sitemap)
+
+	// A WebSocket: browsers cannot add an Authorization header, so the token is its first message.
+	v1.GET("/notifications/live", s.liveNotifications)
 
 	social := v1.Group("", s.requireAuth())
 	social.POST("/posts", s.createPost)

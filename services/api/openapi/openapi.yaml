@@ -1031,6 +1031,28 @@ paths:
                 properties:
                   count: { type: integer }
         "401": { $ref: "#/components/responses/Error" }
+  /api/v1/notifications/live:
+    get:
+      tags: [notifications]
+      operationId: liveNotifications
+      summary: "WebSocket: new notifications and the unread count as they change"
+      description: |
+        The client's first message, within 10 seconds, is `{"token": "<access token>"}`; it sends nothing
+        after that. The server answers with a `ready` message and then sends a `LiveMessage` (JSON text)
+        for every change, made on any device. The socket outlives the access token and ends with the session.
+
+        Pages of other origins are refused. Close codes: `4401` the token was rejected or the session
+        signed out (renew the token, then reconnect), `1001` the server restarts, `1013` the client reads
+        too slowly. After any close, reconnect with a growing delay; `ready` then tells to load what was missed.
+      security: []
+      responses:
+        "101":
+          description: Switched to the WebSocket protocol; these are the messages of the server
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LiveMessage" }
+        "403": { description: The page's origin is not allowed }
+        "426": { description: Not a WebSocket handshake }
   /api/v1/notifications/read:
     post:
       tags: [notifications]
@@ -1951,6 +1973,22 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Notification" }
         nextCursor: { type: [string, "null"] }
+
+    LiveMessage:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [ready, notification, unread, ping]
+          description: |
+            `ready`: signed in, or changes may have been missed (load the list anew); `notification`: a new
+            one arrived; `unread`: some were read or removed; `ping`: sent every 30 seconds, longer silence
+            means the connection is dead.
+        unread: { type: integer, description: Unread notifications now; absent in `ping` }
+        notification:
+          description: Only with `notification`
+          $ref: "#/components/schemas/Notification"
 
     Stats:
       type: object

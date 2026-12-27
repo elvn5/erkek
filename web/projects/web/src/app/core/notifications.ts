@@ -24,6 +24,12 @@ export function notificationSnippet(n: Notification): string {
   return (n.post?.title || n.post?.body || '').replace(/\s+/g, ' ').trim();
 }
 
+/** Adds the next page, without what has already arrived live. */
+export function append(loaded: Notification[], page: Notification[]): Notification[] {
+  const ids = new Set(loaded.map((n) => n.id));
+  return [...loaded, ...page.filter((n) => !ids.has(n.id))];
+}
+
 /**
  * Puts a freshly loaded first page on top of the loaded list. Null means the two do not overlap
  * (more than a page of news), so the list has to start over from the fresh page.

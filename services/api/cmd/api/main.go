@@ -113,6 +113,12 @@ func run(log *slog.Logger) error {
 		}
 	}()
 
+	liveDone := make(chan struct{})
+	go func() {
+		defer close(liveDone)
+		srv.RunLive(ctx)
+	}()
+
 	errCh := make(chan error, 1)
 	go func() {
 		log.Info("api listening", "addr", cfg.HTTPAddr, "env", cfg.Env, "version", version)
@@ -129,7 +135,9 @@ func run(log *slog.Logger) error {
 	}
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	return httpSrv.Shutdown(shutdownCtx)
+	err = httpSrv.Shutdown(shutdownCtx)
+	<-liveDone // Shutdown does not know about WebSockets: RunLive says goodbye to them
+	return err
 }
 
 func probe() int {

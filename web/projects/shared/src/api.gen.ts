@@ -962,6 +962,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * WebSocket: new notifications and the unread count as they change
+         * @description The client's first message, within 10 seconds, is `{"token": "<access token>"}`; it sends nothing
+         *     after that. The server answers with a `ready` message and then sends a `LiveMessage` (JSON text)
+         *     for every change, made on any device. The socket outlives the access token and ends with the session.
+         *
+         *     Pages of other origins are refused. Close codes: `4401` the token was rejected or the session
+         *     signed out (renew the token, then reconnect), `1001` the server restarts, `1013` the client reads
+         *     too slowly. After any close, reconnect with a growing delay; `ready` then tells to load what was missed.
+         */
+        get: operations["liveNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/read": {
         parameters: {
             query?: never;
@@ -1662,6 +1688,19 @@ export interface components {
         NotificationPage: {
             items: components["schemas"]["Notification"][];
             nextCursor: string | null;
+        };
+        LiveMessage: {
+            /**
+             * @description `ready`: signed in, or changes may have been missed (load the list anew); `notification`: a new
+             *     one arrived; `unread`: some were read or removed; `ping`: sent every 30 seconds, longer silence
+             *     means the connection is dead.
+             * @enum {string}
+             */
+            type: "ready" | "notification" | "unread" | "ping";
+            /** @description Unread notifications now; absent in `ping` */
+            unread?: number;
+            /** @description Only with `notification` */
+            notification?: components["schemas"]["Notification"];
         };
         Stats: {
             users: number;
@@ -3322,6 +3361,40 @@ export interface operations {
                 };
             };
             401: components["responses"]["Error"];
+        };
+    };
+    liveNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Switched to the WebSocket protocol; these are the messages of the server */
+            101: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveMessage"];
+                };
+            };
+            /** @description The page's origin is not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a WebSocket handshake */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     readNotifications: {

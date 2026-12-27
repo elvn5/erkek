@@ -64,29 +64,16 @@
 .topbar-btn.active i {
   -webkit-text-stroke: 1px currentColor;
 }
-/* Unread notifications: a pulsing red glow. */
-.topbar-alert {
-  color: #f4212e;
-  animation: topbar-alert 1.6s ease-in-out infinite;
-}
-@keyframes topbar-alert {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 0 rgb(244 33 46 / 0.55),
-      0 0 6px 1px rgb(244 33 46 / 0.35);
-  }
-  50% {
-    box-shadow:
-      0 0 0 6px rgb(244 33 46 / 0),
-      0 0 18px 4px rgb(244 33 46 / 0.6);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .topbar-alert {
-    animation: none;
-    box-shadow: 0 0 10px 2px rgb(244 33 46 / 0.55);
-  }
+/* Unread notifications: a red dot on the bell's shoulder, cut out of it by a ring in the bar's colour. */
+.topbar-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #f4212e;
+  box-shadow: 0 0 0 2px var(--x-bg);
 }
 .topbar-avatar {
   display: inline-flex;

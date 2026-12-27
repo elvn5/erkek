@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
@@ -29,6 +30,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +50,7 @@ import androidx.navigation.toRoute
 import com.erkek.app.data.AppContainer
 import com.erkek.app.data.Post
 import com.erkek.app.resources.Res
+import com.erkek.app.resources.notifications_unread
 import com.erkek.app.resources.tab_explore
 import com.erkek.app.resources.tab_home
 import com.erkek.app.resources.tab_notifications
@@ -92,7 +97,6 @@ import com.erkek.app.ui.social.PostDetailViewModel
 import com.erkek.app.ui.social.ProfileScreen
 import com.erkek.app.ui.social.ProfileViewModel
 import com.erkek.app.ui.social.SocialIcons
-import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 
@@ -165,16 +169,12 @@ private fun MainGraph(container: AppContainer, appVersion: String) {
     val snackbar = remember { SnackbarHostState() }
     val me by container.account.user.collectAsStateWithLifecycle()
 
-    // The account is needed everywhere (own posts, own profile); the badge is polled like on the web.
+    // The account is needed everywhere (own posts, own profile).
     LaunchedEffect(Unit) { runCatching { container.account.refresh() } }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // Connected while the app is on screen; signing out leaves this graph and so disconnects.
     LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                runCatching { container.notifications.refreshUnread() }
-                delay(60_000)
-            }
-        }
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { container.notifications.stayLive() }
     }
 
     val navigator = remember(nav) {
@@ -306,7 +306,8 @@ private fun BottomBar(nav: NavHostController, container: AppContainer) {
                 onClick = { switchTab(nav, route) },
                 icon = {
                     if (route == NotificationsRoute && unread > 0) {
-                        BadgedBox(badge = { Badge { Text(if (unread > 99) "99+" else unread.toString()) } }) { Icon(icon, null) }
+                        val description = stringResource(Res.string.notifications_unread)
+                        BadgedBox(badge = { Badge(Modifier.size(9.dp).semantics { contentDescription = description }) }) { Icon(icon, null) }
                     } else {
                         Icon(icon, null)
                     }

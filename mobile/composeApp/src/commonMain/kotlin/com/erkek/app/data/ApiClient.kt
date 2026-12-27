@@ -7,6 +7,8 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.delete
 import io.ktor.client.request.forms.MultiPartFormDataContent
@@ -28,16 +30,23 @@ import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import io.ktor.websocket.Frame
+import io.ktor.websocket.readText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+
+/** Close code of the live socket for a rejected access token or a session that was signed out. */
+private const val LIVE_UNAUTHORIZED: Short = 4401
+private const val LIVE_SILENCE_MS = 75_000L
 
 /**
  * Typed client for the Erkek REST API (`/api/v1`).
@@ -71,6 +80,7 @@ class ApiClient(
             connectTimeoutMillis = 15_000
             requestTimeoutMillis = 30_000
         }
+        install(WebSockets)
         defaultRequest {
             url(apiRoot)
             contentType(ContentType.Application.Json)
@@ -310,14 +320,36 @@ class ApiClient(
 
     // ---- notifications ----
 
-    /** [filter]: all or mentions. */
-    suspend fun notifications(filter: String, cursor: String?): Page<Notification> =
-        getPage("notifications", cursor, "filter" to filter)
+    suspend fun notifications(cursor: String?): Page<Notification> = getPage("notifications", cursor)
 
     suspend fun unreadCount(): Int = authGet<UnreadCount>("notifications/unread-count").count
 
     suspend fun markNotificationsRead() {
         authorized { http.post("notifications/read") { bearerAuth(it) } }.ensureSuccess()
+    }
+
+    /**
+     * Listens to notifications over a WebSocket until the connection ends; cancel to hang up.
+     * If the server rejected the access token, it has been renewed on return: connect again.
+     */
+    suspend fun liveNotifications(onMessage: suspend (LiveMessage) -> Unit) {
+        val token = store.tokens?.accessToken ?: return
+        var rejected = false
+        // The scheme of the site, http or https, becomes ws or wss.
+        http.webSocket(apiRoot.replaceFirst("http", "ws") + "notifications/live") {
+            send(Frame.Text(json.encodeToString(LiveAuth(token))))
+            while (true) {
+                // The server speaks every 30 seconds: after a longer silence the connection is dead.
+                val next = withTimeoutOrNull(LIVE_SILENCE_MS) { incoming.receiveCatching() } ?: break
+                val frame = next.getOrNull()
+                if (frame == null) {
+                    rejected = closeReason.await()?.code == LIVE_UNAUTHORIZED
+                    break
+                }
+                if (frame is Frame.Text) onMessage(json.decodeFromString(frame.readText()))
+            }
+        }
+        if (rejected) refresh(usedAccessToken = token)
     }
 
     // ---- quests ----

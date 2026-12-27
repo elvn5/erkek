@@ -136,14 +136,12 @@
         <item quantity="other">%1$s gönderi</item>
     </plurals>
     <string name="notifications_title">Bildirimler</string>
-    <string name="notifications_all">Tümü</string>
-    <string name="notifications_mentions">Bahsetmeler</string>
+    <string name="notifications_unread">Okunmamış bildirimler</string>
     <string name="notifications_liked">gönderini beğendi</string>
     <string name="notifications_reposted">gönderini yeniden paylaştı</string>
     <string name="notifications_followed">seni takip etti</string>
     <string name="notifications_empty">Burada henüz bir şey yok</string>
     <string name="notifications_empty_all">Beğeniler, yeniden paylaşımlar, yanıtlar ve yeni takipçiler burada görünür.</string>
-    <string name="notifications_empty_mentions">Senden bahsedenler ve sana gelen yanıtlar burada görünür.</string>
     <string name="follow">Takip et</string>
     <string name="following">Takip ediliyor</string>
     <string name="unfollow">Takibi bırak</string>
