@@ -412,4 +412,42 @@
     <string name="neck_extension_step_down">Slowly lower your head and bring your chin to your chest.</string>
     <string name="neck_extension_step_up">Raise your head until it is in line with your back or a little higher. Do not throw it back.</string>
     <string name="training_pace">Start a set and keep his pace: the repetitions count themselves.</string>
+
+    <!-- community -->
+    <string name="community_title">Community</string>
+    <string name="community_open">Open the community</string>
+    <string name="community_opened">The community is open: chat and make friends.</string>
+    <string name="community_locked">The community is closed for now</string>
+    <string name="community_locked_text">Finish three quests to chat and make friends with others who have done the same.</string>
+    <string name="community_go_to_quests">Go to the quests</string>
+    <string name="community_chats">Chats</string>
+    <string name="community_people">People</string>
+    <string name="community_incoming">Friend requests</string>
+    <string name="community_outgoing">Requests you sent</string>
+    <string name="community_friends">Friends</string>
+    <string name="community_accept">Accept</string>
+    <string name="community_decline">Decline</string>
+    <string name="community_take_back">Take back</string>
+    <string name="community_add">Add friend</string>
+    <string name="community_message">Message</string>
+    <string name="community_no_friends">No friends yet</string>
+    <string name="community_no_friends_text">Find people who have finished three quests too and ask them to be friends.</string>
+    <string name="community_search">Search by name</string>
+    <string name="community_empty_people">Nobody here yet</string>
+    <string name="community_empty_people_text">Those who finish three quests will show up here.</string>
+    <string name="community_not_found">Nobody found</string>
+    <string name="community_say_hello">Say hello</string>
+    <string name="community_you">You: %1$s</string>
+    <string name="community_blocked">Blocked</string>
+    <string name="community_unblock">Unblock</string>
+    <string name="chat_block">Block</string>
+    <string name="chat_block_confirm">Block @%1$s? You will not see each other in the community.</string>
+    <string name="chat_unfriend">Remove from friends</string>
+    <string name="chat_unfriend_confirm">Remove @%1$s from friends? The chat will close.</string>
+    <string name="chat_open_profile">Open profile</string>
+    <string name="chat_placeholder">Write a message</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_empty">No messages yet</string>
+    <string name="chat_read">Read</string>
+    <string name="chat_closed">You can only write to friends</string>
 </resources>

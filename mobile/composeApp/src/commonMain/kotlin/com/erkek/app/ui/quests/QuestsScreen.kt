@@ -61,6 +61,8 @@ import com.erkek.app.data.CurrentQuest
 import com.erkek.app.data.QuestPath
 import com.erkek.app.resources.Res
 import com.erkek.app.resources.action_retry
+import com.erkek.app.resources.community_open
+import com.erkek.app.resources.community_opened
 import com.erkek.app.resources.quest_complete
 import com.erkek.app.resources.quest_complete_next
 import com.erkek.app.resources.quest_kicker
@@ -118,6 +120,9 @@ class QuestsViewModel(private val container: AppContainer) : ViewModel() {
     }
 }
 
+/** Finished quests that open the community; the API decides, this only tells when to say so. */
+private const val COMMUNITY_QUESTS = 3
+
 internal val QuestGold = Color(0xFFF5B301)
 
 /** The quest path: the current quest's card on top, the map below with the road ahead in fog. */
@@ -163,7 +168,12 @@ fun QuestsScreen(vm: QuestsViewModel, onBack: () -> Unit, onTrain: () -> Unit) {
                     vm.step(
                         onCompleted = { p ->
                             scope.launch {
-                                snackbar.showSnackbar(getString(if (p.current != null) Res.string.quest_complete_next else Res.string.quest_complete))
+                                val text = when {
+                                    p.completed.size == COMMUNITY_QUESTS -> Res.string.community_opened
+                                    p.current != null -> Res.string.quest_complete_next
+                                    else -> Res.string.quest_complete
+                                }
+                                snackbar.showSnackbar(getString(text))
                             }
                         },
                         onError = { e -> scope.launch { snackbar.showSnackbar(e.resolve()) } },
@@ -206,7 +216,8 @@ private fun QuestsContent(path: QuestPath, busy: Boolean, modifier: Modifier, on
                 },
             ) {
                 val current = path.current
-                if (current != null) QuestCard(current, busy, onTrain, onStep) else DoneCard()
+                val community = path.completed.size >= COMMUNITY_QUESTS
+                if (current != null) QuestCard(current, busy, community, onTrain, onStep) else DoneCard(community)
             }
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
@@ -226,7 +237,7 @@ internal fun CardFrame(modifier: Modifier = Modifier, content: @Composable Colum
 }
 
 @Composable
-private fun QuestCard(quest: CurrentQuest, busy: Boolean, onTrain: () -> Unit, onStep: () -> Unit) = CardFrame {
+private fun QuestCard(quest: CurrentQuest, busy: Boolean, community: Boolean, onTrain: () -> Unit, onStep: () -> Unit) = CardFrame {
     Text(
         stringResource(Res.string.quest_kicker, quest.position).uppercase(),
         color = MaterialTheme.colorScheme.primary,
@@ -278,6 +289,7 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, onTrain: () -> Unit, o
         }
         Text(stringResource(text), fontWeight = FontWeight.Bold)
     }
+    if (community) CommunityLink()
 }
 
 /** The bar with "2 / 5" of a quest. */
@@ -302,7 +314,7 @@ internal fun GoldProgress(value: Int, target: Int, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun DoneCard() = CardFrame {
+private fun DoneCard(community: Boolean) = CardFrame {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Res.string.quests_done_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
         Text(
@@ -310,5 +322,12 @@ private fun DoneCard() = CardFrame {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (community) CommunityLink()
     }
+}
+
+@Composable
+private fun CommunityLink() {
+    val nav = LocalNavigator.current
+    TextButton(onClick = nav::community) { Text(stringResource(Res.string.community_open), fontWeight = FontWeight.Bold) }
 }

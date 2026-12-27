@@ -268,4 +268,31 @@ class ApiClientTest {
         assertEquals("https://api.test/api/v1/uploads/abc.png", api.resolveUrl("/api/v1/uploads/abc.png"))
         assertEquals("https://cdn.x/y.png", api.resolveUrl("https://cdn.x/y.png"))
     }
+
+    @Test
+    fun messagesGoToTheChatUnderTheirOwnId() = runTest {
+        val engine = MockEngine { req ->
+            assertEquals(HttpMethod.Put, req.method)
+            assertEquals("https://api.test/api/v1/community/chats/bob/messages/m1", req.url.toString())
+            assertEquals("""{"body":"hi"}""", req.body.toByteArray().decodeToString())
+            respond("""{"id":"m1","body":"hi","mine":true,"read":false,"createdAt":"2026-12-01T00:00:00Z"}""", HttpStatusCode.OK, jsonHeaders)
+        }
+        val api = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine)
+
+        assertTrue(api.sendMessage("bob", "m1", "hi").mine)
+    }
+
+    @Test
+    fun friendsAndRequestsAreParsed() = runTest {
+        val engine = MockEngine {
+            respond(
+                """{"friends":[{"id":"u2","username":"bob","name":"Bob","lastMessage":null,"unread":0}],""" +
+                    """"incoming":[{"id":"u3","username":"carol","name":""}],"outgoing":[]}""",
+                HttpStatusCode.OK, jsonHeaders,
+            )
+        }
+        val f = ApiClient("https://api.test", MemoryTokenStore(Tokens("a1", "r1")), engine).friends()
+        assertNull(f.friends.single().lastMessage)
+        assertEquals("carol", f.incoming.single().username)
+    }
 }

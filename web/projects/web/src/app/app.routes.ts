@@ -141,6 +141,26 @@ export const routes: Routes = [
         title: title('Notifications'),
       },
       {
+        path: 'community',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/community').then((m) => m.CommunityPage),
+        title: title('Community'),
+        data: { tab: 'chats' },
+      },
+      {
+        path: 'community/people',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/community').then((m) => m.CommunityPage),
+        title: title('Community'),
+        data: { tab: 'people' },
+      },
+      {
+        path: 'community/chat/:username',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/chat').then((m) => m.ChatPage),
+        title: title('Community'),
+      },
+      {
         path: 'nutrition',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/guide').then((m) => m.GuidePage),

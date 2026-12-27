@@ -3,8 +3,11 @@ package com.erkek.app.ui.social
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -18,7 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.erkek.app.resources.Res
+import com.erkek.app.resources.community_title
 import com.erkek.app.resources.level_title
 import com.erkek.app.resources.menu_open
 import com.erkek.app.resources.settings_title
@@ -31,9 +36,13 @@ import org.jetbrains.compose.resources.stringResource
 fun AccountMenu() {
     val nav = LocalNavigator.current
     val preferences = LocalContainer.current.preferences
+    val community by LocalContainer.current.community.state.collectAsStateWithLifecycle()
+    val waiting = community?.waiting ?: 0
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }) { Icon(Icons.Filled.Menu, stringResource(Res.string.menu_open)) }
+        IconButton(onClick = { open = true }) {
+            BadgedBox(badge = { if (waiting > 0) Badge() }) { Icon(Icons.Filled.Menu, stringResource(Res.string.menu_open)) }
+        }
         DropdownMenu(open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(Guide.Nutrition.title)) },
@@ -49,6 +58,12 @@ fun AccountMenu() {
                 text = { Text(stringResource(Guide.Business.title)) },
                 leadingIcon = { Icon(SocialIcons.Briefcase, null) },
                 onClick = { open = false; nav.guide(Guide.Business) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.community_title)) },
+                leadingIcon = { Icon(if (community?.unlocked == true) SocialIcons.Chat else Icons.Filled.Lock, null) },
+                trailingIcon = if (waiting > 0) ({ Badge { Text(if (waiting > 99) "99+" else waiting.toString()) } }) else null,
+                onClick = { open = false; nav.community() },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.settings_title)) },

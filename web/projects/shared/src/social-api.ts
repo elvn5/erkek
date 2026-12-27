@@ -4,8 +4,14 @@ import { Observable } from 'rxjs';
 import { API_BASE } from './config';
 import {
   ArticleInput,
+  Community,
   FeedPage,
+  Friends,
+  Message,
+  MessagePage,
   NotificationPage,
+  Person,
+  PersonPage,
   Post,
   Level,
   PostDetail,
@@ -15,6 +21,7 @@ import {
   Trend,
   UpdateMeRequest,
   User,
+  UserRef,
   UserPage,
   UserSummary,
 } from './models';
@@ -108,6 +115,47 @@ export class SocialApi {
   }
   markNotificationsRead(): Observable<void> {
     return this.http.post<void>(`${this.base}/notifications/read`, null);
+  }
+
+  // ---- community: friends and chats, open after three quests ----
+  community(): Observable<Community> {
+    return this.http.get<Community>(`${this.base}/me/community`);
+  }
+  people(q: string, cursor?: string | null): Observable<PersonPage> {
+    return this.http.get<PersonPage>(`${this.base}/community/people`, { params: page(q ? { q } : {}, cursor) });
+  }
+  friends(): Observable<Friends> {
+    return this.http.get<Friends>(`${this.base}/community/friends`);
+  }
+  /** Asks to be friends, or accepts if they have asked. */
+  befriend(username: string): Observable<Person> {
+    return this.http.put<Person>(`${this.base}/community/friends/${enc(username)}`, null);
+  }
+  /** Ends a friendship, declines a request or takes one back. */
+  unfriend(username: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/community/friends/${enc(username)}`);
+  }
+  blocked(): Observable<UserRef[]> {
+    return this.http.get<UserRef[]>(`${this.base}/community/blocks`);
+  }
+  block(username: string): Observable<void> {
+    return this.http.put<void>(`${this.base}/community/blocks/${enc(username)}`, null);
+  }
+  unblock(username: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/community/blocks/${enc(username)}`);
+  }
+  /** The chat with a friend, newest first. */
+  messages(username: string, cursor?: string | null): Observable<MessagePage> {
+    return this.http.get<MessagePage>(`${this.base}/community/chats/${enc(username)}/messages`, {
+      params: page({ limit: '50' }, cursor),
+    });
+  }
+  /** Writes to a friend; the same `id` is never stored twice. */
+  sendMessage(username: string, id: string, body: string): Observable<Message> {
+    return this.http.put<Message>(`${this.base}/community/chats/${enc(username)}/messages/${enc(id)}`, { body });
+  }
+  readMessages(username: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/community/chats/${enc(username)}/read`, null);
   }
 
   // ---- quests ----
