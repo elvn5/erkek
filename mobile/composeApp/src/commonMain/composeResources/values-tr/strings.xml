@@ -403,7 +403,6 @@
     <string name="pushup_discard">Kaydetme</string>
     <string name="pushup_saved">Set kaydedildi</string>
     <string name="pushup_new_level">Yeni seviye: %1$d!</string>
-    <string name="pushup_pace">Sete başla ve onun temposuna uy: şınavlar kendiliğinden sayılır.</string>
     <string name="pushup_close">Kapat</string>
     <string name="level_squats">Squat</string>
     <string name="squat_title">Squat</string>
@@ -415,7 +414,6 @@
     <string name="squat_step_hips">Kalçanı geriye it ve dizlerini ayak uçlarının yönünde bük. Sırtını düz tut.</string>
     <string name="squat_step_down">Uylukların yere paralel olana kadar in. Topukların yerden kalkmasın.</string>
     <string name="squat_step_up">Tüm ayağınla yeri it ve tamamen doğrul.</string>
-    <string name="squat_pace">Sete başla ve onun temposuna uy: squatlar kendiliğinden sayılır.</string>
     <string name="plank_title">Plank</string>
     <string name="cd_plank">Animasyon: plank nasıl yapılır</string>
     <string name="plank_per_level">Her %1$d dakika plank seviyeni yükseltir</string>
@@ -471,7 +469,7 @@
     <string name="neck_extension_step_stand">Dört ayak üzerinde dur: ellerin omuzlarının, dizlerin kalçanın altında, sırtın düz olsun.</string>
     <string name="neck_extension_step_down">Başını yavaşça indir ve çeneni göğsüne yaklaştır.</string>
     <string name="neck_extension_step_up">Başını sırtınla aynı hizaya veya biraz yukarısına kadar kaldır. Geriye atma.</string>
-    <string name="training_pace">Sete başla ve onun temposuna uy: tekrarlar kendiliğinden sayılır.</string>
+    <string name="training_pace">Sete başla ve onun temposuna uy. Bitirince kaç tekrar yaptığını yaz.</string>
 
     <!-- community -->
     <string name="community_title">Topluluk</string>

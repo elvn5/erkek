@@ -102,7 +102,4 @@ export function momentAt(seconds: number, hold = false): { depth: number; phase:
   return { depth: 1 - ease(Math.min(1, (t - DOWN - BOTTOM) / UP)), phase: 'up' };
 }
 
-/** How many repetitions are finished `seconds` from the start: one counts as soon as he is at the top again. */
-export const repsDone = (seconds: number) => Math.floor((seconds + TOP) / CYCLE);
-
 const ease = (x: number) => (1 - Math.cos(Math.PI * x)) / 2;

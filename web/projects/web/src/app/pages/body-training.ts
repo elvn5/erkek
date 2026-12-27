@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Level, SocialApi, apiError } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
@@ -9,7 +20,8 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
 
 /**
  * "Body training", opened from the level page: one exercise on the whole screen. A set is done at the pace of the
- * animation, which counts the repetitions, or the seconds of a position to hold; the member corrects the number if needed and saves it towards the level.
+ * animation; then the member enters how many repetitions he did and saves them towards the level. Only the seconds of a
+ * position to hold are counted for him, and he corrects them if needed.
  */
 @Component({
   selector: 'app-body-training',
@@ -62,7 +74,9 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
             <div class="reps" role="status">{{ -reps() }}</div>
           } @else {
             <b class="prompt">{{ prompt() }}</b>
-            <div class="reps" [attr.role]="info().exercise.hold ? 'timer' : 'status'">{{ show(reps()) }}</div>
+            @if (info().exercise.hold) {
+              <div class="reps" role="timer">{{ show(reps()) }}</div>
+            }
           }
           <button type="button" class="pill-btn pill-inverse main" (click)="finish()">{{ 'Finish' | t }}</button>
         }
@@ -78,7 +92,24 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
             >
               <i class="pi pi-minus"></i>
             </button>
-            <div class="reps" role="status">{{ show(reps()) }}</div>
+            @if (info().exercise.hold) {
+              <div class="reps" role="status">{{ show(reps()) }}</div>
+            } @else {
+              <input
+                #field
+                class="reps"
+                name="reps"
+                inputmode="numeric"
+                enterkeyhint="done"
+                autocomplete="off"
+                placeholder="0"
+                [attr.aria-label]="'How many did you do?' | t"
+                [readOnly]="saving()"
+                [value]="reps() || ''"
+                (input)="typed(field)"
+                (keydown.enter)="save()"
+              />
+            }
             <button
               type="button"
               class="pill-btn pill-outline"
@@ -169,6 +200,23 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
       font-weight: 800;
       line-height: 1;
       font-variant-numeric: tabular-nums;
+    }
+    input.reps {
+      box-sizing: border-box;
+      width: 170px;
+      height: 56px;
+      padding: 0 8px;
+      border: 1px solid var(--x-border-strong);
+      border-radius: 12px;
+      background: var(--x-bg);
+      color: var(--x-text);
+      font-family: inherit;
+      font-size: 40px;
+      text-align: center;
+    }
+    input.reps:focus-visible {
+      border-color: var(--x-accent);
+      outline: 1px solid var(--x-accent);
     }
     .main,
     .buttons {
@@ -271,6 +319,14 @@ import { EXERCISES, ExerciseId, amount } from './exercises';
         width: 250px;
         margin: 0;
       }
+      .correct {
+        gap: 8px;
+      }
+      input.reps {
+        width: 106px;
+        padding: 0 4px;
+        font-size: 32px;
+      }
     }
   `,
 })
@@ -283,7 +339,7 @@ export class BodyTrainingPage {
   protected readonly info = computed(() => EXERCISES[this.exercise()]);
 
   protected readonly step = signal<'idle' | 'set' | 'review'>('idle');
-  /** Repetitions or seconds; negative while he gets into position. */
+  /** Repetitions he entered, or seconds; negative while he gets into position. */
   protected readonly reps = signal(0);
   protected readonly phase = signal<'down' | 'up'>('down');
   protected readonly saving = signal(false);
@@ -301,6 +357,8 @@ export class BodyTrainingPage {
         : '↑ ' + t('Up: breathe out'),
   );
 
+  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
+
   /** Identifies the set, so that saving it again after a lost answer does not count it twice. */
   private setId = '';
   private wakeLock: Promise<WakeLockSentinel | null> | null = null;
@@ -309,6 +367,7 @@ export class BodyTrainingPage {
     // Without the level only the progress bar is missing.
     this.api.level().subscribe({ next: (l) => this.level.set(l), error: () => undefined });
     inject(DestroyRef).onDestroy(() => this.letSleep());
+    effect(() => this.field()?.nativeElement.focus());
   }
 
   protected start(): void {
@@ -338,7 +397,14 @@ export class BodyTrainingPage {
     this.reps.set(Math.min(this.info().max, Math.max(0, this.reps() + by * direction)));
   }
 
+  /** Leaves only a number that a set may have in the field. */
+  protected typed(field: HTMLInputElement): void {
+    this.reps.set(Math.min(this.info().max, Number(field.value.replace(/\D/g, ''))));
+    field.value = `${this.reps() || ''}`;
+  }
+
   protected save(): void {
+    if (this.saving() || this.reps() === 0) return;
     const before = this.level()?.level;
     const reps = this.reps();
     this.saving.set(true);

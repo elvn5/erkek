@@ -7,7 +7,7 @@ import { MessageService } from 'primeng/api';
 import { setLang } from './core/i18n/i18n';
 import { BodyTrainingPage } from './pages/body-training';
 import { ExerciseId } from './pages/exercises';
-import { Vec, add, dot, matrices, momentAt, repsDone, sub } from './ui/exercise';
+import { Vec, add, dot, matrices, momentAt, sub } from './ui/exercise';
 import { ExerciseCanvas } from './ui/exercise-canvas';
 import { Orbit, VIEWS, camera } from './ui/orbit';
 import { NECK_CURL } from './ui/neck-curl';
@@ -71,7 +71,14 @@ async function open(id: ExerciseId, done: Partial<Level>) {
     canvas.componentInstance.count.emit(n);
     await settle();
   };
-  return { http, el, click, count, settle, toast, level };
+  const type = async (text: string) => {
+    const field = el.querySelector<HTMLInputElement>('input.reps')!;
+    field.value = text;
+    field.dispatchEvent(new Event('input'));
+    await settle();
+    return field.value;
+  };
+  return { http, el, click, count, type, settle, toast, level };
 }
 
 describe('exercises', () => {
@@ -189,10 +196,6 @@ describe('exercises', () => {
     expect(momentAt(3.9 + 0.9).depth).toBeCloseTo(0.5);
   });
 
-  it('counts a repetition when he is at the top again', () => {
-    expect([0, 3.2, 3.4, 7.1, 7.3].map(repsDone)).toEqual([0, 0, 1, 1, 2]);
-  });
-
   it('breathes evenly while holding, also before the time starts', () => {
     expect(momentAt(1, true)).toEqual({ depth: expect.closeTo(0.5), phase: 'down' });
     expect(momentAt(3, true)).toEqual({ depth: expect.closeTo(0.5), phase: 'up' });
@@ -291,14 +294,20 @@ describe('exercises', () => {
     { id: 'side-plank-raises', plural: 'Side plank raises', reps: 'sidePlankRaises' },
     { id: 'neck-curls', plural: 'Neck curls', reps: 'neckCurls' },
     { id: 'neck-extensions', plural: 'Neck extensions', reps: 'neckExtensions' },
-  ] as const)('counts a set of $id, lets it be corrected and saves it once', async ({ id, plural, reps }) => {
-    const { http, el, click, count, settle, toast, level } = await open(id, { [reps]: 95 });
+  ] as const)('asks how many of $id he did in a set and saves it once', async ({ id, plural, reps }) => {
+    const { http, el, click, type, settle, toast, level } = await open(id, { [reps]: 95 });
     expect(el.textContent).toContain(`${plural} left until level 2: 5`);
 
     await click('Start a set');
-    await count(6);
-    expect(el.querySelector('.reps')!.textContent).toBe('6');
+    // Nothing is counted for him.
+    expect(el.querySelector('.reps')).toBeNull();
     await click('Finish');
+    expect(el.querySelector<HTMLInputElement>('input.reps')!.value).toBe('');
+    await click('Save');
+    http.expectNone((r) => r.method === 'PUT');
+    expect(await type('abc')).toBe('');
+    expect(await type('5000')).toBe('1000');
+    expect(await type('6')).toBe('6');
     await click('One less');
     await click('Save');
     const failed = http.expectOne((r) => r.method === 'PUT');

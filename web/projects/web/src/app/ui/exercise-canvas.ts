@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { TPipe } from '../core/i18n/i18n';
 import { Message } from '../core/i18n/messages';
-import { Exercise, GET_READY, momentAt, repsDone } from './exercise';
+import { Exercise, GET_READY, momentAt } from './exercise';
 import { ManRenderer, Scene } from './man-renderer';
 import { Area, Orbit, VIEWS, View, camera } from './orbit';
 
@@ -164,11 +164,11 @@ export class ExerciseCanvas {
   /** What the animation shows, for those who do not see it. */
   readonly label = input.required<Message>();
   /**
-   * Turning it on starts the exercise again from the top; then every finished repetition is reported. A position to
-   * hold reports its seconds instead, from -GET_READY while he gets ready.
+   * Turning it on starts the exercise again from the top. A position to hold then reports its seconds, from
+   * -GET_READY while he gets ready; repetitions are not counted.
    */
   readonly counting = input(false);
-  /** Repetitions finished since counting started, or seconds held. */
+  /** Seconds held. */
   readonly count = output<number>();
   readonly phase = output<'down' | 'up'>();
 
@@ -286,8 +286,9 @@ export class ExerciseCanvas {
   private report(): void {
     const { phase } = momentAt(this.seconds, this.exercise().hold);
     if (phase !== this.lastPhase) this.phase.emit((this.lastPhase = phase) as 'down' | 'up');
-    const done = this.exercise().hold ? Math.floor(this.seconds) : repsDone(this.seconds);
-    if (this.counting() && done > this.reported) this.count.emit((this.reported = done));
+    if (!this.counting() || !this.exercise().hold) return;
+    const done = Math.floor(this.seconds);
+    if (done > this.reported) this.count.emit((this.reported = done));
   }
 
   private readAccent(): void {

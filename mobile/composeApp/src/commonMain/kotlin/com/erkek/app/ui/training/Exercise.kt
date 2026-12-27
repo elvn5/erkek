@@ -115,7 +115,4 @@ fun momentAt(seconds: Float, hold: Boolean = false): Moment {
     return Moment(1 - ease(min(1f, (t - DOWN - BOTTOM) / UP)), goingDown = false)
 }
 
-/** How many repetitions are finished [seconds] from the start: one counts as soon as he is at the top again. */
-fun repsDone(seconds: Float): Int = ((seconds + TOP) / CYCLE).toInt()
-
 private fun ease(x: Float) = (1 - cos(PI.toFloat() * x)) / 2
