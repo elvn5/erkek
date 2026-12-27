@@ -137,6 +137,10 @@ data class Notification(
     val read: Boolean = false,
 )
 
+/** What the server says on the live socket; [type]: ready, notification, unread or ping. */
+@Serializable
+data class LiveMessage(val type: String, val unread: Int? = null, val notification: Notification? = null)
+
 /** Cursor-paginated list (FeedPage, UserPage, NotificationPage). */
 @Serializable
 data class Page<T>(val items: List<T> = emptyList(), val nextCursor: String? = null)
@@ -344,6 +348,10 @@ data class StoryDraft(val title: String, val subtitle: String, val coverUrl: Str
 
 @Serializable
 internal data class UploadResponse(val url: String)
+
+/** First and only message of the client on the live socket. */
+@Serializable
+internal data class LiveAuth(val token: String)
 
 @Serializable
 internal data class UnreadCount(val count: Int = 0)

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"erkek/api/internal/auth"
 	"erkek/api/internal/config"
@@ -23,8 +24,10 @@ func TestMain(m *testing.M) { testdb.Main(m) }
 
 type apiHarness struct {
 	t      *testing.T
+	server *Server
 	router *gin.Engine
 	store  *store.Store
+	pool   *pgxpool.Pool
 }
 
 func newHarness(t *testing.T) *apiHarness {
@@ -45,7 +48,7 @@ func newHarness(t *testing.T) *apiHarness {
 		Log:    log,
 	})
 	srv.limiter = newRateLimiter(10_000, time.Minute)
-	return &apiHarness{t: t, router: srv.Router(), store: st}
+	return &apiHarness{t: t, server: srv, router: srv.Router(), store: st, pool: pool}
 }
 
 // call performs a request and decodes the JSON response into out (if non-nil).

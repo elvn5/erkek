@@ -1,5 +1,14 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  PLATFORM_ID,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService, Logo } from '@erkek/shared';
@@ -9,7 +18,7 @@ import { filter, map } from 'rxjs';
 import { CommunityService } from '../core/community.service';
 import { displayName } from '../core/format';
 import { TPipe, t } from '../core/i18n/i18n';
-import { UnreadService } from '../core/unread.service';
+import { LiveNotifications } from '../core/live-notifications.service';
 import { Avatar } from '../ui/avatar';
 import { ComposeDialog } from '../ui/compose-dialog';
 import { Preferences } from '../ui/preferences';
@@ -58,12 +67,14 @@ import { Footer } from './footer';
           routerLink="/notifications"
           routerLinkActive="active"
           class="topbar-btn"
-          [class.topbar-alert]="unread.count() > 0"
           [attr.aria-label]="
-            unread.count() > 0 ? ('Notifications, {n} unread' | t: { n: unread.count() }) : ('Notifications' | t)
+            live.count() > 0 ? ('Notifications, {n} unread' | t: { n: live.count() }) : ('Notifications' | t)
           "
         >
           <i class="pi pi-bell"></i>
+          @if (live.count() > 0) {
+            <span class="topbar-dot"></span>
+          }
         </a>
       }
       @if (auth.user(); as me) {
@@ -104,7 +115,7 @@ import { Footer } from './footer';
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
-  protected readonly unread = inject(UnreadService);
+  protected readonly live = inject(LiveNotifications);
   protected readonly community = inject(CommunityService);
   private readonly router = inject(Router);
   protected name = displayName;
@@ -120,7 +131,7 @@ export class Shell {
   protected readonly wide = computed(() => this.url().startsWith('/settings'));
 
   protected readonly profileMenu = computed<MenuItem[]>(() => {
-    const unread = this.unread.count();
+    const unread = this.live.count();
     const waiting = this.community.waiting();
     return [
       {
@@ -146,11 +157,14 @@ export class Shell {
   });
 
   constructor() {
-    // Polls what is new in the browser while signed in (the server renders signed out).
-    if (isPlatformBrowser(inject(PLATFORM_ID)) && this.auth.isLoggedIn()) {
-      this.unread.start(inject(DestroyRef));
-      this.community.start(inject(DestroyRef));
-    }
+    // In the browser only: the server renders signed out. Signing out, in another tab too, disconnects.
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    const userId = computed(() => this.auth.user()?.id);
+    effect((onCleanup) => {
+      if (userId()) onCleanup(untracked(() => this.live.connect()));
+    });
+    // The community is polled.
+    if (this.auth.isLoggedIn()) this.community.start(inject(DestroyRef));
   }
 
   private logout(): void {

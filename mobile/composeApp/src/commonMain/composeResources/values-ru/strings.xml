@@ -140,14 +140,12 @@
         <item quantity="other">%1$s поста</item>
     </plurals>
     <string name="notifications_title">Уведомления</string>
-    <string name="notifications_all">Все</string>
-    <string name="notifications_mentions">Упоминания</string>
+    <string name="notifications_unread">Есть непрочитанные уведомления</string>
     <string name="notifications_liked">отметил(а) ваш пост</string>
     <string name="notifications_reposted">сделал(а) репост вашего поста</string>
     <string name="notifications_followed">подписался(-ась) на вас</string>
     <string name="notifications_empty">Пока ничего нет</string>
     <string name="notifications_empty_all">Здесь появятся отметки «нравится», репосты, ответы и новые подписчики.</string>
-    <string name="notifications_empty_mentions">Здесь появятся упоминания и ответы вам.</string>
     <string name="follow">Читать</string>
     <string name="following">Вы читаете</string>
     <string name="unfollow">Отписаться</string>

@@ -31,6 +31,7 @@ export type FeedPage = Schemas['FeedPage'];
 export type Trend = Schemas['Trend'];
 export type Notification = Schemas['Notification'];
 export type NotificationPage = Schemas['NotificationPage'];
+export type LiveMessage = Schemas['LiveMessage'];
 export type UpdateMeRequest = Schemas['UpdateMeRequest'];
 export type QuestPath = Schemas['QuestPath'];
 export type CompletedQuest = Schemas['CompletedQuest'];

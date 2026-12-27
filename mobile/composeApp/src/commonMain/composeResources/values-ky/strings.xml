@@ -136,14 +136,12 @@
         <item quantity="other">%1$s пост</item>
     </plurals>
     <string name="notifications_title">Билдирмелер</string>
-    <string name="notifications_all">Баары</string>
-    <string name="notifications_mentions">Эскерүүлөр</string>
+    <string name="notifications_unread">Окула элек билдирмелер</string>
     <string name="notifications_liked">постуңузду жактырды</string>
     <string name="notifications_reposted">постуңузду репост кылды</string>
     <string name="notifications_followed">сизге жазылды</string>
     <string name="notifications_empty">Бул жерде азырынча эч нерсе жок</string>
     <string name="notifications_empty_all">Жактыруулар, репосттор, жооптор жана жаңы жазылуучулар ушул жерде чыгат.</string>
-    <string name="notifications_empty_mentions">Сизди эскергендер жана сизге жооптор ушул жерде чыгат.</string>
     <string name="follow">Жазылуу</string>
     <string name="following">Жазылгансыз</string>
     <string name="unfollow">Жазылуудан чыгуу</string>

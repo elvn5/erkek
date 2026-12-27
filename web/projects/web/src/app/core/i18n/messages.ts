@@ -273,13 +273,6 @@ export const MESSAGES = {
   ],
 
   // ---- notifications ----
-  All: ['Все', 'Tümü', 'Баары'],
-  Mentions: ['Упоминания', 'Bahsetmeler', 'Эскерүүлөр'],
-  'When someone mentions you or replies to you, you’ll find it here.': [
-    'Здесь появятся упоминания и ответы вам.',
-    'Senden bahsedenler ve sana gelen yanıtlar burada görünür.',
-    'Сизди эскергендер жана сизге жооптор ушул жерде чыгат.',
-  ],
   'Likes, reposts, replies and new followers will show up here.': [
     'Здесь появятся отметки «Нравится», репосты, ответы и новые подписчики.',
     'Beğeniler, yeniden paylaşımlar, yanıtlar ve yeni takipçiler burada görünür.',

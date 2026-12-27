@@ -136,14 +136,12 @@
         <item quantity="other">%1$s posts</item>
     </plurals>
     <string name="notifications_title">Notifications</string>
-    <string name="notifications_all">All</string>
-    <string name="notifications_mentions">Mentions</string>
+    <string name="notifications_unread">Unread notifications</string>
     <string name="notifications_liked">liked your post</string>
     <string name="notifications_reposted">reposted your post</string>
     <string name="notifications_followed">followed you</string>
     <string name="notifications_empty">Nothing to see here — yet</string>
     <string name="notifications_empty_all">Likes, reposts, replies and new followers will show up here.</string>
-    <string name="notifications_empty_mentions">When someone mentions you or replies to you, you’ll find it here.</string>
     <string name="follow">Follow</string>
     <string name="following">Following</string>
     <string name="unfollow">Unfollow</string>
