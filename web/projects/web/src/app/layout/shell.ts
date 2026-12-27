@@ -159,7 +159,11 @@ export class Shell {
       { label: t('Nutrition'), icon: 'pi icon-meal', routerLink: '/nutrition' },
       { label: t('Body level-up'), icon: 'pi pi-chart-line', routerLink: '/level-up' },
       { label: t('Business'), icon: 'pi pi-briefcase', routerLink: '/business' },
-      { label: t('Relationships'), icon: 'pi pi-heart', routerLink: '/relationships' },
+      {
+        label: t('Relationships'),
+        icon: this.member.state()?.relationshipsUnlocked ? 'pi pi-heart' : 'pi pi-lock',
+        routerLink: '/relationships',
+      },
       { label: t('Quests'), icon: 'pi pi-map', routerLink: '/quests' },
       {
         label: t('Community'),
@@ -180,6 +184,7 @@ export class Shell {
     effect((onCleanup) => {
       if (userId()) onCleanup(untracked(() => this.live.connect()));
     });
+    this.member.refresh();
     // The community is polled.
     if (this.auth.isLoggedIn()) this.community.start(inject(DestroyRef));
   }

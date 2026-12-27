@@ -214,6 +214,8 @@ data class QuestPath(
     val level: Int = 0,
     val xp: Int = 0,
     val xpPerLevel: Int = 1000,
+    /** Finishing the business quest opens the section "Relationships". */
+    val relationshipsUnlocked: Boolean = false,
 ) {
     /** Every action marked done, in the finished quests and the current one. */
     val actions: Int get() = completed.sumOf { it.target } + (current?.progress ?: 0)

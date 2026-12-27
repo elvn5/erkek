@@ -162,7 +162,9 @@ fun CommunityScreen(vm: CommunityViewModel) {
         val friends = vm.friends
         val error = vm.error
         when {
-            c != null && !c.unlocked -> Locked(c, modifier)
+            c != null && !c.unlocked -> Locked(stringResource(Res.string.community_locked), stringResource(Res.string.community_locked_text), modifier) {
+                GoldProgress(c.questsCompleted, c.questsRequired, Modifier.widthIn(max = 320.dp).padding(vertical = 8.dp))
+            }
             c != null && tab == 1 -> PeopleTab(vm, modifier)
             c != null && friends != null -> ChatsTab(vm, friends, modifier) { tab = 1 }
             else -> Box(modifier, contentAlignment = Alignment.Center) {
@@ -172,8 +174,9 @@ fun CommunityScreen(vm: CommunityViewModel) {
     }
 }
 
+/** What stands in place of a section that a quest has yet to open, with [progress] towards it. */
 @Composable
-private fun Locked(state: Community, modifier: Modifier) {
+internal fun Locked(title: String, text: String, modifier: Modifier, progress: @Composable () -> Unit = {}) {
     val nav = LocalNavigator.current
     Column(
         modifier.verticalScroll(rememberScrollState()).padding(32.dp),
@@ -182,11 +185,11 @@ private fun Locked(state: Community, modifier: Modifier) {
     ) {
         Icon(Icons.Filled.Lock, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            stringResource(Res.string.community_locked),
+            title,
             style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
         )
-        Text(stringResource(Res.string.community_locked_text), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        GoldProgress(state.questsCompleted, state.questsRequired, Modifier.widthIn(max = 320.dp).padding(vertical = 8.dp))
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        progress()
         Button(onClick = nav::quests) { Text(stringResource(Res.string.community_go_to_quests)) }
     }
 }

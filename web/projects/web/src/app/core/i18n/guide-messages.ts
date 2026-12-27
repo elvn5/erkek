@@ -66,6 +66,12 @@ export const GUIDE_MESSAGES = {
   'Nuts, 40 g': ['Орехи, 40 г', 'Kuruyemiş, 40 g', 'Жаңгак, 40 г'],
   'Dried fruit, a handful': ['Сухофрукты, горсть', 'Kuru meyve, bir avuç', 'Кургатылган жемиш, бир ууч'],
   // ---- relationships ----
+  'This section is closed for now': ['Раздел пока закрыт', 'Bu bölüm şimdilik kapalı', 'Бул бөлүм азырынча жабык'],
+  'Finish the business quest and it will open.': [
+    'Пройдите квест о бизнесе, и он откроется.',
+    'İş kurma görevini tamamla, bölüm açılsın.',
+    'Бизнес тууралуу квестти бүтүрсөңүз, ал ачылат.',
+  ],
   'How to meet, date and build a relationship': [
     'Как познакомиться, провести свидание и построить отношения',
     'Nasıl tanışılır, buluşulur ve ilişki kurulur',

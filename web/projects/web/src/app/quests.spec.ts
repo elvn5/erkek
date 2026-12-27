@@ -5,7 +5,7 @@ import { QuestsPage } from './pages/quests';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { SocialApi } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { QuestMap } from './ui/quest-map';
 import { Component, input } from '@angular/core';
 
@@ -98,6 +98,35 @@ describe('the current quest', () => {
     expect(nutrition.querySelector('.quest')?.textContent).toContain('3 / 14');
     expect(nutrition.querySelector('app-bmi-card')).toBeTruthy();
     expect((await open('business')).querySelector('.quest')).toBeNull();
+  });
+
+  it('opens the relationships only after the business quest', async () => {
+    const open = async (quests: unknown) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([]),
+          { provide: ActivatedRoute, useValue: { snapshot: { data: { guide: 'relationships' } } } },
+          MessageService,
+          { provide: SocialApi, useValue: { quests: () => quests } },
+        ],
+      });
+      const fixture = TestBed.createComponent(GuidePage);
+      await fixture.whenStable();
+      return fixture.nativeElement as HTMLElement;
+    };
+    const path = (relationshipsUnlocked: boolean) => of({ completed: [], current: null, relationshipsUnlocked });
+    const locked = await open(path(false));
+    expect(locked.querySelector('.body')).toBeNull();
+    expect(locked.querySelector('app-locked')?.textContent).toContain('Finish the business quest');
+    expect(locked.querySelector('app-locked a')?.getAttribute('href')).toBe('/quests');
+    const unlocked = await open(path(true));
+    expect(unlocked.querySelector('app-locked')).toBeNull();
+    expect(unlocked.querySelectorAll('.body .card')).toHaveLength(3);
+    // Nothing shows through when the answer does not come.
+    const failed = await open(throwError(() => new Error('offline')));
+    expect(failed.querySelector('.body, app-locked')).toBeNull();
+    expect(failed.querySelector('.feed-message')).toBeTruthy();
   });
 
   it('waits for the body mass index when that completes it', async () => {

@@ -517,6 +517,8 @@
     <!-- relationships -->
     <string name="relationships_title">Мамилелер</string>
     <string name="relationships_subtitle">Кантип таанышып, жолугуп, мамиле куруу керек</string>
+    <string name="relationships_locked">Бул бөлүм азырынча жабык</string>
+    <string name="relationships_locked_text">Бизнес тууралуу квестти бүтүрсөңүз, ал ачылат.</string>
     <string name="relationships_meet">Сүйлөшүүнү кантип баштоо керек</string>
     <string name="relationships_meet_1">Алдынан, жайбаракат жана жылмайып басып барыңыз. Саламдашып, өзүңүздү тааныштырыңыз: «Салам, менин атым …».</string>
     <string name="relationships_meet_2">Эмне көңүлүңүздү бурганын чынчыл айтыңыз: стили, колундагы китеби, күлкүсү. Бир чын сөз жатталган сөздөн жакшы.</string>
