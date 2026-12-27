@@ -23,25 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.erkek.app.data.CurrentQuest
 import com.erkek.app.resources.Res
-import com.erkek.app.resources.business_care
-import com.erkek.app.resources.business_care_1
-import com.erkek.app.resources.business_care_2
-import com.erkek.app.resources.business_care_3
-import com.erkek.app.resources.business_note
-import com.erkek.app.resources.business_promo
-import com.erkek.app.resources.business_promo_1
-import com.erkek.app.resources.business_promo_2
-import com.erkek.app.resources.business_promo_3
-import com.erkek.app.resources.business_promo_4
-import com.erkek.app.resources.business_promo_5
-import com.erkek.app.resources.business_start
-import com.erkek.app.resources.business_start_1
-import com.erkek.app.resources.business_start_2
-import com.erkek.app.resources.business_start_3
-import com.erkek.app.resources.business_start_4
-import com.erkek.app.resources.business_start_5
-import com.erkek.app.resources.business_subtitle
-import com.erkek.app.resources.business_title
 import com.erkek.app.resources.level_go_to_quest
 import com.erkek.app.resources.nutrition_eat
 import com.erkek.app.resources.nutrition_eat_1
@@ -84,7 +65,7 @@ enum class Guide(
         Res.string.nutrition_title, Res.string.nutrition_subtitle, bmi = true, note = Res.string.nutrition_note,
         parts = listOf(
             Part(
-                Res.string.nutrition_eat, from = null,
+                Res.string.nutrition_eat,
                 Res.string.nutrition_eat_1,
                 Res.string.nutrition_eat_2,
                 Res.string.nutrition_eat_3,
@@ -96,37 +77,9 @@ enum class Guide(
             Res.string.nutrition_product_9, Res.string.nutrition_product_10, Res.string.nutrition_product_11, Res.string.nutrition_product_12,
             Res.string.nutrition_product_13, Res.string.nutrition_product_14,
         ),
-    ),
-    Business(
-        Res.string.business_title, Res.string.business_subtitle, bmi = false, note = Res.string.business_note,
-        parts = listOf(
-            Part(
-                Res.string.business_start, from = 1,
-                Res.string.business_start_1,
-                Res.string.business_start_2,
-                Res.string.business_start_3,
-                Res.string.business_start_4,
-                Res.string.business_start_5,
-            ),
-            Part(
-                Res.string.business_promo, from = 6,
-                Res.string.business_promo_1,
-                Res.string.business_promo_2,
-                Res.string.business_promo_3,
-                Res.string.business_promo_4,
-                Res.string.business_promo_5,
-            ),
-            Part(
-                Res.string.business_care, from = null,
-                Res.string.business_care_1,
-                Res.string.business_care_2,
-                Res.string.business_care_3,
-            ),
-        ),
     );
 
-    /** [from] numbers the items as steps, starting with it. */
-    class Part(val title: StringResource, val from: Int?, vararg val items: StringResource)
+    class Part(val title: StringResource, vararg val items: StringResource)
 
     companion object {
         /** The section of a quest by the name the API gives it; null when this version does not know it. */
@@ -134,7 +87,7 @@ enum class Guide(
     }
 }
 
-/** "Nutrition" or "Business", with the quest it belongs to while that is the current one. */
+/** A section like "Nutrition", with the quest it belongs to while that is the current one. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GuideScreen(guide: Guide, vm: GuideViewModel) {
@@ -167,7 +120,7 @@ fun GuideScreen(guide: Guide, vm: GuideViewModel) {
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            vm.path?.current?.takeIf { Guide.of(it.section) == guide }?.let { GuideQuest(it) }
+            vm.path?.current?.takeIf { Guide.of(it.section) == guide }?.let { SectionQuest(it) }
             if (guide.bmi) BmiCard()
             guide.parts.forEach { GuidePart(it) }
             if (guide.products.isNotEmpty()) ProductChecklist(guide.products)
@@ -181,8 +134,9 @@ fun GuideScreen(guide: Guide, vm: GuideViewModel) {
     }
 }
 
+/** The current quest at the top of the section it belongs to. */
 @Composable
-private fun GuideQuest(quest: CurrentQuest) = CardFrame {
+internal fun SectionQuest(quest: CurrentQuest) = CardFrame {
     Text(
         stringResource(Res.string.quest_kicker, quest.position),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -198,13 +152,9 @@ private fun GuideQuest(quest: CurrentQuest) = CardFrame {
 @Composable
 private fun GuidePart(part: Guide.Part) = CardFrame {
     Text(stringResource(part.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
-    part.items.forEachIndexed { i, item ->
+    part.items.forEach { item ->
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                part.from?.let { "${it + i}." } ?: "•",
-                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold,
-                modifier = Modifier.widthIn(min = if (part.from == null) 12.dp else 24.dp),
-            )
+            Text("•", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 12.dp))
             Text(stringResource(item), Modifier.weight(1f))
         }
     }

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { QuestPath, SocialApi } from '@erkek/shared';
 import { MessageService } from 'primeng/api';
 import { TPipe, t } from '../core/i18n/i18n';
@@ -7,35 +7,19 @@ import { BmiCard } from '../ui/bmi-card';
 import { BmiForm } from '../ui/bmi-form';
 import { PageHeader } from '../ui/page-header';
 import { ProductChecklist } from '../ui/product-checklist';
+import { SectionQuest } from '../ui/section-quest';
 import { GUIDES, GuideId } from './guides';
 
-/** A section to read, "Nutrition" or "Business", with the quest it belongs to while that is the current one. */
+/** A section to read, like "Nutrition", with the quest it belongs to while that is the current one. */
 @Component({
   selector: 'app-guide',
-  imports: [BmiCard, BmiForm, PageHeader, ProductChecklist, RouterLink, TPipe],
+  imports: [BmiCard, BmiForm, PageHeader, ProductChecklist, SectionQuest, TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header [title]="guide.title | t" [subtitle]="guide.subtitle | t" />
     <div class="body">
       @if (quest(); as q) {
-        <section class="card quest">
-          <div class="muted">{{ 'Quest {n}' | t: { n: q.position } }}</div>
-          <h3>{{ q.title }}</h3>
-          <div class="progress">
-            <div
-              class="bar"
-              role="progressbar"
-              aria-valuemin="0"
-              [attr.aria-label]="q.title"
-              [attr.aria-valuenow]="q.progress"
-              [attr.aria-valuemax]="q.target"
-            >
-              <div [style.width.%]="(q.progress / q.target) * 100"></div>
-            </div>
-            <b>{{ q.progress }} / {{ q.target }}</b>
-          </div>
-          <a class="pill-btn pill-accent" routerLink="/quests">{{ 'Go to the quest' | t }}</a>
-        </section>
+        <app-section-quest class="card quest" [quest]="q" />
       }
       @if (guide.bmi) {
         <app-bmi-card />
@@ -43,19 +27,11 @@ import { GUIDES, GuideId } from './guides';
       @for (part of guide.parts; track part.title) {
         <section class="card">
           <h3>{{ part.title | t }}</h3>
-          @if (part.from) {
-            <ol [attr.start]="part.from">
-              @for (item of part.items; track item) {
-                <li>{{ item | t }}</li>
-              }
-            </ol>
-          } @else {
-            <ul>
-              @for (item of part.items; track item) {
-                <li>{{ item | t }}</li>
-              }
-            </ul>
-          }
+          <ul>
+            @for (item of part.items; track item) {
+              <li>{{ item | t }}</li>
+            }
+          </ul>
         </section>
       }
       @if (guide.products; as products) {
@@ -86,7 +62,6 @@ import { GUIDES, GuideId } from './guides';
       margin: 0;
       font-size: 18px;
     }
-    ol,
     ul {
       display: grid;
       gap: 10px;
@@ -97,26 +72,6 @@ import { GUIDES, GuideId } from './guides';
     li::marker {
       color: var(--x-accent);
       font-weight: 700;
-    }
-    .progress {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 12px 0 16px;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-    .bar {
-      flex: 1;
-      height: 8px;
-      border-radius: 9999px;
-      background: var(--x-border-strong);
-      overflow: hidden;
-    }
-    .bar > div {
-      height: 100%;
-      border-radius: inherit;
-      background: #f5b301;
     }
     .note {
       margin: 0;

@@ -259,8 +259,10 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, community: Boolean, on
     val nav = LocalNavigator.current
     val guide = Guide.of(quest.section)
     val measured = quest.bmiAbove != null
-    if (guide != null && !measured) {
-        TextButton(onClick = { nav.guide(guide) }, modifier = Modifier.padding(top = 8.dp)) {
+    // The section to open for the quest, unless this version does not know it.
+    val open: (() -> Unit)? = if (quest.section == "business") nav::business else guide?.let { { nav.guide(it) } }
+    if (open != null && !measured) {
+        TextButton(onClick = open, modifier = Modifier.padding(top = 8.dp)) {
             Text(stringResource(Res.string.quest_section), fontWeight = FontWeight.Bold)
         }
     }
@@ -272,7 +274,7 @@ private fun QuestCard(quest: CurrentQuest, busy: Boolean, community: Boolean, on
             else -> onStep
         },
         enabled = !busy,
-        modifier = Modifier.padding(top = if (guide == null || measured) 14.dp else 0.dp),
+        modifier = Modifier.padding(top = if (open == null || measured) 14.dp else 0.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.onSurface,
             contentColor = MaterialTheme.colorScheme.surface,

@@ -3,6 +3,7 @@ package com.erkek.app.ui
 import androidx.compose.runtime.Composable
 import com.erkek.app.data.ApiException
 import com.erkek.app.resources.Res
+import com.erkek.app.resources.business_limit
 import com.erkek.app.resources.error_generic
 import com.erkek.app.resources.error_network
 import com.erkek.app.resources.error_rate_limited
@@ -33,6 +34,7 @@ fun Throwable.toUiError(overrides: Map<Int, StringResource> = emptyMap()): UiErr
 /** The server answers in English; these are the messages a user can run into that share a status with others. */
 private val serverMessages = mapOf(
     "this username is reserved" to Res.string.error_username_reserved,
+    "you can keep up to 50 niches" to Res.string.business_limit,
     "website must be an http(s) link" to Res.string.error_website,
 )
 

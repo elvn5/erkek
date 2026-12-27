@@ -251,6 +251,37 @@ data class LatestMeasurement(val measurement: Measurement? = null)
 @Serializable
 data class MeasurementSaved(val measurement: Measurement, val quests: QuestPath)
 
+/** A business idea with the plan of an average month. Money is in the user's own currency. */
+@Serializable
+data class Niche(
+    val id: String,
+    val name: String,
+    val price: Double,
+    val unitCost: Double,
+    /** Advertising for one sale. */
+    val customerCost: Double,
+    val sales: Int,
+    val fixedCosts: Double,
+    val startup: Double,
+    /** What the user has put on the niche; 0 while it is only a calculation. */
+    val stake: Double = 0.0,
+)
+
+/** What happened in a niche on a day like "2026-12-05". The expenses are without the advertising. */
+@Serializable
+data class NicheRecord(
+    val nicheId: String,
+    val day: String,
+    val revenue: Double,
+    val expenses: Double,
+    val ads: Double,
+    val leads: Int,
+    val sales: Int,
+)
+
+@Serializable
+data class Business(val niches: List<Niche> = emptyList(), val records: List<NicheRecord> = emptyList())
+
 /** The level starts at 1; every finished quest, and every …PerLevel of each exercise add one. */
 @Serializable
 data class Level(

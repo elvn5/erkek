@@ -16,7 +16,10 @@ import {
   Level,
   PostDetail,
   Profile,
+  Business,
   Measurement,
+  Niche,
+  NicheRecord,
   QuestPath,
   Trend,
   UpdateMeRequest,
@@ -178,6 +181,27 @@ export class SocialApi {
       bmi,
       weight,
     });
+  }
+
+  // ---- business ----
+  /** The niches the user calculated, the oldest first, and what they recorded in them, by day. */
+  business(): Observable<Business> {
+    return this.http.get<Business>(`${this.base}/me/business`);
+  }
+  /** Creates the niche under the id it brings, or replaces it. */
+  putNiche({ id, ...niche }: Niche): Observable<Niche> {
+    return this.http.put<Niche>(`${this.base}/me/business/niches/${id}`, niche);
+  }
+  /** Its records go with it. */
+  deleteNiche(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/me/business/niches/${id}`);
+  }
+  /** Writes down a day, over what was there for that day. */
+  putNicheRecord({ nicheId, day, ...record }: NicheRecord): Observable<NicheRecord> {
+    return this.http.put<NicheRecord>(`${this.base}/me/business/niches/${nicheId}/records/${day}`, record);
+  }
+  deleteNicheRecord(nicheId: string, day: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/me/business/niches/${nicheId}/records/${day}`);
   }
 
   // ---- level ----
