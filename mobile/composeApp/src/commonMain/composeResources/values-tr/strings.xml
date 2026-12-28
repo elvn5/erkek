@@ -445,6 +445,17 @@
     <string name="pike_step_hands">Ellerini omuzlarından biraz daha geniş koy, parmakların öne baksın.</string>
     <string name="pike_step_down">Dirseklerini bük ve başını ellerinin arasında yere doğru indir.</string>
     <string name="pike_step_up">Kolların düzelene kadar kendini yukarı it. Kalçan hep yukarıda kalsın.</string>
+    <string name="handstand_title">Amuda kalkarak şınav</string>
+    <string name="handstand_plural">Amuda kalkarak şınav</string>
+    <string name="cd_handstand">Animasyon: amuda kalkarak şınav nasıl yapılır</string>
+    <string name="handstand_per_level">Amuda kalkarak her %1$d şınav vücut seviyeni yükseltir</string>
+    <string name="handstand_left">%1$d. vücut seviyesine kalan amuda kalkarak şınav: %2$s</string>
+    <string name="handstand_why">Omuzlara neredeyse tüm vücut ağırlığını yükler: omuzlar güçlenip genişler, sen de dengede durmayı öğrenirsin.</string>
+    <string name="handstand_muscles">Çalışan kaslar: ön ve orta omuz, arka kol ve üst trapez</string>
+    <string name="handstand_step_stand">Ellerini omuzlarından biraz daha geniş koy ve amuda kalk. Dengede duramıyorsan topuklarını duvara daya.</string>
+    <string name="handstand_step_line">Karnını ve kalçanı sık, vücudunu tek çizgide tut. Belini çukurlaştırma.</string>
+    <string name="handstand_step_down">Dirseklerini yavaşça bük ve başını ellerinin biraz önüne, neredeyse yere kadar indir. Başının üstüne düşme.</string>
+    <string name="handstand_step_up">Kolların düzelene kadar kendini yukarı it. Boynun ağrırsa veya başın dönerse dur; yüksek tansiyonun veya boyun sakatlığın varsa önce doktora danış.</string>
     <string name="side_plank_title">Yan plank kaldırışı</string>
     <string name="side_plank_plural">Yan plank kaldırışı</string>
     <string name="cd_side_plank">Animasyon: yan plankta kalça nasıl kaldırılır</string>

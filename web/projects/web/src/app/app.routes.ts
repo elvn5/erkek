@@ -82,6 +82,13 @@ export const routes: Routes = [
     data: { exercise: 'pike-push-ups' },
   },
   {
+    path: 'level-up/handstand-push-ups',
+    loadComponent: () => import('./pages/body-training').then((m) => m.BodyTrainingPage),
+    canActivate: [authGuard],
+    title: title('Body training'),
+    data: { exercise: 'handstand-push-ups' },
+  },
+  {
     path: 'level-up/side-plank-raises',
     loadComponent: () => import('./pages/body-training').then((m) => m.BodyTrainingPage),
     canActivate: [authGuard],

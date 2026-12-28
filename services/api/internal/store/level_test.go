@@ -74,6 +74,11 @@ func TestLevel(t *testing.T) {
 	check("100 neck curls", l, err, 13, 100)
 	l, err = st.AddSet(ctx, store.NeckExtensions, u.ID, first, 299, "2026-01-01")
 	check("299 neck extensions", l, err, 15, 100)
+	l, err = st.AddSet(ctx, store.HandstandPushUps, u.ID, first, 49, "2026-01-01")
+	check("49 handstand push-ups", l, err, 16, 100)
+	if l.HandstandPushUps != 49 || l.HandstandPushUpsPerLevel != store.HandstandPushUpsPerLevel {
+		t.Fatalf("handstand push-ups: %+v", l)
+	}
 	if l.NeckCurlsPerLevel != store.NeckCurlsPerLevel || l.NeckExtensionsPerLevel != store.NeckExtensionsPerLevel {
 		t.Fatalf("neck: %+v", l)
 	}

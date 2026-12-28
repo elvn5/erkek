@@ -180,6 +180,57 @@ export const EXERCISE_MESSAGES = {
     'Sete başla ve onun temposuna uy. Bitirince kaç tekrar yaptığını yaz.',
     'Көнүгүүнү баштап, анын ыргагын кармаңыз. Бүткөндө канча жолу жасаганыңызды жазыңыз.',
   ],
+  'Handstand push-up': ['Отжимание в стойке на руках', 'Amuda kalkarak şınav', 'Колго туруп түртүнүү'],
+  'Handstand push-ups': ['Отжиманий в стойке на руках', 'Amuda kalkarak şınav', 'Колго туруп түртүнүү'],
+  'Animation: how to do a handstand push-up': [
+    'Анимация: как отжиматься в стойке на руках',
+    'Animasyon: amuda kalkarak şınav nasıl yapılır',
+    'Анимация: колго туруп кантип түртүнүү керек',
+  ],
+  'Every {n} handstand push-ups raise your body level': [
+    'Каждые {n} отжиманий в стойке на руках повышают уровень тела',
+    'Amuda kalkarak her {n} şınav vücut seviyeni yükseltir',
+    'Колго туруп ар бир {n} түртүнүү денеңиздин деңгээлин көтөрөт',
+  ],
+  'Handstand push-ups left until body level {n}: {left}': [
+    'Осталось отжиманий в стойке на руках до уровня тела {n}: {left}',
+    '{n}. vücut seviyesine kalan amuda kalkarak şınav: {left}',
+    'Дененин {n}-деңгээлине чейин калган колго туруп түртүнүү: {left}',
+  ],
+  'Loads the shoulders with almost all of your weight: they grow strong and wide, and you learn to keep your balance.':
+    [
+      'Нагружает плечи почти всем весом тела: они становятся сильными и широкими, а вы учитесь держать равновесие.',
+      'Omuzlara neredeyse tüm vücut ağırlığını yükler: omuzlar güçlenip genişler, sen de dengede durmayı öğrenirsin.',
+      'Ийинге дененин дээрлик бүт салмагын түшүрөт: ийин күчтүү жана кең болот, сиз тең салмак кармоону үйрөнөсүз.',
+    ],
+  'Working muscles: front and middle deltoids, triceps and the upper trapezius': [
+    'Работают передние и средние дельты, трицепсы и верх трапеции',
+    'Çalışan kaslar: ön ve orta omuz, arka kol ve üst trapez',
+    'Иштеген булчуңдар: ийиндин алдыңкы жана ортоңку бөлүгү, трицепс жана трапециянын үстү',
+  ],
+  'Place your hands slightly wider than your shoulders and kick up into a handstand. Until you keep your balance, do it with your heels against a wall.':
+    [
+      'Поставьте ладони чуть шире плеч и выйдите в стойку на руках. Пока не держите равновесие, опирайтесь пятками о стену.',
+      'Ellerini omuzlarından biraz daha geniş koy ve amuda kalk. Dengede duramıyorsan topuklarını duvara daya.',
+      'Алаканыңызды ийинден бир аз кенен коюп, колго туруңуз. Тең салмакты кармай албасаңыз, согончогуңузду дубалга таяңыз.',
+    ],
+  'Tighten your stomach and glutes and keep your body in one line. Don’t let your lower back sag.': [
+    'Напрягите пресс и ягодицы и держите тело в одну линию. Не прогибайтесь в пояснице.',
+    'Karnını ve kalçanı sık, vücudunu tek çizgide tut. Belini çukurlaştırma.',
+    'Ичиңизди жана жамбашыңызды чыңап, денеңизди бир түз сызыкта кармаңыз. Белиңизди ийбеңиз.',
+  ],
+  'Slowly bend your elbows and lower your head a little ahead of your hands, almost to the floor. Do not drop onto your head.':
+    [
+      'Медленно сгибайте локти и опускайте голову чуть впереди ладоней, почти до пола. Не падайте на голову.',
+      'Dirseklerini yavaşça bük ve başını ellerinin biraz önüne, neredeyse yere kadar indir. Başının üstüne düşme.',
+      'Чыканагыңызды жай бүгүп, башыңызды алакандардын бир аз алдына, жерге тийер-тийбес түшүрүңүз. Башыңызга кулап түшпөңүз.',
+    ],
+  'Push back up until your arms are straight. Stop if your neck hurts or your head spins; with high blood pressure or a neck injury, ask a doctor first.':
+    [
+      'Выжмите себя вверх, пока руки не выпрямятся. Остановитесь, если болит шея или кружится голова; при высоком давлении или травме шеи сначала спросите врача.',
+      'Kolların düzelene kadar kendini yukarı it. Boynun ağrırsa veya başın dönerse dur; yüksek tansiyonun veya boyun sakatlığın varsa önce doktora danış.',
+      'Колуңуз түзөлгөнчө өйдө түртүңүз. Моюнуңуз ооруса же башыңыз айланса, токтотуңуз; кан басымыңыз жогору болсо же моюнуңуз жаракат алган болсо, адегенде врачка кайрылыңыз.',
+    ],
   'Side plank raise': ['Подъём в боковой планке', 'Yan plank kaldırışı', 'Каптал планкада көтөрүлүү'],
   'Side plank raises': ['Подъёмов в боковой планке', 'Yan plank kaldırışı', 'Каптал планкада көтөрүлүү'],
   'Animation: how to raise your hips in a side plank': [

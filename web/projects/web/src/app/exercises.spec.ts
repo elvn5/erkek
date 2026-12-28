@@ -10,6 +10,7 @@ import { EXERCISES, ExerciseId } from './pages/exercises';
 import { Vec, add, dot, matrices, momentAt, sub } from './ui/exercise';
 import { ExerciseCanvas } from './ui/exercise-canvas';
 import { Orbit, VIEWS, camera } from './ui/orbit';
+import { HANDSTAND_PUSH_UP } from './ui/handstand-push-up';
 import { NECK_CURL } from './ui/neck-curl';
 import { NECK_EXTENSION } from './ui/neck-extension';
 import { PIKE_PUSH_UP } from './ui/pike-push-up';
@@ -18,7 +19,7 @@ import { PUSH_UP } from './ui/push-up';
 import { SIDE_PLANK_RAISE } from './ui/side-plank-raise';
 import { SQUAT } from './ui/squat';
 
-const ALL = [PUSH_UP, SQUAT, PLANK, PIKE_PUSH_UP, SIDE_PLANK_RAISE, NECK_CURL, NECK_EXTENSION];
+const ALL = [PUSH_UP, SQUAT, PLANK, PIKE_PUSH_UP, HANDSTAND_PUSH_UP, SIDE_PLANK_RAISE, NECK_CURL, NECK_EXTENSION];
 const distance = (a: Vec, b: Vec) => Math.hypot(...sub(a, b));
 
 /** Opens the training page with a level that has `done`. */
@@ -34,6 +35,8 @@ async function open(id: ExerciseId, done: Partial<Level>) {
     plankSecondsPerLevel: 300,
     pikePushUps: 0,
     pikePushUpsPerLevel: 100,
+    handstandPushUps: 0,
+    handstandPushUpsPerLevel: 100,
     sidePlankRaises: 0,
     sidePlankRaisesPerLevel: 100,
     neckCurls: 0,
@@ -145,6 +148,25 @@ describe('exercises', () => {
       expect(distance(add(upper.o, upper.x, 30), fore.o)).toBeCloseTo(0);
       expect(distance(add(fore.o, fore.x, 29), [106, 5, 24])).toBeCloseTo(0);
     }
+  });
+
+  it('handstand push-up: goes down in one line, balanced over the hands, and the head stays off the floor', () => {
+    let last = Infinity;
+    for (const depth of [0, 0.25, 0.5, 0.75, 1]) {
+      const [, body, head, thigh, shin, upper, fore] = HANDSTAND_PUSH_UP.frames(depth);
+      const hip = add(add(body.o, body.x, 90), body.z, 8.8);
+      expect(dot(thigh.x, shin.x)).toBeCloseTo(1);
+      expect(dot(thigh.x, body.x)).toBeGreaterThan(0.999);
+      expect(distance(add(shin.o, shin.x, 86), hip)).toBeCloseTo(0);
+      expect(add(body.o, body.x, 95)[0]).toBeCloseTo(-5);
+      expect(distance(add(upper.o, upper.x, 30), fore.o)).toBeCloseTo(0);
+      expect(distance(add(fore.o, fore.x, 29), [0, 5, 24])).toBeCloseTo(0);
+      const crown = add(head.o, head.x, 30)[1];
+      expect(crown).toBeGreaterThan(1);
+      expect(crown).toBeLessThan(last);
+      last = crown;
+    }
+    expect(last).toBeLessThan(8);
   });
 
   it('side plank: the body is straight at the top, over the elbow that stays where it is', () => {
@@ -291,6 +313,7 @@ describe('exercises', () => {
     { id: 'push-ups', plural: 'Push-ups', reps: 'pushUps' },
     { id: 'squats', plural: 'Squats', reps: 'squats' },
     { id: 'pike-push-ups', plural: 'Pike push-ups', reps: 'pikePushUps' },
+    { id: 'handstand-push-ups', plural: 'Handstand push-ups', reps: 'handstandPushUps' },
     { id: 'side-plank-raises', plural: 'Side plank raises', reps: 'sidePlankRaises' },
     { id: 'neck-curls', plural: 'Neck curls', reps: 'neckCurls' },
     { id: 'neck-extensions', plural: 'Neck extensions', reps: 'neckExtensions' },

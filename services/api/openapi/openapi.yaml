@@ -584,6 +584,31 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+  /api/v1/me/handstand-push-ups/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Chosen by the client; sending the same set again does not count it twice
+        schema: { type: string, format: uuid }
+    put:
+      tags: [quests]
+      operationId: addHandstandPushUps
+      summary: Record a set of handstand push-ups, which count towards the level
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetRequest" }
+      responses:
+        "200":
+          description: The level after the set
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Level" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /api/v1/me/side-plank-raises/{id}:
     parameters:
       - name: id
@@ -1898,7 +1923,7 @@ components:
         relationshipsUnlocked: { type: boolean, description: "Whether the section Relationships is open: finishing the business quest opens it" }
     Level:
       type: object
-      required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel, plankSeconds, plankSecondsPerLevel, pikePushUps, pikePushUpsPerLevel, sidePlankRaises, sidePlankRaisesPerLevel, neckCurls, neckCurlsPerLevel, neckExtensions, neckExtensionsPerLevel]
+      required: [level, questsCompleted, pushUps, pushUpsPerLevel, squats, squatsPerLevel, plankSeconds, plankSecondsPerLevel, pikePushUps, pikePushUpsPerLevel, handstandPushUps, handstandPushUpsPerLevel, sidePlankRaises, sidePlankRaisesPerLevel, neckCurls, neckCurlsPerLevel, neckExtensions, neckExtensionsPerLevel]
       properties:
         level: { type: integer, description: "The level of the body, not the user's level in QuestPath. Starts at 1; every finished quest adds one, and so does every PerLevel of an exercise, such as every pushUpsPerLevel push-ups" }
         questsCompleted: { type: integer }
@@ -1910,6 +1935,8 @@ components:
         plankSecondsPerLevel: { type: integer }
         pikePushUps: { type: integer, description: All pike push-ups so far }
         pikePushUpsPerLevel: { type: integer }
+        handstandPushUps: { type: integer, description: All handstand push-ups so far }
+        handstandPushUpsPerLevel: { type: integer }
         sidePlankRaises: { type: integer, description: All side plank raises so far }
         sidePlankRaisesPerLevel: { type: integer }
         neckCurls: { type: integer, description: All neck curls so far }

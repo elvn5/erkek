@@ -41,6 +41,9 @@ const { SQUAT, TOES_OUT } = (await import(
 const { PIKE_PUSH_UP } = (await import(
   `${ui}/pike-push-up.ts`
 )) as typeof import("../web/projects/web/src/app/ui/pike-push-up.ts");
+const { HANDSTAND_PUSH_UP } = (await import(
+  `${ui}/handstand-push-up.ts`
+)) as typeof import("../web/projects/web/src/app/ui/handstand-push-up.ts");
 const { SIDE_PLANK_RAISE, SIDE_PLANK_WRIST } = (await import(
   `${ui}/side-plank-raise.ts`
 )) as typeof import("../web/projects/web/src/app/ui/side-plank-raise.ts");
@@ -670,6 +673,8 @@ interface Bent {
   band: [Vec, Vec];
   /** The foot of the near side and the box of its shoe. */
   foot(shin: Frame): Frame;
+  /** The feet are in the air and move with the shins. */
+  feetUp?: boolean;
   shoe: [Vec, Vec];
   /** The hand of the near side, its box, and whether it stays on the floor. */
   hand(fore: Frame): { shape: Sdf; box: [Vec, Vec]; onFloor: boolean };
@@ -841,8 +846,9 @@ function buildBent(x: Bent) {
             [lo[0], lo[1], -hi[2]],
             [hi[0], hi[1], -lo[2]],
           ];
-    mesh(aboveFloor(shoe), ...here(x.shoe), 1.8, plain(FLOOR, COLOR.shoe));
-    mesh(aboveFloor(sole), ...here(x.shoe), 1.3, plain(FLOOR, COLOR.sole));
+    const footBone = !x.feetUp ? FLOOR : side > 0 ? SHIN : SHIN + OTHER;
+    mesh(aboveFloor(shoe), ...here(x.shoe), 1.8, plain(footBone, COLOR.shoe));
+    mesh(aboveFloor(sole), ...here(x.shoe), 1.3, plain(footBone, COLOR.sole));
     mesh(
       hand,
       ...here(handBox),
@@ -951,6 +957,67 @@ const buildPikePushUp = () =>
     arms: (m, p, triceps) => {
       const { front, middle } = deltoid(m, p);
       return Math.max(front, middle * 0.55, triceps * 0.6);
+    },
+  });
+
+// ---- the handstand push-up ----
+
+const buildHandstandPushUp = () =>
+  buildBent({
+    exercise: HANDSTAND_PUSH_UP,
+    folded: false,
+    skin: [
+      [-44, 0, -54],
+      [44, 200, 54],
+    ],
+    shorts: [
+      [-32, 74, -34],
+      [26, 142, 34],
+    ],
+    band: [
+      [-30, 74, -24],
+      [24, 108, 24],
+    ],
+    // The feet up, the toes pointed.
+    foot: (shin) => {
+      const [sin, cos] = [Math.sin(0.7), Math.cos(0.7)];
+      const none: Vec = [0, 0, 0];
+      const y = add(add(none, shin.x, cos), shin.y, -sin);
+      return {
+        o: add(shin.o, y, -9),
+        x: add(add(none, shin.y, -cos), shin.x, -sin),
+        y,
+        z: shin.z,
+      };
+    },
+    feetUp: true,
+    shoe: [
+      [-16, 168, 0.5],
+      [34, 216, 18],
+    ],
+    // Hands flat on the floor, fingers to where his back is.
+    hand: (fore) => {
+      const wrist = add(fore.o, fore.x, 29);
+      const flat = handFrom([0, wrist[1], 0]);
+      return {
+        shape: (p) => flat([wrist[0] - p[0], p[1], p[2] - wrist[2]]),
+        box: [
+          [wrist[0] - 20, -0.5, wrist[2] - 9.5],
+          [wrist[0] + 4, 9.5, wrist[2] + 9.5],
+        ],
+        onFloor: true,
+      };
+    },
+    legs: 0,
+    arms: (m, p, triceps) => {
+      const { front, middle } = deltoid(m, p);
+      const trapezius = both(limb([139, 5, 11], 3, [148, 4, 4], 3));
+      return Math.max(
+        front,
+        middle * 0.8,
+        triceps * 0.8,
+        near(trapezius, local(m.frames[BODY], p), 3) * 0.5,
+      );
     },
   });
 
@@ -1251,6 +1318,7 @@ write(PUSH_UP, buildPushUp);
 write(SQUAT, buildSquat);
 write(PLANK, buildPlank);
 write(PIKE_PUSH_UP, buildPikePushUp);
+write(HANDSTAND_PUSH_UP, buildHandstandPushUp);
 write(SIDE_PLANK_RAISE, buildSidePlankRaise);
 write(NECK_CURL, buildNeckCurl);
 write(NECK_EXTENSION, buildNeckExtension);
