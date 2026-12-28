@@ -303,6 +303,8 @@ data class Level(
     val plankSecondsPerLevel: Int = 300,
     val pikePushUps: Int = 0,
     val pikePushUpsPerLevel: Int = 50,
+    val handstandPushUps: Int = 0,
+    val handstandPushUpsPerLevel: Int = 25,
     val sidePlankRaises: Int = 0,
     val sidePlankRaisesPerLevel: Int = 100,
     val neckCurls: Int = 0,
@@ -313,7 +315,8 @@ data class Level(
 
 /** The exercises whose sets the server keeps, with their [path]. */
 enum class TrainingSet(val path: String) {
-    PushUps("push-ups"), Squats("squats"), Plank("plank"), PikePushUps("pike-push-ups"), SidePlankRaises("side-plank-raises"),
+    PushUps("push-ups"), Squats("squats"), Plank("plank"), PikePushUps("pike-push-ups"),
+    HandstandPushUps("handstand-push-ups"), SidePlankRaises("side-plank-raises"),
     NeckCurls("neck-curls"), NeckExtensions("neck-extensions")
 }
 

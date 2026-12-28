@@ -445,6 +445,17 @@
     <string name="pike_step_hands">Place your hands slightly wider than your shoulders, fingers ahead.</string>
     <string name="pike_step_down">Bend your elbows and lower your head towards the floor between your hands.</string>
     <string name="pike_step_up">Push back up until your arms are straight. Your hips stay up all the time.</string>
+    <string name="handstand_title">Handstand push-up</string>
+    <string name="handstand_plural">Handstand push-ups</string>
+    <string name="cd_handstand">Animation: how to do a handstand push-up</string>
+    <string name="handstand_per_level">Every %1$d handstand push-ups raise your body level</string>
+    <string name="handstand_left">Handstand push-ups left until body level %1$d: %2$s</string>
+    <string name="handstand_why">Loads the shoulders with almost all of your weight: they grow strong and wide, and you learn to keep your balance.</string>
+    <string name="handstand_muscles">Working muscles: front and middle deltoids, triceps and the upper trapezius</string>
+    <string name="handstand_step_stand">Place your hands slightly wider than your shoulders and kick up into a handstand. Until you keep your balance, do it with your heels against a wall.</string>
+    <string name="handstand_step_line">Tighten your stomach and glutes and keep your body in one line. Don’t let your lower back sag.</string>
+    <string name="handstand_step_down">Slowly bend your elbows and lower your head a little ahead of your hands, almost to the floor. Do not drop onto your head.</string>
+    <string name="handstand_step_up">Push back up until your arms are straight. Stop if your neck hurts or your head spins; with high blood pressure or a neck injury, ask a doctor first.</string>
     <string name="side_plank_title">Side plank raise</string>
     <string name="side_plank_plural">Side plank raises</string>
     <string name="cd_side_plank">Animation: how to raise your hips in a side plank</string>

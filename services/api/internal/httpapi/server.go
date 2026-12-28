@@ -110,6 +110,7 @@ func (s *Server) Router() *gin.Engine {
 	me.PUT("/squats/:id", s.addSet(store.Squats))
 	me.PUT("/plank/:id", s.addSet(store.Plank))
 	me.PUT("/pike-push-ups/:id", s.addSet(store.PikePushUps))
+	me.PUT("/handstand-push-ups/:id", s.addSet(store.HandstandPushUps))
 	me.PUT("/side-plank-raises/:id", s.addSet(store.SidePlankRaises))
 	me.PUT("/neck-curls/:id", s.addSet(store.NeckCurls))
 	me.PUT("/neck-extensions/:id", s.addSet(store.NeckExtensions))

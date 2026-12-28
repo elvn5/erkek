@@ -3,6 +3,7 @@ import { EXERCISE_MESSAGES } from '../core/i18n/exercise-messages';
 import { addMessages } from '../core/i18n/i18n';
 import { Message } from '../core/i18n/messages';
 import { Exercise } from '../ui/exercise';
+import { HANDSTAND_PUSH_UP } from '../ui/handstand-push-up';
 import { NECK_CURL } from '../ui/neck-curl';
 import { NECK_EXTENSION } from '../ui/neck-extension';
 import { PIKE_PUSH_UP } from '../ui/pike-push-up';
@@ -15,7 +16,14 @@ addMessages(EXERCISE_MESSAGES);
 
 /** The exercises of the body training, named as in the API. */
 export type ExerciseId =
-  'push-ups' | 'squats' | 'plank' | 'pike-push-ups' | 'side-plank-raises' | 'neck-curls' | 'neck-extensions';
+  | 'push-ups'
+  | 'squats'
+  | 'plank'
+  | 'pike-push-ups'
+  | 'handstand-push-ups'
+  | 'side-plank-raises'
+  | 'neck-curls'
+  | 'neck-extensions';
 
 /** What the pages say about an exercise and where its repetitions are in the level. */
 export interface ExerciseInfo {
@@ -123,6 +131,27 @@ export const EXERCISES: Record<ExerciseId, ExerciseInfo> = {
     max: 1000,
     done: (l) => l.pikePushUps,
     target: (l) => l.pikePushUpsPerLevel,
+  },
+  'handstand-push-ups': {
+    exercise: HANDSTAND_PUSH_UP,
+    link: '/level-up/handstand-push-ups',
+    name: 'Handstand push-up',
+    plural: 'Handstand push-ups',
+    animation: 'Animation: how to do a handstand push-up',
+    perLevel: 'Every {n} handstand push-ups raise your body level',
+    left: 'Handstand push-ups left until body level {n}: {left}',
+    why: 'Loads the shoulders with almost all of your weight: they grow strong and wide, and you learn to keep your balance.',
+    muscles: 'Working muscles: front and middle deltoids, triceps and the upper trapezius',
+    steps: [
+      'Place your hands slightly wider than your shoulders and kick up into a handstand. Until you keep your balance, do it with your heels against a wall.',
+      'Tighten your stomach and glutes and keep your body in one line. Don’t let your lower back sag.',
+      'Slowly bend your elbows and lower your head a little ahead of your hands, almost to the floor. Do not drop onto your head.',
+      'Push back up until your arms are straight. Stop if your neck hurts or your head spins; with high blood pressure or a neck injury, ask a doctor first.',
+    ],
+    pace: 'Start a set and keep his pace. When you finish, enter how many you did.',
+    max: 1000,
+    done: (l) => l.handstandPushUps,
+    target: (l) => l.handstandPushUpsPerLevel,
   },
   'side-plank-raises': {
     exercise: SIDE_PLANK_RAISE,

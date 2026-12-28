@@ -354,6 +354,10 @@ func TestLevelEndpoints(t *testing.T) {
 	if l.Level != 10 || l.NeckCurls != 100 || l.NeckExtensions != 200 {
 		t.Fatalf("after the neck: %+v", l)
 	}
+	h.call("PUT", "/api/v1/me/handstand-push-ups/11111111-1111-4111-8111-111111111111", u.AccessToken, map[string]int{"count": 25}, http.StatusOK, &l)
+	if l.Level != 11 || l.HandstandPushUps != 25 || l.PikePushUps != 50 {
+		t.Fatalf("after the handstand push-ups: %+v", l)
+	}
 }
 
 func TestMeasurementEndpoints(t *testing.T) {

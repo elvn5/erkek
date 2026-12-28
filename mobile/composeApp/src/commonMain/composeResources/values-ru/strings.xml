@@ -453,6 +453,17 @@
     <string name="pike_step_hands">Поставьте ладони чуть шире плеч, пальцы вперёд.</string>
     <string name="pike_step_down">Сгибайте локти и опускайте голову к полу между ладонями.</string>
     <string name="pike_step_up">Выжмите себя вверх, пока руки не выпрямятся. Таз всё время остаётся наверху.</string>
+    <string name="handstand_title">Отжимание в стойке на руках</string>
+    <string name="handstand_plural">Отжиманий в стойке на руках</string>
+    <string name="cd_handstand">Анимация: как отжиматься в стойке на руках</string>
+    <string name="handstand_per_level">Каждые %1$d отжиманий в стойке на руках повышают уровень тела</string>
+    <string name="handstand_left">Осталось отжиманий в стойке на руках до уровня тела %1$d: %2$s</string>
+    <string name="handstand_why">Нагружает плечи почти всем весом тела: они становятся сильными и широкими, а вы учитесь держать равновесие.</string>
+    <string name="handstand_muscles">Работают передние и средние дельты, трицепсы и верх трапеции</string>
+    <string name="handstand_step_stand">Поставьте ладони чуть шире плеч и выйдите в стойку на руках. Пока не держите равновесие, опирайтесь пятками о стену.</string>
+    <string name="handstand_step_line">Напрягите пресс и ягодицы и держите тело в одну линию. Не прогибайтесь в пояснице.</string>
+    <string name="handstand_step_down">Медленно сгибайте локти и опускайте голову чуть впереди ладоней, почти до пола. Не падайте на голову.</string>
+    <string name="handstand_step_up">Выжмите себя вверх, пока руки не выпрямятся. Остановитесь, если болит шея или кружится голова; при высоком давлении или травме шеи сначала спросите врача.</string>
     <string name="side_plank_title">Подъём в боковой планке</string>
     <string name="side_plank_plural">Подъёмов в боковой планке</string>
     <string name="cd_side_plank">Анимация: как поднимать таз в боковой планке</string>

@@ -3,6 +3,7 @@ package com.erkek.app.ui
 import androidx.compose.ui.geometry.Rect
 import com.erkek.app.ui.training.Camera
 import com.erkek.app.ui.training.Orbit
+import com.erkek.app.ui.training.HandstandPushUp
 import com.erkek.app.ui.training.NeckCurl
 import com.erkek.app.ui.training.NeckExtension
 import com.erkek.app.ui.training.PikePushUp
@@ -93,6 +94,23 @@ class ExercisesTest {
             assertEquals(0f, (upper.o + upper.x * 30f - fore.o).length, 0.05f)
             assertEquals(0f, (fore.o + fore.x * 29f - Vec(106f, 5f, 24f)).length, 0.05f)
         }
+    }
+
+    @Test
+    fun theHandstandPushUpGoesDownInOneLineBalancedOverTheHands() {
+        for (depth in listOf(0f, 0.5f, 1f)) {
+            val frames = HandstandPushUp.frames(depth)
+            val (_, body, head) = frames
+            val (thigh, shin, upper, fore) = frames.drop(3)
+            assertEquals(1f, thigh.x dot body.x, 0.001f)
+            assertEquals(0f, (shin.o + shin.x * 86f - (body.o + body.x * 90f).copy(z = 8.8f)).length, 0.05f)
+            assertEquals(-5f, (body.o + body.x * 95f).x, 0.05f)
+            assertEquals(0f, (upper.o + upper.x * 30f - fore.o).length, 0.05f)
+            assertEquals(0f, (fore.o + fore.x * 29f - Vec(0f, 5f, 24f)).length, 0.05f)
+            // The head comes close to the floor and does not touch it.
+            assertTrue((head.o + head.x * 30f).y > 1)
+        }
+        assertTrue(HandstandPushUp.frames(1f)[2].let { it.o + it.x * 30f }.y < 8)
     }
 
     @Test
